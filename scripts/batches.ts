@@ -10,7 +10,7 @@ import { ambient, buildLayers, FORMAT_INFO, FORMATS, generate, GLYPHS, motionOf,
 import { TOO_CLOSE } from '../packages/core/src/glyphs/clash';
 const SIZE = 250, TARGET = 10_000, FILE = 'ICON_BUILD_MANIFEST.json', total = Math.ceil(GLYPHS.length / SIZE);
 interface Batch { batch: number; from: string; to: string; icons: number; originals: number; combinations: number; status: number; svg: number; code: number; motion: number; sound: number; search: number; errors: string[]; key: string; art: string[] }
-const engine = createHash('sha1').update(['render', 'signature', 'motion', 'sounds', 'color', 'codegen'].map((f) => readFileSync(`packages/core/src/${f}.ts`, 'utf8')).join('')).digest('hex').slice(0, 12);
+const engine = createHash('sha1').update(['render', 'raster', 'path', 'signature', 'motion', 'sounds', 'color', 'codegen'].map((f) => readFileSync(`packages/core/src/${f}.ts`, 'utf8')).join('')).digest('hex').slice(0, 12);
 const part = (n: number) => GLYPHS.slice(n * SIZE, (n + 1) * SIZE), keyOf = (n: number) => createHash('sha1').update(engine + JSON.stringify(part(n))).digest('hex').slice(0, 16);
 async function run(n: number): Promise<Batch> {
   const list = part(n), errors: string[] = [], art: string[] = []; let svg = 0, code = 0, motion = 0, sound = 0, search = 0;

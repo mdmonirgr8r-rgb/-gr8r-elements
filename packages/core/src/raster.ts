@@ -30,7 +30,9 @@ export function pixelGrid(shape: Shape, size: number): Uint8Array {
   const B = area(p.b), s = area(p.s), clear = shape.x ? (i: number) => open(i) && s[i] < 8 : open, any = () => true;
   fill(B, 2, open); ring(B, 1, clear); fill(s, 3, open); ring(s, 4, open); line(p.d, 1); fill(area(p.f), 1, open);
   line(p.ho, 1, true); fill(area(p.hg), 1, open);
-  line(p.o, 1, !shape.k || !p.g, any); fill(area(p.g), 1, any); if (p.g) line(p.g, 1, false, any);
+  // A status with solid marks, such as a padlock, is too small to trace. Count how much of each cell it covers instead.
+  if (shape.k && p.g) { const h = u * .56; for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const x = (i + .5) * u, y = (j + .5) * u; if ((p.o && distance(p.o, x, y) <= h) || inside(p.g, x, y)) out[j * size + i] = 1; } }
+  else { line(p.o, 1, true, any); fill(area(p.g), 1, any); if (p.g) line(p.g, 1, false, any); }
   return out;
 }
 export function gridPath(cells: Uint8Array, size: number, roles: number[]): string {
