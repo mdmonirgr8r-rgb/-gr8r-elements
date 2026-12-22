@@ -74,7 +74,7 @@ export function toLottie(g: Glyph, motion: Motion, o: { style: StyleId; color: s
   push('Marks', 'detail', q.g, [fl(c1)]);
   const size = o.size ?? 240, k = size / 24, op = start + end;
   return {
-    v: '5.9.0', fr: FR, ip: 0, op, w: size, h: size, nm: `Gr8r Studio ${g.name}`, ddd: 0, assets: [], markers: [],
+    v: '5.9.0', fr: FR, ip: 0, op, w: size, h: size, nm: `Gr8r Elements ${g.name}`, ddd: 0, assets: [], markers: [],
     layers: [{ ddd: 0, ind: 1, ty: 3, nm: 'Scale', sr: 1, ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [0, 0, 0] }, a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [k * 100, k * 100, 100] } }, ip: 0, op, st: 0 } as object]
       .concat([...layers].reverse().map((l, i) => ({ ddd: 0, ind: i + 2, ty: 4, nm: l.nm, parent: 1, sr: 1, ks: ks(l.part), shapes: l.shapes, ip: 0, op, st: 0 }))),
   };

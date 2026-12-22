@@ -1,4 +1,4 @@
-# Gr8r Studio MCP server
+# Gr8r Elements MCP server
 
 Twelve tools that let an AI client search the library and export icons. Two ways to connect, both with an API key from Account.
 

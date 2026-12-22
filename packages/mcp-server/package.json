@@ -1,1 +1,1 @@
-{ "name": "@gr8rstudio/mcp-server", "version": "1.0.0", "description": "Model Context Protocol server for the Gr8r Studio icon library", "type": "module", "bin": { "gr8r-mcp": "./dist/stdio.js" }, "files": ["dist", "README.md"], "engines": { "node": ">=20" } }
+{ "name": "@gr8rstudio/mcp-server", "version": "1.0.0", "description": "Model Context Protocol server for the Gr8r Elements icon library", "type": "module", "bin": { "gr8r-mcp": "./dist/stdio.js" }, "files": ["dist", "README.md"], "engines": { "node": ">=20" } }

@@ -1,4 +1,4 @@
-# Gr8r Studio for Figma
+# Gr8r Elements for Figma
 
 ## Install
 

@@ -44,3 +44,9 @@ export const heart = (x = 12, y = 12.4, k = 1) => {
   const p = (dx: number, dy: number) => `${n(x + dx * k)} ${n(y + dy * k)}`;
   return `M${p(0, 8)}C${p(-5, 4.6)} ${p(-9, 1.4)} ${p(-9, -3)}C${p(-9, -5.8)} ${p(-7, -7.8)} ${p(-4.5, -7.8)}C${p(-2.6, -7.8)} ${p(-1, -6.8)} ${p(0, -5.2)}C${p(1, -6.8)} ${p(2.6, -7.8)} ${p(4.5, -7.8)}C${p(7, -7.8)} ${p(9, -5.8)} ${p(9, -3)}C${p(9, 1.4)} ${p(5, 4.6)} ${p(0, 8)}Z`;
 };
+/** Moves path data. Only absolute commands carry a position, so relative ones pass through. */
+export const shift = (d: string, dx: number, dy: number) => d.replace(/([A-Za-z])([^A-Za-z]*)/g, (all, k: string, rest: string) => {
+  const step = ({ M: 2, L: 2, T: 2, C: 6, S: 4, Q: 4, H: 1, V: 1, A: 7 } as Record<string, number>)[k]; if (!step) return all;
+  const v = (k === 'A' ? rest.match(/-?(?:\d*\.\d+|\d+\.?)/g) : rest.match(/-?(?:\d*\.\d+|\d+\.?)/g))!.map(Number);
+  return k + v.map((x, i) => n(k === 'H' ? x + dx : k === 'V' ? x + dy : k === 'A' ? (i % 7 === 5 ? x + dx : i % 7 === 6 ? x + dy : x) : x + (i % 2 ? dy : dx))).join(' ');
+});

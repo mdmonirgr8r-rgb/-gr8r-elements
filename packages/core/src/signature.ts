@@ -143,7 +143,7 @@ export const MOVES: Record<string, Move> = {
   'needle-c': { label: 'finds north', category: 'Transform', ms: 1500, rest: .35, make: (c) => at(c.t, 'rotate', [[0, 0], [.25, 70], [.5, -40], [.7, 18], [.87, -7], [1, 0]], mid(c.box)), fallback: SETTLE },
   'wave-x': { label: 'twists', category: 'Loop', ms: 1800, rest: 0, make: (c) => { const l = c.list('o'); return l.flatMap((t, i) => at([t], 'x', [[0, 0], [.25, r2(Math.sin(i * 1.200) * 1.600 + .3)], [.75, r2(-Math.sin(i * 1.200) * 1.600 - .3)], [1, 0]])); }, fallback: [['x', [[0, 0], [.25, 1], [.75, -1], [1, 0]]]] },
   'swing-b': { label: 'steers', category: 'Hover', ms: 1000, rest: .4, make: (c) => at([...c.t, ...c.list('o')], 'rotate', [[0, 0], [.3, 20], [.65, -20], [1, 0]], [12, 16]), fallback: [['rotate', [[0, 0], [.3, 7], [.65, -7], [1, 0]], 'b']] },
-  hourglass: { label: 'turns over', category: 'Rotate', ms: 1600, ease: IO, rest: .4, make: (c) => at('all', 'rotate', [[0, 0], [.6, 180], [1, 180]], mid(c.all)) },
+  hourglass: { label: 'turns over', category: 'Rotate', ms: 1600, ease: IO, rest: .4, make: (c) => at('all', 'rotate', [[0, 0], [.35, 180], [.6, 180], [1, 360]], mid(c.all)) },
   scanline: { label: 'scans', category: 'Hover', ms: 1500, rest: .3, make: (c) => at(c.t.filter((t) => t.box.h < .6 && t.box.w > 8), 'y', [[0, 0], [.25, -5], [.75, 5], [1, 0]]), fallback: SETTLE },
   fly: { label: 'flies', category: 'Transform', ms: 1000, rest: .4, make: () => [...at('all', 'x', [[0, 0], [.45, 7], [.46, -7], [1, 0]]), ...at('all', 'y', [[0, 0], [.45, -7], [.46, 7], [1, 0]]), ...at('all', 'opacity', [[0, 1], [.4, 0], [.55, 0], [.85, 1], [1, 1]])] },
 };

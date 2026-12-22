@@ -1,3 +1,3 @@
 # License
 
-Placeholder. The owner of Gr8r Studio has not chosen license terms yet. Until then, all rights are reserved.
+Placeholder. Gr8r Studio, the owner of Gr8r Elements, has not chosen license terms yet. Until then, all rights are reserved.

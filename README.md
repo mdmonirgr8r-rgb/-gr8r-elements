@@ -1,4 +1,6 @@
-# Gr8r Studio
+# Gr8r Elements
+
+**Everything You Need to Create.** A product of Gr8r Studio.
 
 An icon library, editor and set of creative assets in one workspace. Next.js, React, TypeScript, Tailwind and PostgreSQL.
 
@@ -33,6 +35,16 @@ To try Pro features locally, create an account in the app, stop the server and r
 ```bash
 npm run plan -- you@example.com pro
 ```
+
+## Review the icons
+
+```bash
+npm run qa
+```
+
+This starts the app and opens `/qa`, a review page for all 917 icons. Each one shows the artwork at rest and in motion, four sizes, all 13 styles, its sound, its layers and its SVG checks. Space plays, arrows move, P passes, 1 to 3 flag artwork, sound or motion. "One icon per sound" shortens the listening pass to about 300 steps. Export saves the results as JSON. The page is not served by `npm run dev`, `npm start` or a deployment.
+
+`npm run audit` recounts and validates the library. Findings are in `docs/qa-report.md`.
 
 ## Deploy a demo to Vercel
 

@@ -1,7 +1,7 @@
 import type { Glyph, Shape } from './types';
 import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
-import { halves, splitSubs, tidy } from './path';
+import { flatten, halves, inside, splitSubs, tidy } from './path';
 import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
 export const STYLES = ['glass', 'layered', 'color', 'pixel', 'halftone', 'duotone', 'line', 'outline', 'outline-duo', 'fill', 'fill-duo', 'soft', '3d'] as const;
@@ -197,14 +197,19 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       const nested = !!q.s && !q.x && contains(q), hasS = !!q.s && !nested, front = hasS ? q.s! : q.b!;
       const blob = 'M12.500 7.800a5.700 5.700 0 1 1 11.400 0a5.700 5.700 0 1 1-11.400 0Z';
       const behind = hasS ? F(q.b!, ink('Back-Shape', back), .8) : P(blob, ink('Back-Shape', warm));
-      add('Back-Shape', 'body', q.o && S(q.o, ink('Accent', hasS ? dark(c1, .1) : c1), sw * 1.35), q.g && P(q.g, hasS ? back : c1), G(behind, cutTop()));
+      // The loose disc goes to the very back, otherwise it hides strokes such as the plus of "add user". A real body still covers them.
+      const loose = [q.o && S(q.o, ink('Accent', hasS ? dark(c1, .1) : c1), sw * 1.35), q.g && P(q.g, hasS ? back : c1)];
+      if (hasS) add('Back-Shape', 'body', ...loose, G(behind, cutTop())); else add('Back-Shape', 'body', G(behind, cutTop()), ...loose);
       const cl = clip('front', front);
       const wash = hasS ? tint : lin('wash', light(c1, .5), c1, 45, .62, .82);
       add('Glass-Plate', 'secondary', G(`${hasS ? `<g transform="translate(0 .7)"${blur('drop', .7)}>${P(front, dark(c1, .4), ' opacity=".28"')}</g>` : ''}<g${cl}><path d="${front}" fill="#fff" fill-rule="evenodd" data-ink=""/><g${bl}>${behind}</g><path d="${front}" fill="${ink('Glass-Plate', wash)}" fill-rule="evenodd" data-ink=""/></g>`, cutTop()));
       add('Highlight', 'secondary', G(`<g${cl}>${S(front, ink('Highlight', rim), 1.3)}</g>`, cutTop()));
       add('Secondary-Shape', 'secondary', nested && G(F(q.s!, ink('Secondary-Shape', lin('inset', '#ffffff', '#ffffff', 45, 1, .72)), .4), cutTop()));
       // White marks belong on the plate. The plate has no outline to cover round line ends, so keep them inside it.
-      const marks = (q.d ? S(q.d, ink('Details', q.x ? dark(c1, .25) : '#ffffff')) : '') + (q.f ? P(q.f, ink('Details', q.x ? dark(c1, .25) : '#ffffff')) : '');
+      // Marks over a pale second plate turn dark, marks over the saturated body stay white.
+      const pale = q.s ? flatten(q.s) : null, onPale = (x: string) => { if (!pale) return false; const p = flatten(x).flatMap((k) => k.pts); return inside(pale, p.reduce((a, v) => a + v[0], 0) / p.length, p.reduce((a, v) => a + v[1], 0) / p.length); };
+      const tone2 = (d: string | undefined, paint: (d: string, col: string) => string) => { if (!d) return ''; if (q.x || !pale) return paint(d, ink('Details', q.x ? dark(c1, .25) : '#ffffff')); const l = splitSubs(d), a = l.filter((x) => !onPale(x)).join(''), b = l.filter(onPale).join(''); return (a && paint(a, ink('Details', '#ffffff'))) + (b && paint(b, ink('Details', dark(c1, .2)))); };
+      const marks = tone2(q.d, S) + tone2(q.f, P);
       add('Details', 'detail', (q.d || q.f) && G(q.x ? marks : `<g${clip('marks', q.b!, q.s ? `<path d="${q.s}"/>` : '')}>${marks}</g>`, cutTop()));
       if (q.k && q.o) { layers[0].markup = layers[0].markup.replace(S(q.o, ink('Accent', hasS ? dark(c1, .1) : c1), sw * 1.35), ''); add('Accent', 'detail', S(q.o, ink('Accent', dark(c1, .1)), sw * 1.35)); }
     }
@@ -254,8 +259,9 @@ export const partsOf = (layers: Layer[]) => new Set<Part>(layers.map((l) => l.pa
 /** Wraps the drawn pieces a motion aims at, so each can move alone. Returns the names of the pieces found. */
 function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<string>): Layer[] {
   const want = new Set(mo.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))); if (!want.size) return layers;
-  const map = new Map<string, string>(); for (const k of ['b', 's', 'd', 'o', 'f', 'g'] as const) if (q[k] && [...want].some((x) => x[0] === k)) map.set(q[k]!, k);
-  return layers.map((l) => ({ ...l, markup: l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const k = map.get(d); if (!k) return all; return splitSubs(d).map((x, i) => { const n = `${k}${i}`, p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }) }));
+  const map = new Map<string, string>(); for (const k of ['g', 'f', 'o', 'd', 's', 'b'] as const) if (q[k]) splitSubs(q[k]!).forEach((x, i) => map.set(x, `${k}${i}`));
+  // Glass clips its front plate to a fixed outline, so moving the fill inside it would show nothing.
+  return layers.map((l) => (/^(Glass-Plate|Highlight)$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; return l2.map((x, i) => { const n = names[i]!, p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }) }));
 }
 const dashed = (mk: string, v: number) => mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - v)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(v)}" stroke-opacity="${f(v)}"`);
 /** Render a complete SVG document string. */
@@ -285,6 +291,6 @@ export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shap
   const bg = safeColor(o.background, '');
   const rect = bg ? `<g id="${uid}-Container"><rect x="${f(-pad)}" y="${f(-pad)}" width="${f(24 + pad * 2)}" height="${f(24 + pad * 2)}" rx="${f(o.radius ?? 0)}" fill="${bg}"/></g>` : '';
   const size = o.size ?? 24;
-  return `<svg${o.xmlns === false ? '' : ' xmlns="http://www.w3.org/2000/svg"'} id="${uid}" width="${f(size)}" height="${f(size)}" viewBox="${vb}" fill="none"${o.opacity !== undefined && o.opacity < 1 ? ` opacity="${f(o.opacity)}"` : ''}${o.title ? ` role="img" aria-label="${esc(o.title)}"` : ' aria-hidden="true"'}>${css ? `<style>${css}</style>` : ''}${defs ? `<defs>${tidyAttrs(defs)}</defs>` : ''}${rect}${tidyAttrs(body)}</svg>`;
+  return `<svg${o.xmlns === false ? '' : ' xmlns="http://www.w3.org/2000/svg"'} id="${uid}" width="${f(size)}" height="${f(size)}" viewBox="${vb}" fill="none"${mo ? ' overflow="visible"' : ''}${o.opacity !== undefined && o.opacity < 1 ? ` opacity="${f(o.opacity)}"` : ''}${o.title ? ` role="img" aria-label="${esc(o.title)}"` : ' aria-hidden="true"'}>${css ? `<style>${css}</style>` : ''}${defs ? `<defs>${tidyAttrs(defs)}</defs>` : ''}${rect}${tidyAttrs(body)}</svg>`;
 }
 const tidyAttrs = (s: string) => s.replace(/(\d\.\d*?)0+(?=[\s)"a-zA-Z-])/g, '$1').replace(/(\d)\.(?=[\s)"a-zA-Z-])/g, '$1');

@@ -1,4 +1,4 @@
-# Gr8r Studio Icon for Framer
+# Gr8r Elements Icon for Framer
 
 A code component, not a Framer plugin.
 

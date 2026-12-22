@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "ingest": "tsx scripts/ingest.ts",
     "plan": "tsx scripts/set-plan.ts",
+    "qa": "tsx scripts/qa.ts",
     "audit": "tsx scripts/audit-icons.ts",
     "build:sounds": "tsx scripts/build-sounds.ts",
     "build:icons": "tsx scripts/build-icons.ts",

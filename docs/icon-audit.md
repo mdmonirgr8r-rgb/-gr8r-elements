@@ -13,12 +13,14 @@ Written by `npm run audit`. Every number is counted from the source, not typed i
 | Categories | 44 |
 | Icons with their own motion | 917 |
 | Movements in the engine that are used | 112 |
-| Distinct keyframe sets | 454 |
-| Icons that keep moving while Motion is on | 773 |
-| Icons that play once as they appear | 144 |
+| Distinct keyframe sets | 453 |
+| Icons that keep moving while Motion is on | 772 |
+| Icons that play once as they appear | 145 |
 | Icons with a sound | 917 |
-| Synthesized sounds in use | 300 |
+| Synthesized sounds in use | 304 |
 | Icons with separate sounds for two states | 31 |
+| Code exports generated and checked | 13,755 |
+| Layer names in use | 23 |
 | Validation errors | 0 |
 
 ## Originals per category

@@ -1,5 +1,5 @@
 import type { Authored, Glyph, Shape } from '../types';
-import { c } from '../geom';
+import { c, shift } from '../geom';
 import { A } from './a';
 import { B } from './b';
 import { C } from './c';
@@ -33,6 +33,10 @@ const HOSTS: Record<string, string> = {
 const SPELL: Record<string, string> = { wifi: 'Wi-Fi', tshirt: 'T-shirt', 'printer-3d': '3D Printer', 'e-reader': 'E-reader', 'u-turn': 'U-turn', 'i-beam': 'I-beam', 'x-ray': 'X-ray' };
 const title = (id: string) => SPELL[id] ?? id.split('-').map((w) => (/^(ai|qr|vr|id|tv|usb|nfc|dna|cpu|ufo|api|rss|cctv|atm|sim|ram|ev|vpn)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(' ');
 
+/** Optical centring found by the QA pass: drawings whose ink sat more than 1.3 units off the middle. */
+const NUDGE: Record<string, [number, number]> = { 'barrier-gate': [0, -1.5], 'area-chart': [0, -1.5], 'u-turn': [2, 0], rainbow: [0, -1.5], faucet: [1.25, -1.5], 'desk-lamp': [-1.5, 0], conveyor: [0, -1.5], caliper: [0, 1.75], pulley: [1.5, 0], 'concierge-bell': [0, -1.5], 'spray-bottle': [-1.5, 0] };
+const centre = (id: string, q: Shape): Shape => { const m = NUDGE[id]; return m ? { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((k) => q[k]).map((k) => [k, shift(q[k]!, ...m)])) } : q; };
+
 function build(): Glyph[] {
   const out: Glyph[] = [];
   const groups: Record<string, Authored[]> = { ...A, ...B, ...C };
@@ -44,7 +48,7 @@ function build(): Glyph[] {
       out.push({
         id, name: title(id), category, tags, keywords: [...new Set([...id.split('-'), ...tags, ...category.toLowerCase().split(/[^a-z]+/).filter(Boolean)])],
         description: `${title(id)} icon for ${category.toLowerCase()} interfaces. Works for ${tags.slice(0, 3).join(', ')}.`,
-        shape, anim, sound, version: VERSION, kind: 'glyph',
+        shape: centre(id, shape), anim, sound, version: VERSION, kind: 'glyph',
       });
     }
   const byId = new Map(out.map((g) => [g.id, g]));

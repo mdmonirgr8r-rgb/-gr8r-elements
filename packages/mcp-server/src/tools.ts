@@ -9,7 +9,7 @@ const id = z.string().regex(/^[a-z0-9-]{1,60}$/).describe('Icon id, for example 
 const meta = (g: Glyph) => ({ id: g.id, name: g.name, category: g.category, tags: g.tags, description: g.description, version: g.version, kind: g.kind, ...(g.base ? { base: g.base } : {}) });
 class ToolError extends Error {}
 export function createServer(src: IconSource): McpServer {
-  const server = new McpServer({ name: 'gr8r-studio', version: '1.0.0' }, { instructions: 'Gr8r Studio icon library. Start with search_icons, then get_icon_svg or get_react_component. Every icon exists in every style.' });
+  const server = new McpServer({ name: 'gr8r-studio', version: '1.0.0' }, { instructions: 'Gr8r Elements icon library. Start with search_icons, then get_icon_svg or get_react_component. Every icon exists in every style.' });
   const find = async (x: string) => { const all = await src.list(), g = all.find((i) => i.id === x); if (!g) { const near = searchGlyphs(all, x.replace(/-/g, ' '), { limit: 5 }).map((i) => i.id); throw new ToolError(`No icon called "${x}".${near.length ? ` Close matches: ${near.join(', ')}.` : ''}`); } return g; };
   const tool = <S extends z.ZodRawShape>(name: string, title: string, description: string, inputSchema: S, run: (a: z.infer<z.ZodObject<S>>) => Promise<unknown>) =>
     server.registerTool(name, { title, description, inputSchema: inputSchema as z.ZodRawShape, annotations: { readOnlyHint: true, openWorldHint: false } }, async (args: unknown) => {

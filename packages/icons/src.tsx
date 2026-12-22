@@ -29,6 +29,6 @@ export function createIcon(data: Data): Gr8rIcon {
     const open = /^<svg([^>]*)>/.exec(svg)!, id = / id="([^"]+)"/.exec(open[1])?.[1], cls = / class="([^"]+)"/.exec(open[1])?.[1], viewBox = /viewBox="([^"]+)"/.exec(open[1])![1], fix = (s: string) => s.split('__U__').join(uid);
     return createElement('svg', { ref, width: size, height: size, viewBox, fill: 'none', focusable: false, ...rest, ...(id && motion ? { id: fix(id) } : {}), className: [cls && fix(cls), className].filter(Boolean).join(' ') || undefined, style, ...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true }), dangerouslySetInnerHTML: { __html: (title ? `<title>${title.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`)}</title>` : '') + fix(svg.slice(open[0].length, -6)) } });
   });
-  Icon.displayName = `Gr8r Studio(${data.name})`; return Icon;
+  Icon.displayName = `Gr8rElements(${data.name})`; return Icon;
 }
 export { STYLES, MOTIONS };

@@ -3,7 +3,7 @@ import type { Glyph } from '@gr8rstudio/core';
 export interface FramerSet { engine: string; glyphs: Glyph[]; sounds: Record<string, string>; styles: readonly (readonly [string, string])[]; motions: readonly (readonly [string, string])[]; style: string }
 export const composeFramer = ({ engine, glyphs, sounds, styles, motions, style }: FramerSet) => `// @ts-nocheck
 /**
- * Gr8r Studio Icon for Framer. ${glyphs.length} ${glyphs.length === 1 ? 'icon' : 'icons'}, ${styles.length} styles, ${motions.length} motions. No network requests.
+ * Gr8r Elements Icon for Framer. ${glyphs.length} ${glyphs.length === 1 ? 'icon' : 'icons'}, ${styles.length} styles, ${motions.length} motions. No network requests.
  *
  * @framerSupportedLayoutWidth any-prefer-fixed
  * @framerSupportedLayoutHeight any-prefer-fixed
@@ -73,7 +73,7 @@ addPropertyControls(Gr8rIcon, {
     volume: { type: ControlType.Number, title: "Volume", min: 0, max: 100, step: 5, unit: "%", hidden: (p) => !p.sound },
 })
 
-// Renderer, shared with the Gr8r Studio web app.
+// Renderer, shared with the Gr8r Elements web app.
 ${engine.trim()}
 `;
 export const FRAMER_DEFAULT = ['arrow-right', 'arrow-up-right', 'check', 'close', 'menu', 'search', 'mail', 'phone', 'calendar', 'map-pin', 'user', 'users', 'heart', 'star', 'bell', 'lock', 'download', 'play', 'ai-sparkle', 'rocket', 'bolt', 'shield-check', 'globe', 'cart'];
