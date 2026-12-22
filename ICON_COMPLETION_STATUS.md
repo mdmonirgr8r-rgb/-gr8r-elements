@@ -7,7 +7,7 @@ Updated 22 December 2026.
 | 1. Inspection and checkpoint | Done. Tag `checkpoint-before-final-audit` |
 | 2. Quality audit | Done. 850 weak icons removed |
 | 3. 10,000 unique icons | Done. 10,451, of which 943 are original drawings |
-| 4. Style quality | Done. 135,863 SVG files valid, none identical |
+| 4. Style quality | Done. 135,863 SVG files valid, none identical, none with artwork outside its own drawing. Rules in `docs/style-rules.md` |
 | 5. Sound, technical | Done. 309 of 309 sounds pass |
 | 5. Sound, human listening | **Waiting for a person. 0 of 309 approved** |
 | 6. Motion | Done. 10,451 of 10,451 valid |
@@ -24,4 +24,4 @@ Updated 22 December 2026.
 
 ## To resume the library work
 
-`npm run batches` skips every batch that is already valid. After changing a drawing, run in this order: `npm run hosts`, `npm run near-duplicates`, `npm run batches`, `npm run audit`, `npm run validate:motion`, `npm run build:packages`, `npm run build`.
+`npm run batches` skips every batch that is already valid. After changing a drawing, run in this order: `npm run hosts`, `npm run near-duplicates`, `npm run check:shapes`, `npm run batches`, `npm run audit`, `npm run validate:motion`, `npm run build:packages`, `npm run build`.

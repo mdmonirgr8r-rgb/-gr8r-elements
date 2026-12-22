@@ -10,6 +10,8 @@ export interface Shape {
   /** Solid marks on top of the closed shapes. */ f?: string;
   /** Solid marks outside the closed shapes. */ g?: string;
   /** Region cut away from b, s, d and f (makes room for a badge). */ k?: string;
+  /** With a status: free strokes of the base drawing, trimmed by k. */ ho?: string;
+  /** With a status: free solid marks of the base drawing, trimmed by k. */ hg?: string;
   /** Secondary shape overlaps and occludes the main one. */ x?: 1;
 }
 export type AnimationId =

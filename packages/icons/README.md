@@ -34,6 +34,6 @@ import { DynamicIcon } from '@gr8rstudio/icons/dynamic';
 
 **Names.** Ids become PascalCase. Icons that would hide a JavaScript global get a suffix, such as `MapIcon`.
 
-**Size.** One icon plus the shared renderer is about 55 KB minified. The renderer is counted once, however many icons you use.
+**Size.** One icon plus the shared renderer is about 64 KB minified. The renderer is counted once, however many icons you use.
 
 **Motion** stops for people who prefer reduced motion.

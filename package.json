@@ -19,6 +19,7 @@
     "qa": "tsx scripts/qa.ts",
     "hosts": "tsx scripts/pick-hosts.ts",
     "near-duplicates": "tsx scripts/near-duplicates.ts",
+    "check:shapes": "tsx scripts/check-shapes.ts",
     "batches": "tsx scripts/batches.ts",
     "audit": "tsx scripts/audit-icons.ts",
     "validate:sounds": "tsx scripts/validate-sounds.ts",

@@ -52,6 +52,8 @@ const STATUS: Record<string, string> = {
   place: 'plus minus check x alert lock search star heart clock question user dollar key', vehicle: 'plus minus check x alert lock clock search refresh bolt dollar star heart question gear user',
   product: 'plus minus check x star heart search dollar percent question alert clock', living: 'plus minus check x heart star search alert question',
 };
+/** Room for a status: a round bite that runs out to the corner, so no crumbs of the base are left beside it. */
+const ROOM = 'M12.920 19.500A5.300 5.300 0 0 1 19.500 12.920V12.400H30V30H12.400V19.500Z';
 const SAY: Record<string, string> = { plus: 'add', minus: 'remove', check: 'confirmed', x: 'failed or cancelled', alert: 'needs attention', lock: 'locked', up: 'upload', down: 'download', refresh: 'sync or renew', search: 'search', edit: 'edit', link: 'link', share: 'share', star: 'favorite', heart: 'liked', clock: 'scheduled or recent', question: 'help', info: 'details', gear: 'settings', user: 'personal or assigned', dollar: 'price or cost', play: 'start', pause: 'paused', code: 'developer', right: 'export', left: 'import', bolt: 'fast or charging', wifi: 'connected', percent: 'discount', key: 'access' };
 /** Where a symbol's pieces sit once they are added to a drawing that already has marks of its own. */
 const aim = (m: Mark, d: string, f: string, d0: number, f0: number) => { const n = m.d ? splitSubs(m.d).length : 0, k = m.f ? splitSubs(m.f).length : 0; return `${m.move}:${[n && `${d}${d0}-${d0 + n - 1}`, k && `${f}${f0}-${f0 + k - 1}`].filter(Boolean).join('+')}`; };
@@ -69,7 +71,7 @@ function compose(out: Glyph[], byId: Map<string, Glyph>) {
   } }
   for (const [kind, ids] of Object.entries(HOST_CLASS)) for (const id of ids.split(' ')) { const h = byId.get(id); if (!h) throw new Error(`Unknown host ${id}`); for (const key of (STATUS[kind] ?? '').split(' ').filter(Boolean)) {
     if (CLASH.has(`${id}-${key}`)) continue; const m = marks.get(key)!, tags = [...h.tags.slice(0, 3), ...m.tags.split(' ')];
-    const shape = (): Shape => ({ ...h.shape, k: c(18, 18, 5.300), d: [h.shape.d, h.shape.o].filter(Boolean).join('') || undefined, o: m.d && place(m.d, 18, 18, .74), f: [h.shape.f, h.shape.g].filter(Boolean).join('') || undefined, g: m.f && place(m.f, 18, 18, .74) });
+    const shape = (): Shape => ({ ...h.shape, k: ROOM, ho: h.shape.o, hg: h.shape.g, o: m.d && place(m.d, 18, 18, .74), g: m.f && place(m.f, 18, 18, .74) });
     add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: aim(m, 'o', 'g', 0, 0), sound: m.sound, version: '2.0.0', base: id, kind: 'badge' }, shape));
   } }
 }
@@ -98,11 +100,10 @@ function build(): Glyph[] {
       const b = BADGE[key];
       const id = `${hostId}-${key}`;
       if (byId.has(id)) continue;
-      const shape: Shape = { ...h.shape, k: c(18, 18, 5.300) };
-      // Free-standing host strokes in the badge zone would escape the cut, so they join the masked detail layer.
-      shape.d = [h.shape.d, h.shape.o].filter(Boolean).join('') || undefined;
+      const shape: Shape = { ...h.shape, k: ROOM };
+      // The base keeps its own free strokes, so it looks the same with and without a status.
+      shape.ho = h.shape.o; shape.hg = h.shape.g;
       shape.o = b.o;
-      shape.f = [h.shape.f, h.shape.g].filter(Boolean).join('') || undefined;
       shape.g = b.g;
       const tags = [...h.tags.slice(0, 3), ...b.tags.split(' ')];
       out.push({ id, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), ...tags])], description: `${h.name} icon ${b.verb}.`, shape, anim: b.anim, sound: b.sound, version: '1.1.0', base: hostId, kind: 'badge' });

@@ -21,7 +21,7 @@ Counted from the source by `npm run audit`, after `npm run batches` validated ev
 | Icons with a sound | 10,451 |
 | Synthesized sounds in use | 309 |
 | Icons with separate sounds for two states | 31 |
-| Layer names in use | 17,207 |
+| Layer names in use | 18,762 |
 | Errors | 0 |
 
 ## How assets are classed
