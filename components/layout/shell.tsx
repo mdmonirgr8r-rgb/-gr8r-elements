@@ -1,0 +1,20 @@
+'use client';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { app, boot } from '@/lib/client/app';
+import { SoundControl } from '../sound/sound-control';
+import { I, Toasts } from '../ui';
+import { Logo, Sidebar } from './sidebar';
+export function Shell({ children }: { children: ReactNode }) {
+  useEffect(() => { boot(); }, []);
+  const path = usePathname(), full = path === '/icons' || path.startsWith('/studio');
+  return <div className="flex min-h-dvh"><a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-white">Skip to content</a><Sidebar /><div className="flex min-w-0 flex-1 flex-col">{!full && <TopBar />}<main id="main" tabIndex={-1} className={`outline-none ${full ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto w-full max-w-[1240px] px-4 pt-6 pb-20 sm:px-8'}`}>{children}</main></div><Toasts /></div>;
+}
+export const MenuButton = () => <button className="btn btn-ghost btn-icon lg:hidden" aria-label="Open navigation" onClick={() => app.set({ drawer: true })}><I n="menu" size={18} /></button>;
+function TopBar() {
+  const router = useRouter(), [q, setQ] = useState(''), ref = useRef<HTMLInputElement>(null);
+  useSlash(ref);
+  return <div className="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-white/85 px-3 backdrop-blur-xl sm:px-8"><MenuButton /><Link href="/" className="lg:hidden" aria-label="Lumora home"><Logo /></Link><form role="search" className="relative w-full max-w-[420px]" onSubmit={(e) => { e.preventDefault(); router.push(`/icons?q=${encodeURIComponent(q)}`); }}><span className="pointer-events-none absolute top-2 left-2.5 text-muted"><I n="search" /></span><input ref={ref} type="search" aria-label="Search icons" placeholder="Search icons by name or meaning" className="field h-8 pr-8 pl-8" value={q} onChange={(e) => setQ(e.target.value)} /><kbd className="pointer-events-none absolute top-1.5 right-2 hidden rounded border border-line px-1.5 text-2xs text-muted sm:block">/</kbd></form><div className="ml-auto"><SoundControl /></div></div>;
+}
+export function useSlash(ref: React.RefObject<HTMLInputElement | null>) { useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === '/' && !e.metaKey && !e.ctrlKey && !(e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')) { e.preventDefault(); ref.current?.focus(); ref.current?.select(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [ref]); }

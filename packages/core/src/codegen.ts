@@ -21,7 +21,7 @@ export function optimize(svg: string): string {
   [...used].forEach((id, i) => { s = s.split(`id="${id}"`).join(`id="${idFor(svg, i)}"`).split(`url(#${id})`).join(`url(#${idFor(svg, i)})`); });
   return s;
 }
-/** Short but icon-specific ids, so two optimised icons on one page never share a gradient. */
+/** Short but icon-specific ids, so two optimized icons on one page never share a gradient. */
 const idFor = (svg: string, i: number) => { let h = 5381; for (let k = 0; k < svg.length; k++) h = ((h * 33) ^ svg.charCodeAt(k)) >>> 0; return `l${h.toString(36)}${i.toString(36)}`; };
 const jsxAttrs = (s: string) => s.replace(/ (stroke-width|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-dashoffset|fill-rule|clip-rule|clip-path|stop-color|stop-opacity|flood-color|flood-opacity|shape-rendering|fill-opacity|stroke-opacity)=/g, (_, a) => ` ${a.replace(/-(\w)/g, (_m: string, c: string) => c.toUpperCase())}=`).replace(/ class=/g, ' className=').replace(/<style>([\s\S]*?)<\/style>/g, (_m, css) => `<style>{${JSON.stringify(css)}}</style>`);
 export function generate(g: Glyph, fmt: Format, o: RenderOptions): string {

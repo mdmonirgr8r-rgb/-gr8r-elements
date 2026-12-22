@@ -1,5 +1,5 @@
 export const HEX = /^#[0-9a-f]{6}$/i;
-/** Accept #rgb / #rrggbb / currentColor. Anything else is rejected, so colours can never carry markup. */
+/** Accept #rgb / #rrggbb / currentColor. Anything else is rejected, so colors can never carry markup. */
 export function safeColor(v: string | undefined, fallback: string): string {
   if (!v) return fallback;
   if (v === 'currentColor') return v;

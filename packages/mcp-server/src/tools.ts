@@ -4,7 +4,7 @@ import { STYLES, STYLE_INFO, FORMATS, FORMAT_INFO, MOTIONS, MOTION_MAP, CATEGORI
 /** Where icons come from: the app's database, or the REST API when run as a local stdio server. */
 export interface IconSource { list(): Promise<Glyph[]> }
 const style = z.enum(STYLES), color = z.string().regex(/^(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}|currentColor)$/, 'Use #RRGGBB, #RGB or currentColor');
-const look = { style: style.default('line').describe('Visual style'), size: z.number().min(8).max(2048).default(24), color: color.optional().describe('Primary colour. Rich styles pick a category palette when omitted'), color2: color.optional().describe('Secondary colour'), stroke: z.number().min(0.5).max(4).optional().describe('Stroke width on the 24-unit grid') };
+const look = { style: style.default('line').describe('Visual style'), size: z.number().min(8).max(2048).default(24), color: color.optional().describe('Primary color. Rich styles pick a category palette when omitted'), color2: color.optional().describe('Secondary color'), stroke: z.number().min(0.5).max(4).optional().describe('Stroke width on the 24-unit grid') };
 const id = z.string().regex(/^[a-z0-9-]{1,60}$/).describe('Icon id, for example "folder"');
 const meta = (g: Glyph) => ({ id: g.id, name: g.name, category: g.category, tags: g.tags, description: g.description, version: g.version, kind: g.kind, ...(g.base ? { base: g.base } : {}) });
 class ToolError extends Error {}
