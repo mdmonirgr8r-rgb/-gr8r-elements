@@ -1,4 +1,4 @@
-import { dark, light, mix } from '@lumora/core';
+import { dark, light, mix } from '@gr8rstudio/core';
 /** Original recolorable scenes. Every scene is a function of five colors, drawn on a 480 x 360 artboard. */
 export interface Tones { a: string; b: string; c: string; ink: string; bg: string }
 export const ILLUSTRATION_STYLES = ['Flat', '3D', 'Editorial', 'Gradient', 'Glass', 'Character'] as const;

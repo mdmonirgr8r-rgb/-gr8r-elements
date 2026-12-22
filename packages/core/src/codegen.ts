@@ -25,7 +25,7 @@ export function optimize(svg: string): string {
 const idFor = (svg: string, i: number) => { let h = 5381; for (let k = 0; k < svg.length; k++) h = ((h * 33) ^ svg.charCodeAt(k)) >>> 0; return `l${h.toString(36)}${i.toString(36)}`; };
 const jsxAttrs = (s: string) => s.replace(/ (stroke-width|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-dashoffset|fill-rule|clip-rule|clip-path|stop-color|stop-opacity|flood-color|flood-opacity|shape-rendering|fill-opacity|stroke-opacity)=/g, (_, a) => ` ${a.replace(/-(\w)/g, (_m: string, c: string) => c.toUpperCase())}=`).replace(/ class=/g, ' className=').replace(/<style>([\s\S]*?)<\/style>/g, (_m, css) => `<style>{${JSON.stringify(css)}}</style>`);
 export function generate(g: Glyph, fmt: Format, o: RenderOptions): string {
-  const animated = !!FORMAT_INFO[fmt].animated, name = pascal(g.id), size = o.size ?? 24, uid = o.uid ?? `lumora-${g.id}`;
+  const animated = !!FORMAT_INFO[fmt].animated, name = pascal(g.id), size = o.size ?? 24, uid = o.uid ?? `gr8r-${g.id}`;
   const svg = renderIcon(g, { ...o, uid, motion: animated ? o.motion : null, time: undefined });
   const min = optimize(svg), open = /^<svg[^>]*>/.exec(svg)![0], inner = svg.slice(open.length, -6), vb = /viewBox="([^"]+)"/.exec(open)![1];
   const jsxBody = (ts: boolean) => {
@@ -40,18 +40,18 @@ export function generate(g: Glyph, fmt: Format, o: RenderOptions): string {
     case 'tsx': case 'react-animated': return jsxBody(true);
     case 'vue': return `<script setup lang="ts">\nwithDefaults(defineProps<{ size?: number | string; title?: string }>(), { size: ${size} });\n</script>\n\n<template>\n  <svg :width="size" :height="size" viewBox="${vb}" fill="none" :role="title ? 'img' : undefined" :aria-label="title" :aria-hidden="title ? undefined : true">\n${pretty(inner).split('\n').map((l) => `    ${l}`).join('\n')}\n  </svg>\n</template>\n`;
     case 'svelte': return `<script lang="ts">\n  let { size = ${size}, title = undefined, ...rest }: { size?: number | string; title?: string } = $props();\n</script>\n\n<svg width={size} height={size} viewBox="${vb}" fill="none" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} {...rest}>\n${pretty(inner).split('\n').map((l) => `  ${l}`).join('\n')}\n</svg>\n`;
-    case 'html': return `<span class="lumora-icon" role="img" aria-label="${g.name}">\n${pretty(svg)}\n</span>\n`;
+    case 'html': return `<span class="gr8r-icon" role="img" aria-label="${g.name}">\n${pretty(svg)}\n</span>\n`;
     case 'css': return /currentColor/.test(svg)
       ? `.icon-${g.id} {\n  display: inline-block;\n  width: ${size}px;\n  height: ${size}px;\n  background: currentColor;\n  mask: url("${uri().replace(/currentColor/g, 'black')}") center / contain no-repeat;\n}\n`
       : `.icon-${g.id} {\n  display: inline-block;\n  width: ${size}px;\n  height: ${size}px;\n  background: url("${uri()}") center / contain no-repeat;\n}\n`;
     case 'js': case 'ts': { const v = pascal(g.id)[0].toLowerCase() + pascal(g.id).slice(1), ts = fmt === 'ts'; return `export const ${v}Svg${ts ? ': string' : ''} = ${JSON.stringify(min)};\n\n/** Create a fresh <svg> element. */\nexport function create${name}Icon(size${ts ? ': number' : ''} = ${size})${ts ? ': SVGSVGElement' : ''} {\n  const doc = new DOMParser().parseFromString(${v}Svg, 'image/svg+xml');\n  const el = document.importNode(doc.documentElement, true)${ts ? ' as unknown as SVGSVGElement' : ''};\n  el.setAttribute('width', String(size));\n  el.setAttribute('height', String(size));\n  return el;\n}\n`; }
-    case 'symbol': return toSprite([{ id: g.id, svg }]) + `\n\n<!-- Use it anywhere on the page -->\n<svg width="${size}" height="${size}" aria-hidden="true"><use href="#lumora-${g.id}" /></svg>\n`;
+    case 'symbol': return toSprite([{ id: g.id, svg }]) + `\n\n<!-- Use it anywhere on the page -->\n<svg width="${size}" height="${size}" aria-hidden="true"><use href="#gr8r-${g.id}" /></svg>\n`;
     case 'datauri': return uri();
     case 'css-animation': return /<style>([\s\S]*?)<\/style>/.exec(svg)?.[1].replace(/}(?=[@#.])/g, '}\n').replace(/\{(?=\d)/g, '{\n  ').replace(/\}(?=\d)/g, '}\n  ') + '\n' ;
   }
 }
 export function toSprite(items: { id: string; svg: string }[]): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">\n${items.map(({ id, svg }) => { const open = /^<svg[^>]*>/.exec(svg)![0]; return `  <symbol id="lumora-${id}" viewBox="${/viewBox="([^"]+)"/.exec(open)![1]}" fill="none">${svg.slice(open.length, -6)}</symbol>`; }).join('\n')}\n</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">\n${items.map(({ id, svg }) => { const open = /^<svg[^>]*>/.exec(svg)![0]; return `  <symbol id="gr8r-${id}" viewBox="${/viewBox="([^"]+)"/.exec(open)![1]}" fill="none">${svg.slice(open.length, -6)}</symbol>`; }).join('\n')}\n</svg>`;
 }
 /** Structural checks run over every asset by the ingestion pipeline. */
 export function validateSvg(svg: string): string[] {

@@ -1,6 +1,6 @@
 'use client';
 import { zipSync, strToU8 } from 'fflate';
-import { FORMAT_INFO, generate, MOTION_MAP, partsOf, buildLayers, poseAt, renderIcon, toSprite, type Format, type Glyph, type Motion, type RenderOptions } from '@lumora/core';
+import { FORMAT_INFO, generate, motionOf, partsOf, buildLayers, poseAt, renderIcon, toSprite, type Format, type Glyph, type Motion, type RenderOptions } from '@gr8rstudio/core';
 import { api, fail, toast, track, type Ref } from '@/lib/client/app';
 import { sound } from '@/lib/audio/manager';
 export type BatchFormat = 'svg' | 'svg-min' | 'png' | 'webp' | 'jsx' | 'tsx' | 'vue' | 'svelte' | 'symbol' | 'animated-svg';
@@ -30,7 +30,7 @@ export async function writeClipboard(text: string, svg = false) {
   }
 }
 export async function copyText(text: string, label = 'Copied') { try { await writeClipboard(text, /^\s*<svg/.test(text)); sound.play('copy'); toast(label); return true; } catch (e) { fail(e); return false; } }
-export const code = (g: Glyph, f: Format, o: RenderOptions) => generate(g, f, { ...o, motion: FORMAT_INFO[f].animated ? (o.motion ?? MOTION_MAP.get(g.anim)) : null });
+export const code = (g: Glyph, f: Format, o: RenderOptions) => generate(g, f, { ...o, motion: FORMAT_INFO[f].animated ? (o.motion ?? motionOf(g)) : null });
 export async function copyIcon(g: Glyph, f: Format, o: RenderOptions) { if (await copyText(code(g, f, o), `${g.name} copied as ${FORMAT_INFO[f].name}`)) track('copy', refs([g]), f); }
 export async function copyMany(list: Glyph[], o: RenderOptions) { if (await copyText(toSprite(list.map((g) => ({ id: g.id, svg: renderIcon(g, { ...o, uid: `lm-${g.id}` }) }))), `${list.length} icons copied as one SVG sprite`)) track('copy', refs(list), 'symbol'); }
 export async function downloadIcon(g: Glyph, f: Format | 'png' | 'webp', o: RenderOptions, scale = 1) {
@@ -41,7 +41,7 @@ export async function downloadIcon(g: Glyph, f: Format | 'png' | 'webp', o: Rend
   } catch (e) { fail(e); }
 }
 const inkSafe = (s: string) => s;
-export async function exportBatch(list: Glyph[], f: BatchFormat, o: RenderOptions, scale = 1, name = 'lumora-icons', per?: (g: Glyph) => RenderOptions, onProgress?: (n: number) => void): Promise<boolean> {
+export async function exportBatch(list: Glyph[], f: BatchFormat, o: RenderOptions, scale = 1, name = 'gr8r-icons', per?: (g: Glyph) => RenderOptions, onProgress?: (n: number) => void): Promise<boolean> {
   try {
     await api('exports/grant', 'POST', { count: list.length });
     const files: Record<string, Uint8Array> = {};

@@ -2,7 +2,7 @@ import * as T from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import type { Glyph } from '@lumora/core';
+import type { Glyph } from '@gr8rstudio/core';
 import type { Finish, ModelId } from '../content/models';
 const FIN: Record<Finish, T.MeshPhysicalMaterialParameters> = { clay: { roughness: .86, metalness: 0 }, plastic: { roughness: .28, clearcoat: .5, clearcoatRoughness: .2 }, ceramic: { roughness: .12, clearcoat: 1, clearcoatRoughness: .06 }, metal: { roughness: .27, metalness: 1 }, glass: { roughness: .06, transmission: 1, thickness: 1.1, ior: 1.42, attenuationDistance: 1.6 } };
 export const paint = (c: string, f: Finish) => { const m = new T.MeshPhysicalMaterial({ color: f === 'glass' ? new T.Color(c).lerp(new T.Color('#fff'), .45) : c, ...FIN[f] }); if (f === 'glass') m.attenuationColor = new T.Color(c); m.name = `${f}-${c.slice(1)}`; return m; };

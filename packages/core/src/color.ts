@@ -23,6 +23,8 @@ const BY_CATEGORY: Record<string, keyof typeof PALETTE> = {
   'E-commerce': 'coral', Technology: 'violet', Development: 'slate', Devices: 'blue', Security: 'teal', Healthcare: 'coral', Education: 'amber', Media: 'pink',
   Social: 'pink', Charts: 'violet', Navigation: 'teal', Weather: 'blue', Nature: 'green', Food: 'amber', Travel: 'teal', Transport: 'blue', Home: 'amber',
   Tools: 'slate', Design: 'pink', Productivity: 'violet', Accessibility: 'blue', Science: 'teal', Gaming: 'violet',
+  'Smart Home': 'amber', 'AI & Automation': 'violet', Robotics: 'slate', 'Audio Equipment': 'pink', 'Video Conferencing': 'blue', 'Cloud & Data': 'blue', Privacy: 'teal',
+  'Digital Payments': 'green', Logistics: 'coral', Energy: 'green', Engineering: 'slate', Architecture: 'amber', 'Professional Services': 'teal', Sports: 'coral',
 };
 const BY_ID: Record<string, keyof typeof PALETTE> = { heart: 'coral', star: 'amber', sun: 'amber', fire: 'coral', bell: 'amber', trash: 'coral', gift: 'pink', lightbulb: 'amber', crown: 'amber', trophy: 'amber', leaf: 'green', moon: 'slate', check: 'green', 'circle-check': 'green', 'circle-x': 'coral', close: 'coral', 'alert-triangle': 'amber', coffee: 'coral', apple: 'coral', cherry: 'coral', folder: 'blue', 'cloud-sun': 'amber', paw: 'amber', butterfly: 'pink', flower: 'pink', key: 'amber', planet: 'pink', bug: 'coral', mushroom: 'coral', wine: 'pink' };
 export const autoColors = (id: string, category: string, base?: string) => PALETTE[BY_ID[id] ?? (base && BY_ID[base]) ?? BY_CATEGORY[category] ?? 'violet'];

@@ -1,9 +1,9 @@
-import type { Glyph } from '@lumora/core';
+import type { Glyph } from '@gr8rstudio/core';
 /** Engine and default set are built by `npm run build:framer`. This function assembles one self-contained code component. */
 export interface FramerSet { engine: string; glyphs: Glyph[]; sounds: Record<string, string>; styles: readonly (readonly [string, string])[]; motions: readonly (readonly [string, string])[]; style: string }
 export const composeFramer = ({ engine, glyphs, sounds, styles, motions, style }: FramerSet) => `// @ts-nocheck
 /**
- * Lumora Icon for Framer. ${glyphs.length} ${glyphs.length === 1 ? 'icon' : 'icons'}, ${styles.length} styles, ${motions.length} motions. No network requests.
+ * Gr8r Studio Icon for Framer. ${glyphs.length} ${glyphs.length === 1 ? 'icon' : 'icons'}, ${styles.length} styles, ${motions.length} motions. No network requests.
  *
  * @framerSupportedLayoutWidth any-prefer-fixed
  * @framerSupportedLayoutHeight any-prefer-fixed
@@ -25,15 +25,15 @@ function toHex(value) {
     return rgb ? "#" + rgb.slice(1, 4).map((n) => Math.round(+n).toString(16).padStart(2, "0")).join("") : undefined
 }
 
-export default function LumoraIcon(props) {
+export default function Gr8rIcon(props) {
     const { icon, variant, color, color2, size, responsive, stroke, animation, trigger, label, sound, soundOn, volume, style } = props
     const uid = "lm" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
     const last = React.useRef(0)
     const glyph = ICONS[icon] ?? Object.values(ICONS)[0]
     const still = RenderTarget.current() === RenderTarget.canvas || RenderTarget.current() === RenderTarget.thumbnail
-    const motion = still || animation === "none" ? null : LumoraEngine.MOTION_MAP.get(animation === "auto" ? glyph.anim : animation)
+    const motion = still || animation === "none" ? null : Gr8rEngine.motionFor(glyph, animation)
     const svg = React.useMemo(
-        () => LumoraEngine.renderIcon(glyph, { style: variant, color: toHex(color), color2: toHex(color2), stroke: stroke || undefined, motion, trigger, uid, title: label || undefined }),
+        () => Gr8rEngine.renderIcon(glyph, { style: variant, color: toHex(color), color2: toHex(color2), stroke: stroke || undefined, motion, trigger, uid, title: label || undefined }),
         [glyph, variant, color, color2, stroke, motion, trigger, uid, label]
     )
     // Sound is off by default and stays silent until the visitor has interacted with the page.
@@ -55,9 +55,9 @@ export default function LumoraIcon(props) {
     )
 }
 
-LumoraIcon.defaultProps = { icon: "${glyphs[0]?.id ?? ''}", variant: "${style}", size: 48, responsive: false, stroke: 0, animation: "auto", trigger: "hover", label: "", sound: "", soundOn: "click", volume: 40 }
+Gr8rIcon.defaultProps = { icon: "${glyphs[0]?.id ?? ''}", variant: "${style}", size: 48, responsive: false, stroke: 0, animation: "auto", trigger: "hover", label: "", sound: "", soundOn: "click", volume: 40 }
 
-addPropertyControls(LumoraIcon, {
+addPropertyControls(Gr8rIcon, {
     icon: { type: ControlType.Enum, title: "Icon", options: ${JSON.stringify(glyphs.map((g) => g.id))}, optionTitles: ${JSON.stringify(glyphs.map((g) => g.name))} },
     variant: { type: ControlType.Enum, title: "Style", options: ${JSON.stringify(styles.map((s) => s[0]))}, optionTitles: ${JSON.stringify(styles.map((s) => s[1]))} },
     color: { type: ControlType.Color, title: "Color", optional: true },
@@ -73,7 +73,7 @@ addPropertyControls(LumoraIcon, {
     volume: { type: ControlType.Number, title: "Volume", min: 0, max: 100, step: 5, unit: "%", hidden: (p) => !p.sound },
 })
 
-// Renderer, shared with the Lumora web app.
+// Renderer, shared with the Gr8r Studio web app.
 ${engine.trim()}
 `;
 export const FRAMER_DEFAULT = ['arrow-right', 'arrow-up-right', 'check', 'close', 'menu', 'search', 'mail', 'phone', 'calendar', 'map-pin', 'user', 'users', 'heart', 'star', 'bell', 'lock', 'download', 'play', 'ai-sparkle', 'rocket', 'bolt', 'shield-check', 'globe', 'cart'];

@@ -1,6 +1,6 @@
 'use client';
 import { useRef } from 'react';
-import { PALETTE, STYLE_INFO, STYLES, GLYPH_MAP, renderIcon, type StyleId } from '@lumora/core';
+import { PALETTE, STYLE_INFO, STYLES, GLYPH_MAP, renderIcon, type StyleId } from '@gr8rstudio/core';
 import { look } from '@/lib/client/app';
 import { clearSelection, selection } from '@/lib/client/selection';
 import { sound } from '@/lib/audio/manager';

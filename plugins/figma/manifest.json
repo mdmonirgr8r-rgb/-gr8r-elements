@@ -1,6 +1,6 @@
 {
-  "name": "Lumora Icons",
-  "id": "lumora-icons-local",
+  "name": "Gr8r Studio Icons",
+  "id": "gr8r-icons-local",
   "api": "1.0.0",
   "main": "dist/code.js",
   "ui": "dist/ui.html",

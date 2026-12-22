@@ -48,3 +48,6 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12); }
 .svg-host > svg { display: block; overflow: visible; }
 dialog::backdrop { background: rgb(23 23 23 / .28); }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* Icons that left the viewport hold their frame until they return. So does everything while the grid is scrolling. */
+[data-still] svg *, [data-scrolling] svg * { animation-play-state: paused !important; }

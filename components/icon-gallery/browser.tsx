@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, GLYPH_MAP, GLYPHS, searchByShape, searchGlyphs, STYLES, type Glyph, type StyleId } from '@lumora/core';
+import { CATEGORIES, GLYPH_MAP, GLYPHS, searchByShape, searchGlyphs, STYLES, type Glyph, type StyleId } from '@gr8rstudio/core';
 import { look, lookOptions, visited } from '@/lib/client/app';
 import { useMedia } from '@/lib/client/hooks';
 import { selection, toggleSelect } from '@/lib/client/selection';

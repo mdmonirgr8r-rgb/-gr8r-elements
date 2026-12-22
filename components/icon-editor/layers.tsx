@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { buildLayers, GLYPHS, renderIcon, searchGlyphs, type Glyph, type LayerEdit, type RenderOptions } from '@lumora/core';
+import { buildLayers, GLYPHS, renderIcon, searchGlyphs, type Glyph, type LayerEdit, type RenderOptions } from '@gr8rstudio/core';
 import { ColorField, I, Popover, Slider, Svg } from '../ui';
 export const layerNames = (g: Glyph, o: RenderOptions) => { const names = buildLayers(g, o).layers.map((l) => l.name), ord = o.order ?? []; return ord.length ? [...names].sort((a, b) => (ord.indexOf(a) < 0 ? 99 : ord.indexOf(a)) - (ord.indexOf(b) < 0 ? 99 : ord.indexOf(b))) : names; };
 export function Layers({ list, active, o, of, onActive, onAdd, onRemove, onLayer, onOrder }: { list: Glyph[]; active: Glyph; o: RenderOptions; of: (id: string) => RenderOptions; onActive: (id: string) => void; onAdd: (id: string) => void; onRemove: (id: string) => void; onLayer: (name: string, e: LayerEdit, key: string) => void; onOrder: (names: string[]) => void }) {

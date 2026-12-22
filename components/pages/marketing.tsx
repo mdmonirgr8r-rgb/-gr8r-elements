@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { GLYPH_MAP, STYLE_INFO, STYLES, type StyleId } from '@lumora/core';
+import { GLYPH_MAP, STYLE_INFO, STYLES, type StyleId } from '@gr8rstudio/core';
 import { ILLUSTRATIONS, TONES } from '@/lib/content/illustrations';
 import { lookOf, TEMPLATES, templateSvg, type Copy, type Look, type Measure, type Template } from '@/lib/content/templates';
 import { save, svgToBlob } from '@/lib/export';

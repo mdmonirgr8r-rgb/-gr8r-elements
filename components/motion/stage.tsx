@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
-import { renderIcon, type Glyph, type Motion, type RenderOptions } from '@lumora/core';
+import { renderIcon, type Glyph, type Motion, type RenderOptions } from '@gr8rstudio/core';
 import { Svg } from '../ui';
 export interface Player { play(): void; pause(): void; restart(): void; seek(t: number): void }
 /**

@@ -1,3 +1,3 @@
-{ "name": "@lumora/icons", "version": "1.0.0", "description": "LUMORA icons as tree-shakeable React components in 13 styles, with motion", "type": "module", "license": "SEE LICENSE IN LICENSE.md", "sideEffects": false, "main": "./dist/index.js", "types": "./dist/index.d.ts",
+{ "name": "@gr8rstudio/icons", "version": "1.0.0", "description": "Gr8r Studio icons as tree-shakeable React components in 13 styles, with motion", "type": "module", "license": "SEE LICENSE IN LICENSE.md", "sideEffects": false, "main": "./dist/index.js", "types": "./dist/index.d.ts",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "./dynamic": { "types": "./dist/dynamic.d.ts", "default": "./dist/dynamic.js" }, "./icons/*": { "types": "./dist/icons/*.d.ts", "default": "./dist/icons/*.js" }, "./package.json": "./package.json" },
   "files": ["dist", "README.md", "LICENSE.md"], "peerDependencies": { "react": ">=18" } }

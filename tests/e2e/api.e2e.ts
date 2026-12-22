@@ -1,3 +1,4 @@
+import { CATEGORIES } from '@gr8rstudio/core';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { join } from 'node:path';
@@ -5,7 +6,7 @@ import { unzipSync } from 'fflate';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { GLYPHS } from '@lumora/core';
+import { GLYPHS } from '@gr8rstudio/core';
 import { client, newUser, root, serve, stripeEvent } from './helpers';
 let s: Awaited<ReturnType<typeof serve>>, key = ''; before(async () => { s = await serve(); }); after(() => s?.stop());
 const folder = { kind: 'icon', id: 'folder' };
@@ -44,10 +45,10 @@ const check = async (mcp: Client) => {
   const { tools } = await mcp.listTools(); assert.equal(tools.length, 12); for (const t of tools) assert.ok(t.description && t.inputSchema, t.name);
   const call = async (name: string, args: object = {}) => { const r = await mcp.callTool({ name, arguments: args as Record<string, unknown> }) as { isError?: boolean; content: { text: string }[] }; assert.ok(!r.isError, `${name}: ${r.content[0]?.text}`); return r.content[0].text; };
   assert.match(await call('search_icons', { query: 'folder', limit: 3 }), /"folder"/); for (const n of ['get_icon', 'get_icon_svg', 'get_icon_metadata', 'get_icon_styles', 'get_icon_variants', 'get_icon_animation', 'get_icon_sound_metadata', 'get_react_component']) assert.ok((await call(n, { id: 'bell' })).length > 40, n);
-  assert.match(await call('export_icon', { id: 'bell', format: 'vue' }), /<template>/); assert.ok(JSON.parse(await call('export_collection', { ids: ['bell', 'folder'] }))); assert.equal(JSON.parse(await call('list_categories')).length ?? 30, 30);
+  assert.match(await call('export_icon', { id: 'bell', format: 'vue' }), /<template>/); assert.ok(JSON.parse(await call('export_collection', { ids: ['bell', 'folder'] }))); assert.equal(JSON.parse(await call('list_categories')).length, CATEGORIES.length);
   const miss = await mcp.callTool({ name: 'get_icon', arguments: { id: 'no-such-icon' } }) as { isError?: boolean }; assert.equal(miss.isError, true); const bad = await mcp.callTool({ name: 'export_icon', arguments: { id: 'bell', format: 'exe' } }).catch(() => ({ isError: true })) as { isError?: boolean }; assert.equal(bad.isError, true); await mcp.close();
 };
 test('MCP over HTTP: handshake, twelve tools, errors, auth', async () => { assert.equal((await fetch(`${s.base}/api/mcp`, { method: 'POST', body: '{}' })).status, 401); const mcp = new Client({ name: 'test', version: '1' }); await mcp.connect(new StreamableHTTPClientTransport(new URL(`${s.base}/api/mcp`), { requestInit: { headers: { Authorization: `Bearer ${key}` } } })); await check(mcp); });
-test('MCP over stdio: the built server answers from the live API', async () => { const mcp = new Client({ name: 'test', version: '1' }); await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'packages/mcp-server/dist/stdio.js')], env: { LUMORA_API_URL: s.base, LUMORA_API_KEY: key }, stderr: 'ignore' })); await check(mcp); });
+test('MCP over stdio: the built server answers from the live API', async () => { const mcp = new Client({ name: 'test', version: '1' }); await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(root, 'packages/mcp-server/dist/stdio.js')], env: { GR8R_API_URL: s.base, GR8R_API_KEY: key }, stderr: 'ignore' })); try { await check(mcp); } finally { await mcp.close(); } });
 test('rankings and inquiries use stored data only', async () => { const c = client(s.base); assert.equal((await c('rank')).data.downloaded.length, 0); await c('events', 'POST', { type: 'download', items: [folder], format: 'svg' }); assert.deepEqual((await c('rank')).data.downloaded, [{ id: 'folder', n: 1 }]); assert.equal((await c('inquiries', 'POST', { name: 'A', email: 'a@example.com', service: 'nope', budget: '', message: 'x' })).status, 400); });
 test('rate limit: the 121st API call in a minute is refused', async () => { let last: Response | null = null; for (let i = 0; i < 130; i++) { last = await fetch(`${s.base}/api/v1/icons?limit=1`, { headers: { Authorization: `Bearer ${key}` } }); if (last.status === 429) break; } assert.equal(last!.status, 429); assert.ok(last!.headers.get('retry-after')); });

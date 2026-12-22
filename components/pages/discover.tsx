@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CATEGORIES, GLYPH_MAP, GLYPHS, renderIcon, searchGlyphs, STYLE_INFO, STYLES, type StyleId } from '@lumora/core';
+import { CATEGORIES, GLYPH_MAP, GLYPHS, renderIcon, searchGlyphs, STYLE_INFO, STYLES, type StyleId } from '@gr8rstudio/core';
 import { avatarId, seeded } from '@/lib/content/avatars';
 import { SNIPPETS } from '@/lib/content/components';
 import { CURATED, EDITOR, RELEASE, STAFF } from '@/lib/content/curated';

@@ -1,4 +1,4 @@
-import { dark, light } from '@lumora/core';
+import { dark, light } from '@gr8rstudio/core';
 /** Parametric avatars. The id encodes every choice, so a saved avatar can always be rebuilt. */
 export const AVATAR_STYLES = ['Portrait', 'Ink', 'Geometric'] as const;
 export const SKINS = ['#F7D3B8', '#EDB98F', '#D59A6A', '#B0764A', '#7E4E32', '#533222'];

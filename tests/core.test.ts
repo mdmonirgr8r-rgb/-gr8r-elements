@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { transform } from 'esbuild';
-import { buildLayers, CATEGORIES, FORMAT_INFO, FORMATS, generate, GLYPH_MAP, GLYPHS, LOTTIE_STYLES, lottieSupport, autoColors, MOTION_MAP, MOTIONS, renderIcon, searchGlyphs, STYLES, toLottie, toSprite, validateSvg } from '@lumora/core';
+import { buildLayers, CATEGORIES, FORMAT_INFO, FORMATS, generate, GLYPH_MAP, GLYPHS, LOTTIE_STYLES, lottieSupport, autoColors, ambient, motionOf, soundOf, MOTION_MAP, MOTIONS, renderIcon, searchGlyphs, STYLES, toLottie, toSprite, validateSvg } from '@gr8rstudio/core';
 import { CURATED, EDITOR, STAFF } from '../lib/content/curated';
 const bare = (s: string) => s.replace(/lm-[a-z0-9-]+/g, 'x').replace(/ aria-[a-z]+="[^"]*"/g, '');
 test('library: ids are unique, categories known, metadata complete', () => {
   assert.equal(new Set(GLYPHS.map((g) => g.id)).size, GLYPHS.length);
-  for (const g of GLYPHS) { assert.match(g.id, /^[a-z0-9]+(-[a-z0-9]+)*$/); assert.ok(CATEGORIES.includes(g.category as never), g.id); assert.ok(g.name && g.description && g.tags.length && g.version && g.sound, g.id); assert.ok(MOTION_MAP.has(g.anim), `${g.id} motion`); if (g.base) assert.ok(GLYPH_MAP.has(g.base), `${g.id} base`); }
-  assert.equal(CATEGORIES.filter((c) => GLYPHS.some((g) => g.category === c)).length, 30);
+  for (const g of GLYPHS) { assert.match(g.id, /^[a-z0-9]+(-[a-z0-9]+)*$/); assert.ok(CATEGORIES.includes(g.category as never), g.id); assert.ok(g.name && g.description && g.tags.length && g.version && g.sound, g.id); assert.ok(motionOf(g).tracks.length, `${g.id} motion`); if (g.base) assert.ok(GLYPH_MAP.has(g.base), `${g.id} base`); }
+  assert.equal(CATEGORIES.filter((c) => GLYPHS.some((g) => g.category === c)).length, CATEGORIES.length); assert.ok(CATEGORIES.every((c) => GLYPHS.filter((g) => g.category === c && !g.base).length >= 12));
 });
 test('library: every icon in every style is valid SVG and no two assets are identical', () => {
   const seen = new Map<string, string>();
@@ -32,14 +33,20 @@ test('search: names, meanings and typos', () => {
 });
 test('code: every format generates, and script formats compile', async () => {
   for (const g of ['folder', 'bell', 'rocket'].map((i) => GLYPH_MAP.get(i)!)) for (const f of FORMATS) {
-    const out = generate(g, f, { style: 'layered', motion: FORMAT_INFO[f].animated ? MOTION_MAP.get(g.anim) : null }); assert.ok(out.length > 40, f);
+    const out = generate(g, f, { style: 'layered', motion: FORMAT_INFO[f].animated ? motionOf(g) : null }); assert.ok(out.length > 40, f);
     if (['jsx', 'tsx', 'js', 'ts'].includes(f)) await transform(out, { loader: f as 'tsx' });
     if (f === 'svg' || f === 'svg-min' || f === 'animated-svg') assert.deepEqual(validateSvg(out), [], f);
   }
-  assert.match(toSprite([{ id: 'folder', svg: renderIcon(GLYPH_MAP.get('folder')!, {}) }]), /<symbol id="lumora-folder"/);
+  assert.match(toSprite([{ id: 'folder', svg: renderIcon(GLYPH_MAP.get('folder')!, {}) }]), /<symbol id="gr8r-folder"/);
 });
 test('motion: css honors reduced motion, Lottie files are well formed', () => {
   for (const m of MOTIONS) assert.match(renderIcon(GLYPH_MAP.get('bell')!, { motion: m }), /prefers-reduced-motion/, m.id);
-  let made = 0; for (const g of GLYPHS.slice(0, 60)) for (const style of LOTTIE_STYLES) { if (lottieSupport(g, style)) continue; const [color, color2] = autoColors(g.id, g.category, g.base), l = JSON.parse(JSON.stringify(toLottie(g, MOTION_MAP.get(g.anim)!, { style, color, color2, stroke: 1.5 }))); assert.ok(l.layers.length && l.op > l.ip && !JSON.stringify(l).includes('null'), `${g.id} ${style}`); made++; } assert.ok(made > 200);
+  let made = 0; for (const g of GLYPHS.slice(0, 60)) for (const style of LOTTIE_STYLES) { if (lottieSupport(g, style)) continue; const [color, color2] = autoColors(g.id, g.category, g.base), l = JSON.parse(JSON.stringify(toLottie(g, motionOf(g), { style, color, color2, stroke: 1.5 }))); assert.ok(l.layers.length && l.op > l.ip && !JSON.stringify(l).includes('null'), `${g.id} ${style}`); made++; } assert.ok(made > 200);
 });
 test('curation points at real icons', () => { for (const id of CURATED.flatMap((c) => c.icons)) assert.ok(GLYPH_MAP.has(id), id); for (const x of [...STAFF, ...EDITOR]) { const y = x as unknown as { id: string; kind?: string } | string, id = typeof y === 'string' ? y : y.id; assert.ok(id && ((typeof y !== 'string' && (y.kind ?? 'icon') !== 'icon') || GLYPH_MAP.has(id)), id); } });
+test('signature motion: every icon has its own, starts and ends at rest, and survives every style', () => {
+  assert.equal(new Set(GLYPHS.map((g) => motionOf(g).id)).size, GLYPHS.length);
+  for (const g of GLYPHS) { const m = motionOf(g); for (const style of ['line', 'fill', 'glass', 'pixel'] as const) { const svg = renderIcon(g, { style, uid: `lm-${g.id}`, motion: m }); assert.deepEqual(validateSvg(svg), [], `${g.id} ${style}`); assert.match(svg, /@keyframes[\s\S]*prefers-reduced-motion/); for (const [, cls] of svg.matchAll(/\}#[\w-]+(?::hover)? \.([\w-]+)\{animation/g)) assert.ok(svg.includes(`class="${cls}"`), `${g.id} ${style} animates ${cls}, which is not drawn`); } }
+});
+test('signature motion: hinges come from the drawing', () => { const o = (id: string) => motionOf(GLYPH_MAP.get(id)!); assert.deepEqual(o('home').tracks[0].origin, [9.5, 17.5]); assert.equal(o('wifi').tracks.length, 3); assert.deepEqual(new Set(o('download').tracks.map((t) => t.part)), new Set(['o0', 'o1'])); assert.equal(ambient(o('camera'))!.loop, true); assert.equal(ambient(o('power')), null); });
+test('sound: every icon points at a real file, and two-state icons have two different ones', () => { for (const g of GLYPHS) { const s = soundOf(g); for (const p of [s.profileId, ...Object.values(s.states ?? {})]) for (const x of ['ogg', 'mp3']) assert.ok(existsSync(`public/sounds/hover/${p}.${x}`), `${g.id} ${p}.${x}`); assert.ok(s.rate > .85 && s.rate < 1.15); if (s.states) assert.notEqual(s.states.on, s.states.off, g.id); } assert.equal(soundOf(GLYPH_MAP.get('wifi')!).states!.off, 'wifi-off'); });

@@ -14,7 +14,7 @@ export const route = <C = { params: Promise<Record<string, string>> }>(fn: Handl
   } catch (e) {
     if (e instanceof HttpError) return json({ error: e.message, code: e.code }, { status: e.status, headers: e.headers });
     if (e instanceof z.ZodError) return json({ error: e.issues.map((i) => `${i.path.join('.') || 'input'}: ${i.message}`).join('. '), code: 'invalid' }, { status: 400 });
-    console.error('[lumora]', e);
+    console.error('[gr8r]', e);
     return json({ error: 'Something failed on our side. Try again in a moment.', code: 'internal' }, { status: 500 });
   }
 };

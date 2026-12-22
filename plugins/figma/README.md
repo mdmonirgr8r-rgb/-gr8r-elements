@@ -1,4 +1,4 @@
-# Lumora for Figma
+# Gr8r Studio for Figma
 
 ## Install
 

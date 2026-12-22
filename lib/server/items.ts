@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GLYPH_MAP, MOTION_MAP } from '@lumora/core';
+import { GLYPH_MAP, MOTION_MAP } from '@gr8rstudio/core';
 import { ILLUSTRATION_MAP } from '@/lib/content/illustrations';
 import { MODEL_MAP } from '@/lib/content/models';
 import { SNIPPETS } from '@/lib/content/components';

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { GLYPH_MAP, MOTION_MAP, renderIcon, type RenderOptions } from '@lumora/core';
+import { GLYPH_MAP, MOTION_MAP, renderIcon, type RenderOptions } from '@gr8rstudio/core';
 import { avatarSvg, parseAvatar, AVATAR_STYLES } from '@/lib/content/avatars';
 import { ILLUSTRATION_MAP, illustrationSvg } from '@/lib/content/illustrations';
 import { MODEL_MAP } from '@/lib/content/models';

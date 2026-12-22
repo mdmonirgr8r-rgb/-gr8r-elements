@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { GLYPH_MAP, STYLES, type StyleId } from '@lumora/core';
+import { GLYPH_MAP, STYLES, type StyleId } from '@gr8rstudio/core';
 import { Studio } from '@/components/icon-editor/studio';
 type P = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
 export async function generateMetadata({ params }: P) { return { title: GLYPH_MAP.get((await params).id)?.name ?? 'Icon' }; }

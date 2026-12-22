@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useReducer } from 'react';
-import type { LayerEdit, RenderOptions } from '@lumora/core';
+import type { LayerEdit, RenderOptions } from '@gr8rstudio/core';
 /** Shared appearance for every open icon, plus layer edits and order kept per icon. */
 export interface Doc { ids: string[]; o: RenderOptions; layers: Record<string, Record<string, LayerEdit>>; order: Record<string, string[]>; motion: string }
 interface H { past: Doc[]; now: Doc; next: Doc[]; key: string; at: number }

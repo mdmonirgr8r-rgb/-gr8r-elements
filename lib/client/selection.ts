@@ -1,5 +1,5 @@
 'use client';
-import { GLYPH_MAP, type Glyph } from '@lumora/core';
+import { GLYPH_MAP, type Glyph } from '@gr8rstudio/core';
 import { createStore } from './store';
 import { sound } from '@/lib/audio/manager';
 export const selection = createStore({ on: false, ids: [] as string[], last: '' });

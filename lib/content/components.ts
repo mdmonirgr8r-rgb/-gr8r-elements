@@ -1,4 +1,4 @@
-import { GLYPH_MAP, optimize, renderIcon, type StyleId } from '@lumora/core';
+import { GLYPH_MAP, optimize, renderIcon, type StyleId } from '@gr8rstudio/core';
 const ic = (id: string, size = 18, style: StyleId = 'line', color?: string) => optimize(renderIcon(GLYPH_MAP.get(id)!, { size, style, color, uid: `c-${id}-${size}` })).replace('<svg ', '<svg aria-hidden="true" ');
 export interface Snippet { id: string; name: string; group: string; note: string; html: string; css: string; height?: number }
 export const GROUPS = ['All', 'Buttons', 'Inputs', 'Cards', 'Navigation', 'Dashboard', 'Patterns'] as const;

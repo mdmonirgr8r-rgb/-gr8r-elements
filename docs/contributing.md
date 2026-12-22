@@ -3,8 +3,8 @@
 ## An icon
 
 1. Add a glyph to the right file in `packages/core/src/glyphs`. Draw on a 24 unit grid and keep shapes inside 2 to 22. `b` is the main body and must be closed. Other parts are optional: secondary shapes, detail lines, dots and cut-outs. See `packages/core/src/types.ts`.
-2. Give it a name, category, tags, description, motion and sound. Tags feed search.
-3. Run `npm test`. It renders the icon in every style, validates the SVG and fails if two assets are identical.
+2. Give it an id, tags, a motion and a sound. A motion is a verb from `packages/core/src/signature.ts` and the part it acts on: `seq:o1-3` lights the second to fourth outer stroke in turn. A sound is a model in `scripts/build-sounds.ts`; run `npm run build:sounds` after adding one.
+3. Run `npm test`. It renders the icon in every style, validates the SVG, checks that the motion rests where it started and that the sound exists, and fails if two assets are identical.
 4. Run `npm run ingest`, then `npm run build:packages`.
 
 Counts in the interface come from the library itself, so there is no number to update.

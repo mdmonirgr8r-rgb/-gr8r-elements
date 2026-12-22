@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Glyph, RenderOptions } from '@lumora/core';
+import type { Glyph, RenderOptions } from '@gr8rstudio/core';
 import { useSize } from '@/lib/client/hooks';
 import { IconCard } from './icon-card';
 export type Density = 'compact' | 'comfortable' | 'spacious';
@@ -18,7 +18,7 @@ export function IconGrid({ list, o, density, animated, active, selected, selecti
   useEffect(() => { const at = active || want.current, i = at ? list.findIndex((g) => g.id === at) : -1, el = box.current; if (i < 0 || !el || !w) return; setCursor(i); const y = Math.floor(i / cols) * row; if (y < el.scrollTop || y + row > el.scrollTop + h) { el.scrollTop = Math.max(0, y - h / 2); setTop(el.scrollTop); } }, [active, cols]); // eslint-disable-line
   useEffect(() => { if (want.current && document.activeElement === document.body) box.current?.querySelector<HTMLElement>(`[data-icon="${want.current}"]`)?.focus({ preventScroll: true }); });
   useEffect(() => { const drop = () => { want.current = ''; }; addEventListener('pointerdown', drop); return () => removeEventListener('pointerdown', drop); }, []);
-  const set = new Set(selected), raf = useRef(0);
+  const set = new Set(selected), raf = useRef(0), settle = useRef(0);
   const open = useCallback((g: Glyph) => onOpen(g), [onOpen]);
   const key = (e: React.KeyboardEvent) => {
     const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key], to = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : d === undefined ? -1 : cursor + d;
@@ -27,7 +27,7 @@ export function IconGrid({ list, o, density, animated, active, selected, selecti
     want.current = list[to].id; setTop(el.scrollTop); const next = el.querySelector<HTMLElement>(`[data-icon="${list[to].id}"]`); if (next) next.focus({ preventScroll: true }); else (e.target as HTMLElement).blur();
   };
   const focus = (e: React.FocusEvent) => { const id = (e.target as HTMLElement).dataset.icon; if (id) want.current = id; }, blur = (e: React.FocusEvent) => { if (e.relatedTarget && !(e.relatedTarget as HTMLElement).dataset.icon) want.current = ''; };
-  return <div ref={box} onFocus={focus} onBlur={blur} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3" onScroll={(e) => { const y = e.currentTarget.scrollTop; cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => setTop(y)); }}>
+  return <div ref={box} onFocus={focus} onBlur={blur} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3" onScroll={(e) => { const el = e.currentTarget, y = el.scrollTop; el.dataset.scrolling = ''; clearTimeout(settle.current); settle.current = window.setTimeout(() => { delete el.dataset.scrolling; }, 140); cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => setTop(y)); }}>
     {header}
     {w > 0 && <div role="list" aria-label={`${list.length} icons`} className="relative" style={{ height: rows * row }} onKeyDown={key}><div className="absolute inset-x-0 grid" style={{ transform: `translateY(${from * row}px)`, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: row - gap, gap }}>
       {list.slice(from * cols, to * cols).map((g, i) => <IconCard key={`${g.id}${animated ? 'a' : ''}`} g={g} o={o} active={active === g.id} selected={set.has(g.id)} selecting={selecting} label={density !== 'compact'} tab={from * cols + i === cursor || (cursor < from * cols && i === 0) || (cursor >= to * cols && i === 0)} animated={animated} onOpen={open} onSelect={onSelect} />)}

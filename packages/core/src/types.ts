@@ -16,10 +16,12 @@ export type AnimationId =
   | 'ring' | 'beat' | 'spin' | 'bounce' | 'nudge-right' | 'nudge-left' | 'nudge-up' | 'nudge-down'
   | 'pop' | 'draw' | 'open' | 'pulse' | 'wiggle' | 'float' | 'blink' | 'tilt' | 'flip' | 'drop' | 'fly'
   | 'fade-in' | 'fade-out' | 'scale-in' | 'scale-out' | 'slide-reveal' | 'loader' | 'press';
-export type Authored = [id: string, tags: string, shape: Shape, anim?: AnimationId];
+export type Authored = [id: string, tags: string, shape: Shape, anim?: string, sound?: string];
 export interface Glyph {
   id: string; name: string; category: string; tags: string[]; keywords: string[]; description: string;
-  shape: Shape; anim: AnimationId; sound: string; version: string;
+  shape: Shape;
+  /** Signature motion spec, resolved by motionOf(). */ anim: string;
+  /** Sound profile id, see SOUND_PROFILES. */ sound: string; version: string;
   /** Set when the glyph is a host icon plus a status badge. */ base?: string;
   kind: 'glyph' | 'badge';
 }

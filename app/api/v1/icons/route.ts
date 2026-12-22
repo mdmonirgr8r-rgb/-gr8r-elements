@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { searchGlyphs, STYLES } from '@lumora/core';
+import { searchGlyphs, STYLES } from '@gr8rstudio/core';
 import { keyUser } from '@/lib/server/auth';
 import { json, limit, route } from '@/lib/server/http';
 import { dbIcons } from '@/lib/server/db';

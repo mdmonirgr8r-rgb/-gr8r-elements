@@ -2,11 +2,13 @@ import type { AnimationId } from './types';
 export type Part = 'all' | 'body' | 'secondary' | 'detail';
 export type Prop = 'x' | 'y' | 'rotate' | 'scale' | 'scaleX' | 'scaleY' | 'opacity' | 'draw';
 /** Keyframes as [time 0..1, value]. One model drives CSS, animated SVG, Lottie, GIF frames and the timeline editor. */
-export interface Track { part: Part; prop: Prop; keys: [number, number][] }
+export interface Track { /** A layer group, or one drawn piece such as "o1" (second stroke of the outer lines). */ part: Part | (string & {}); prop: Prop; keys: [number, number][]; origin?: [number, number] }
 export interface Motion {
   id: string; name: string; category: string; note: string;
   duration: number; delay: number; easing: string; loop: boolean; direction: 'normal' | 'reverse' | 'alternate';
   trigger: 'hover' | 'click' | 'load' | 'loop'; origin: [number, number]; tracks: Track[];
+  /** Share of a continuous cycle spent still. Undefined means the motion plays once and never loops by itself. */ rest?: number;
+  /** Whole-icon version for styles that merge or rasterise the pieces the tracks aim at. */ fallback?: Track[];
 }
 const OUT = 'cubic-bezier(0.23,1,0.32,1)', IO = 'cubic-bezier(0.77,0,0.175,1)', SOFT = 'cubic-bezier(0.45,0,0.55,1)';
 export const EASINGS: Record<string, string> = { 'Smooth out': OUT, 'In and out': IO, 'Gentle wave': SOFT, 'Overshoot': 'cubic-bezier(0.34,1.56,0.64,1)', Linear: 'linear' };
@@ -46,9 +48,10 @@ const DEFAULT: Record<Prop, number> = { x: 0, y: 0, rotate: 0, scale: 1, scaleX:
 export const PARTS: Part[] = ['all', 'body', 'secondary', 'detail'];
 
 /** A track aimed at a part this icon lacks falls back to the whole icon, so motion never silently vanishes. */
-export function resolveTracks(mo: Motion, has: Set<Part>): Track[] {
+export function resolveTracks(mo: Motion, has: Set<string>): Track[] {
   const live = mo.tracks.filter((k) => k.part === 'all' || has.has(k.part));
   if (live.length) return live;
+  if (mo.fallback) return mo.fallback;
   const first = mo.tracks[0];
   return first ? mo.tracks.filter((k) => k.part === first.part).map((k) => ({ ...k, part: 'all' as Part })) : [];
 }
@@ -68,8 +71,9 @@ export function valueAt(keys: [number, number][], time: number, easing: string):
   }
   return keys[keys.length - 1][1];
 }
-export type Pose = Partial<Record<Part, Partial<Record<Prop, number>>>>;
-export function poseAt(mo: Motion, has: Set<Part>, time: number): Pose {
+export type Pose = Record<string, Partial<Record<Prop, number>> | undefined>;
+export const originOf = (tracks: Track[], part: string, mo: Motion): [number, number] => tracks.find((k) => k.part === part && k.origin)?.origin ?? mo.origin;
+export function poseAt(mo: Motion, has: Set<string>, time: number): Pose {
   const p: Pose = {};
   if (mo.direction === 'reverse') time = 1 - time;
   for (const k of resolveTracks(mo, has)) (p[k.part] ??= {})[k.prop] = valueAt(k.keys, time, mo.easing);
@@ -85,11 +89,11 @@ const decl = (v: Partial<Record<Prop, number>>) => {
   return [tf.length ? `transform:${tf.join(' ')}` : '', 'opacity' in v ? `opacity:${r(g('opacity'))}` : ''].filter(Boolean).join(';');
 };
 /** Emit real CSS keyframes. Selectors are prefixed with the SVG's uid so several icons can share a page. */
-export function motionCss(mo: Motion, has: Set<Part>, uid: string, o: { trigger?: Motion['trigger']; host?: string } = {}): string {
+export function motionCss(mo: Motion, has: Set<string>, uid: string, o: { trigger?: Motion['trigger']; host?: string } = {}): string {
   const trig = o.trigger ?? mo.trigger, tracks = resolveTracks(mo, has), host = o.host ?? `#${uid}`;
   const shorthand = `${mo.duration}ms ${mo.easing} ${mo.delay}ms ${mo.loop || trig === 'loop' ? 'infinite' : '1'} ${mo.direction} both`;
   let css = '';
-  for (const part of PARTS) {
+  for (const part of new Set<string>([...PARTS, ...tracks.map((k) => k.part)])) {
     const own = tracks.filter((k) => k.part === part);
     if (!own.length) continue;
     const sel = `.${uid}-${part}`, when = trig === 'hover' ? `${host}:hover ${sel}` : trig === 'click' ? `${host}:active ${sel}` : `${host} ${sel}`;
@@ -97,13 +101,13 @@ export function motionCss(mo: Motion, has: Set<Part>, uid: string, o: { trigger?
     if (plain.length) {
       const times = [...new Set(plain.flatMap((k) => k.keys.map((x) => x[0])))].sort((a, b) => a - b);
       css += `@keyframes ${uid}-${part}{${times.map((time) => `${r(time * 100)}%{${decl(Object.fromEntries(plain.map((k) => [k.prop, valueAt(k.keys, time, 'linear')])))}}`).join('')}}`;
-      css += `${host} ${sel}{transform-box:view-box;transform-origin:${mo.origin[0]}px ${mo.origin[1]}px}${when}{animation:${uid}-${part} ${shorthand}}`;
+      css += `${host} ${sel}{transform-box:view-box;transform-origin:${originOf(tracks, part, mo).join('px ')}px}${when}{animation:${uid}-${part} ${shorthand}}`;
     }
     const draw = own.find((k) => k.prop === 'draw');
     if (draw) {
-      const f = (name: string, fn: (v: number) => string) => `@keyframes ${uid}-${name}{${draw.keys.map(([time, v]) => `${r(time * 100)}%{${fn(v)}}`).join('')}}`;
+      const k = part === 'all' ? '' : `${part}-`, f = (name: string, fn: (v: number) => string) => `@keyframes ${uid}-${k}${name}{${draw.keys.map(([time, v]) => `${r(time * 100)}%{${fn(v)}}`).join('')}}`;
       css += f('draw', (v) => `stroke-dasharray:1 1;stroke-dashoffset:${r(1 - v)}`) + f('ink', (v) => `opacity:${r(v)}`);
-      css += `${when} [pathLength="1"]{animation:${uid}-draw ${shorthand}}${when} [data-ink]{animation:${uid}-ink ${shorthand}}`;
+      css += `${when} [pathLength="1"]{animation:${uid}-${k}draw ${shorthand}}${when} [data-ink]{animation:${uid}-${k}ink ${shorthand}}`;
     }
   }
   return css + `@media (prefers-reduced-motion:reduce){${host} *{animation:none!important}}`;

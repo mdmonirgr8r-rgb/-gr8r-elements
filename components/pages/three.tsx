@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { autoColors, GLYPH_MAP, type Glyph } from '@lumora/core';
+import { autoColors, GLYPH_MAP, type Glyph } from '@gr8rstudio/core';
 import { MATERIALS, MODEL_KINDS, MODEL_MAP, MODELS, type Finish, type ModelId } from '@/lib/content/models';
 import { save } from '@/lib/export';
 import { fail, toast, track } from '@/lib/client/app';

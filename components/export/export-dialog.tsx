@@ -1,12 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { FORMAT_INFO, MOTION_MAP, STYLE_INFO, STYLES, renderIcon, type Glyph, type RenderOptions, type StyleId } from '@lumora/core';
+import { FORMAT_INFO, motionOf, MOTION_MAP, STYLE_INFO, STYLES, renderIcon, type Glyph, type RenderOptions, type StyleId } from '@gr8rstudio/core';
 import { exportBatch, type BatchFormat } from '@/lib/export';
 import { app } from '@/lib/client/app';
 import { LIMITS } from '@/lib/plans';
 import { ColorField, I, Modal, NumberBox, Segmented, Slider, Svg } from '../ui';
 const FORMATS: [BatchFormat, string][] = [['svg', 'SVG'], ['svg-min', 'SVG, optimized'], ['png', 'PNG'], ['webp', 'WEBP'], ['tsx', 'React TSX'], ['jsx', 'React JSX'], ['vue', 'Vue'], ['svelte', 'Svelte'], ['symbol', 'SVG sprite'], ['animated-svg', 'Animated SVG']];
-export function ExportDialog({ open, onClose, list, options, name = 'Lumora icons', per }: { open: boolean; onClose: () => void; list: Glyph[]; options: RenderOptions; name?: string; per?: (g: Glyph) => RenderOptions }) { return <Modal open={open} onClose={onClose} title={`Export ${list.length} ${list.length === 1 ? 'icon' : 'icons'}`} wide><Body list={list} options={options} name={name} per={per} onClose={onClose} /></Modal>; }
+export function ExportDialog({ open, onClose, list, options, name = 'Gr8r Studio icons', per }: { open: boolean; onClose: () => void; list: Glyph[]; options: RenderOptions; name?: string; per?: (g: Glyph) => RenderOptions }) { return <Modal open={open} onClose={onClose} title={`Export ${list.length} ${list.length === 1 ? 'icon' : 'icons'}`} wide><Body list={list} options={options} name={name} per={per} onClose={onClose} /></Modal>; }
 function Body({ list, options, name, per, onClose }: { list: Glyph[]; options: RenderOptions; name: string; per?: (g: Glyph) => RenderOptions; onClose: () => void }) {
   const [f, setF] = useState<BatchFormat>('svg'), [o, setO] = useState<RenderOptions>({ ...options }), [scale, setScale] = useState(1), [file, setFile] = useState(name), [n, setN] = useState(-1);
   const plan = app.use((s) => s.user?.plan) ?? 'free', max = LIMITS[plan].batch, over = list.length > max, bitmap = f === 'png' || f === 'webp', set = (p: RenderOptions) => setO((x) => ({ ...x, ...p }));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { validateSvg } from '@lumora/core';
+import { validateSvg } from '@gr8rstudio/core';
 import { clip, file, png, setup, text } from './browser';
 import { root } from './helpers';
 const x = setup();
@@ -13,7 +13,7 @@ test('editor: change style and stroke, undo and redo', async () => {
 });
 test('editor: layers hide, recolor and reach the exported file', async () => {
   const p = await x.page(); await p.goto('/studio/folder?style=layered'); const l = p.getByRole('complementary', { name: 'Icons and layers' }), hide = l.getByRole('button', { name: /^Hide / }), n = await hide.count(); assert.ok(n > 2); const name = (await hide.first().getAttribute('aria-label')).slice(5); await hide.first().click(); assert.equal(await l.getByRole('button', { name: `Show ${name}` }).count(), 1);
-  await p.getByRole('button', { name: 'Export', exact: true }).click(); const f = await file(p, () => p.getByRole('button', { name: 'SVG, layered' }).click()), s = text(f.data); assert.deepEqual(validateSvg(s), []); assert.ok(!s.includes(`-${name}"`)); assert.equal((s.match(/<g id="lumora-folder-/g) ?? []).length, n - 1); await p.context().close();
+  await p.getByRole('button', { name: 'Export', exact: true }).click(); const f = await file(p, () => p.getByRole('button', { name: 'SVG, layered' }).click()), s = text(f.data); assert.deepEqual(validateSvg(s), []); assert.ok(!s.includes(`-${name}"`)); assert.equal((s.match(/<g id="gr8r-folder-/g) ?? []).length, n - 1); await p.context().close();
 });
 test('editor: PNG scale, multi icon editing, presets for everyone', async () => {
   const p = await x.page(); await p.goto('/studio/folder?with=bell,heart'); await p.getByRole('button', { name: 'Export 3' }).waitFor(); await p.getByRole('button', { name: 'Remove Bell' }).focus(); await p.keyboard.press('Enter'); await p.getByRole('button', { name: 'Export 2' }).waitFor(); await p.getByRole('button', { name: 'Sunset glass' }).click(); assert.match((await art(p)).toLowerCase(), /#f2553d|gradient/);
@@ -31,6 +31,6 @@ test('reduced motion: playback is off and explained', async () => { const p = aw
 test('Figma plugin UI: search, select and post editable SVG with layer names', async () => {
   const p = await x.page(); await p.route('**/__plugin', (r: any) => r.fulfill({ contentType: 'text/html', body: `<iframe id=f style="width:360px;height:600px" srcdoc="${readFileSync(join(root, 'plugins/figma/dist/ui.html'), 'utf8').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe><script>window.got=[];onmessage=(e)=>got.push(e.data.pluginMessage)</script>` })); await p.goto('/__plugin'); const f = p.frameLocator('#f'); await f.getByLabel('Search icons').fill('folder'); await f.locator('[data-id=folder]').click(); await f.getByLabel('Style').selectOption('layered'); await f.getByRole('button', { name: 'Insert 1' }).click();
   const m = await p.waitForFunction(() => (window as any).got.find((x: any) => x?.type === 'insert')).then((h: any) => h.jsonValue()); assert.equal(m.items[0].id, 'folder'); for (const n of m.items[0].layers) assert.ok(m.items[0].svg.includes(`id="lm-folder-${n}"`)); assert.ok(await f.getByRole('button', { name: 'Replace' }).isDisabled()); await p.evaluate(() => (document.getElementById('f') as HTMLIFrameElement).contentWindow!.postMessage({ pluginMessage: { type: 'selection', count: 2 } }, '*')); await f.getByRole('button', { name: 'Replace' }).click(); await p.waitForFunction(() => (window as any).got.some((x: any) => x?.type === 'replace'));
-  await f.getByLabel('Search icons').fill('lumora:bell,heart,nope'); await f.getByText('2 icons pasted from Lumora').waitFor(); await f.getByRole('tab', { name: 'Collections' }).click(); await f.getByRole('button', { name: 'Insert all' }).first().click(); await p.waitForFunction(() => (window as any).got.some((x: any) => x?.title)); await p.context().close();
+  await f.getByLabel('Search icons').fill('gr8r:bell,heart,nope'); await f.getByText('2 icons pasted from Gr8r Studio').waitFor(); await f.getByRole('tab', { name: 'Collections' }).click(); await f.getByRole('button', { name: 'Insert all' }).first().click(); await p.waitForFunction(() => (window as any).got.some((x: any) => x?.title)); await p.context().close();
 });
 test('no console errors', () => assert.deepEqual(x.errors, []));

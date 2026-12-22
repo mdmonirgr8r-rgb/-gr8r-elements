@@ -2,7 +2,7 @@ import type { Glyph, Shape } from './types';
 import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
 import { halves, splitSubs, tidy } from './path';
-import { motionCss, poseAt, poseAttrs, type Motion, type Part } from './motion';
+import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
 export const STYLES = ['glass', 'layered', 'color', 'pixel', 'halftone', 'duotone', 'line', 'outline', 'outline-duo', 'fill', 'fill-duo', 'soft', '3d'] as const;
 export type StyleId = (typeof STYLES)[number];
@@ -251,24 +251,33 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
 }
 export const partsOf = (layers: Layer[]) => new Set<Part>(layers.map((l) => l.part));
 
+/** Wraps the drawn pieces a motion aims at, so each can move alone. Returns the names of the pieces found. */
+function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<string>): Layer[] {
+  const want = new Set(mo.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))); if (!want.size) return layers;
+  const map = new Map<string, string>(); for (const k of ['b', 's', 'd', 'o', 'f', 'g'] as const) if (q[k] && [...want].some((x) => x[0] === k)) map.set(q[k]!, k);
+  return layers.map((l) => ({ ...l, markup: l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const k = map.get(d); if (!k) return all; return splitSubs(d).map((x, i) => { const n = `${k}${i}`, p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }) }));
+}
+const dashed = (mk: string, v: number) => mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - v)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(v)}" stroke-opacity="${f(v)}"`);
 /** Render a complete SVG document string. */
 export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shape' | 'base'>, o: RenderOptions = {}): string {
   const uid = (o.uid ?? `lm-${glyph.id}`).replace(/[^\w-]/g, ''), built = buildLayers(glyph, { ...o, uid });
   let { layers, defs } = built;
   if (o.order?.length) layers = [...layers].sort((a, b) => { const i = o.order!.indexOf(a.name), j = o.order!.indexOf(b.name); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-  const has = partsOf(layers), mo = o.motion ?? null, pose = mo && o.time !== undefined ? poseAt(mo, has, o.time) : null;
+  const has = new Set<string>(partsOf(layers)), mo = o.motion ?? null; if (mo) layers = isolate(layers, clean(glyph.shape), mo, uid, has);
+  const live = mo ? resolveTracks(mo, has) : [], pose: Pose | null = mo && o.time !== undefined ? poseAt(mo, has, o.time) : null;
   const css = mo && !pose ? motionCss(mo, has, uid, { trigger: o.trigger }) : '';
   const drawn = pose?.all?.draw;
   let body = layers.filter((l) => !o.layers?.[l.name]?.hidden).map((l) => {
     const op = o.layers?.[l.name]?.opacity;
     let mk = l.markup;
-    if (drawn !== undefined) mk = mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - drawn)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(drawn)}" stroke-opacity="${f(drawn)}"`);
-    const inner = mo ? `<g class="${uid}-${l.part}"${pose ? poseAttrs(pose[l.part], mo.origin) : ''}>${mk}</g>` : mk;
+    if (drawn !== undefined) mk = dashed(mk, drawn);
+    if (pose) mk = mk.replace(new RegExp(`<g class="${uid}-([bsdofg]\\d+)">(<path[^>]*/>)</g>`, 'g'), (_, n: string, p: string) => `<g${poseAttrs(pose[n], originOf(live, n, mo!))}>${pose[n]?.draw !== undefined ? dashed(p, pose[n]!.draw!) : p}</g>`);
+    const inner = mo ? `<g class="${uid}-${l.part}"${pose ? poseAttrs(pose[l.part], originOf(live, l.part, mo)) : ''}>${mk}</g>` : mk;
     return `<g id="${uid}-${l.name}"${op !== undefined && op < 1 ? ` opacity="${f(op)}"` : ''}>${inner}</g>`;
   }).join('');
   if (!css && !pose) body = body.replace(/ (pathLength="1"|data-ink="")/g, '');
-  else if (!mo!.tracks.some((k) => k.prop === 'draw')) body = body.replace(/ (pathLength="1"|data-ink="")/g, '');
-  if (mo) body = `<g class="${uid}-all"${pose ? poseAttrs(pose.all, mo.origin) : ''}>${body}</g>`;
+  else if (!live.some((k) => k.prop === 'draw')) body = body.replace(/ (pathLength="1"|data-ink="")/g, '');
+  if (mo) body = `<g class="${uid}-all"${pose ? poseAttrs(pose.all, originOf(live, 'all', mo)) : ''}>${body}</g>`;
   if (o.shadow) { defs += `<filter id="${uid}-ds" filterUnits="userSpaceOnUse" ${FULL}><feDropShadow dx="0" dy="${f(o.shadow * .5)}" stdDeviation="${f(o.shadow * .5)}" flood-color="#0b0b24" flood-opacity=".32"/></filter>`; body = `<g filter="url(#${uid}-ds)">${body}</g>`; }
   if (o.blur && (o.style ?? 'line') !== 'glass') { defs += `<filter id="${uid}-bl" filterUnits="userSpaceOnUse" ${FULL}><feGaussianBlur stdDeviation="${f(o.blur)}"/></filter>`; body = `<g filter="url(#${uid}-bl)">${body}</g>`; }
   if (o.rotate) body = `<g transform="rotate(${f(o.rotate)} 12 12)">${body}</g>`;

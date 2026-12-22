@@ -1,4 +1,4 @@
-import type { StyleId } from '@lumora/core';
+import type { StyleId } from '@gr8rstudio/core';
 import type { Kind } from '../client/app';
 /** Editorial sets. Chosen by hand, so they are labelled as picks and never as usage data. */
 export const CURATED: { id: string; title: string; note: string; style: StyleId; colors: [string, string]; tone: string; icons: string[] }[] = [

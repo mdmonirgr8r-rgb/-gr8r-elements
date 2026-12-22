@@ -1,5 +1,5 @@
 /** Validate every icon in every style, then load the library into Postgres. Fails loudly on any bad or duplicate asset. */
-import { GLYPHS, STYLES, optimize, renderIcon, validateSvg } from '@lumora/core';
+import { GLYPHS, STYLES, optimize, renderIcon, validateSvg } from '@gr8rstudio/core';
 import { getDb, ingest } from '../lib/server/db';
 const seen = new Map<string, string>(), errors: string[] = []; let assets = 0;
 for (const g of GLYPHS) for (const s of STYLES) {

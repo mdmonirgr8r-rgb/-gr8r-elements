@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState, type ReactNode, type ComponentProps } from 'react';
 import Link from 'next/link';
-import { GLYPH_MAP, renderIcon, type RenderOptions } from '@lumora/core';
+import { GLYPH_MAP, renderIcon, type RenderOptions } from '@gr8rstudio/core';
 import { app, dismiss } from '@/lib/client/app';
 import { sound } from '@/lib/audio/manager';
 /** Interface icon drawn by the same engine as the library. */

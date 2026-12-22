@@ -153,7 +153,7 @@ export const A: Record<string, Authored[]> = {
     ['power', 'on off shutdown start', { o: 'M12 3v9M7 6.500a7.500 7.500 0 1 0 10 0' }, 'press'],
     ['battery', 'charge energy level power', { b: r(2.500, 7, 17, 10, 2.500), s: r(5.500, 10, 7, 4, .8), o: 'M22 10.500v3' }, 'pulse'],
     ['plug', 'electric connect socket power', { b: 'M6 9h12v2.500a6 6 0 0 1-12 0Z', o: 'M9 9V3.500M15 9V3.500M12 17.500V21' }, 'nudge-up'],
-    ['satellite', 'space orbit signal broadcast', { b: 'M8.500 11.500l4-4 4 4-4 4Z', s: 'M3 8l4-4 3.500 3.500-4 4Z' + 'M13.500 17.500l4-4L21 17l-4 4Z', o: 'M4 16a4.500 4.500 0 0 0 4.500 4.500M4 12.500' }, 'float'],
+    ['satellite', 'space orbit signal broadcast', { b: 'M9 11l4-4 4 4-4 4Z', s: 'M10 3 13 6 8 11 5 8ZM18 11l3 3-5 5-3-3Z', o: 'M10 14l-2 2M3.500 14.500a6 6 0 0 0 6 6M3.500 18a2.500 2.500 0 0 0 2.500 2.500' }, 'float'],
     ['nfc', 'contactless tap pay wave', { b: r(3, 3, 18, 18, 4), d: 'M8.500 9.500a5 5 0 0 1 0 5M12 8a8 8 0 0 1 0 8M15.500 6.500a11 11 0 0 1 0 11' }, 'pulse'],
   ],
   Development: [
@@ -168,9 +168,9 @@ export const A: Record<string, Authored[]> = {
     ['api', 'endpoint connection interface integration', { b: r(7.500, 7.500, 9, 9, 2.500), o: 'M12 7.500V3M12 21v-4.500M7.500 12H3M21 12h-4.500', g: c(12, 3, 1.300) + c(12, 21, 1.300) + c(3, 12, 1.300) + c(21, 12, 1.300) }, 'spin'],
     ['component', 'module block reusable symbol', { b: ng(4, 4.200, -90, 12, 6.500) + ng(4, 4.200, -90, 12, 17.500), s: ng(4, 4.200, -90, 6.500, 12) + ng(4, 4.200, -90, 17.500, 12) }, 'spin'],
     ['window-code', 'browser html page web', { b: r(2.500, 4, 19, 16, 3), d: 'M3 8.500h18M10 12l-2 2 2 2M14 12l2 2-2 2' }, 'draw'],
-    ['regex', 'pattern asterisk match search', { o: 'M15 3.500v9M11 5.750l8 4.500M19 5.750l-8 4.500', b: r(4, 15.500, 5, 5, 1.200) }, 'spin'],
+    ['regex', 'pattern asterisk match search', { o: 'M14.500 4v9M10.600 6.300l7.800 4.400M18.400 6.300l-7.800 4.400M4.500 3C2.300 8.500 2.300 15.500 4.500 21M19.500 3c2.200 5.500 2.200 12.500 0 18', g: c(8.500, 16.500, 1.500) }, 'spin'],
     ['container', 'docker ship box deploy', { b: 'M12 3l8.500 4.500v9L12 21l-8.500-4.500v-9Z', d: 'M7.700 9.700v5M12 12v5.500M16.300 9.700v5M3.800 7.700 12 12l8.200-4.300' }, 'float'],
-    ['unit-test', 'unit test qa experiment', { b: 'M8.500 3.500h7V17a3.500 3.500 0 0 1-7 0Z', o: 'M7 3.500h10', d: 'M9 11.500h6' }, 'tilt'],
+    ['unit-test', 'unit test qa experiment', { b: r(3.500, 3, 17, 18, 2.800), s: 'M9.500 7.500h5V15a2.500 2.500 0 0 1-5 0Z', d: 'M8.300 7.500h7.400M9.500 12h5' }, 'tilt'],
   ],
   Devices: [
     ['smartphone', 'mobile phone cell ios android', { b: r(6, 2.500, 12, 19, 3), d: 'M10.500 18.500h3' }, 'ring'],

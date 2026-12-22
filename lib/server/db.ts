@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { GLYPHS, type Glyph } from '@lumora/core';
+import { GLYPHS, type Glyph } from '@gr8rstudio/core';
 
 type Row = Record<string, unknown>;
 export interface Db { q<T = Row>(sql: string, params?: unknown[]): Promise<T[]>; tx<T>(fn: (q: Db['q']) => Promise<T>): Promise<T>; exec(sql: string): Promise<void> }
@@ -18,7 +18,7 @@ async function connect(): Promise<Db> {
     };
   }
   const { PGlite } = await import('@electric-sql/pglite');
-  const dir = process.env.LUMORA_DATA ?? join(process.cwd(), '.data');
+  const dir = process.env.GR8R_DATA ?? join(process.cwd(), '.data');
   mkdirSync(dir, { recursive: true });
   const pg = await PGlite.create(join(dir, 'pg'));
   return {

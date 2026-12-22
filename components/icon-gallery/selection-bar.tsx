@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { RenderOptions } from '@lumora/core';
+import type { RenderOptions } from '@gr8rstudio/core';
 import { clearSelection, glyphs, selection } from '@/lib/client/selection';
 import { copyMany } from '@/lib/export';
 import { ExportDialog } from '../export/export-dialog';

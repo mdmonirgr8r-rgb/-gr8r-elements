@@ -1,6 +1,6 @@
 'use client';
-import type { Glyph, RenderOptions, StyleId } from '@lumora/core';
-import { STYLES } from '@lumora/core';
+import type { Glyph, RenderOptions, StyleId } from '@gr8rstudio/core';
+import { STYLES } from '@gr8rstudio/core';
 import { createStore } from './store';
 import { sound } from '@/lib/audio/manager';
 import type { Plan } from '@/lib/plans';

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { MOTION_MAP, renderIcon, type Glyph, type RenderOptions } from '@lumora/core';
+import { motionFor, renderIcon, type Glyph, type RenderOptions } from '@gr8rstudio/core';
 import { useSize } from '@/lib/client/hooks';
 import { I, Segmented, Svg } from '../ui';
 type Ground = 'dots' | 'checker' | 'white' | 'dark';
@@ -9,7 +9,7 @@ export function Canvas({ g, o, motion, play, onPlay }: { g: Glyph; o: RenderOpti
   const pad = (o.padding ?? 0) * 2 + 24, fit = Math.max(4, Math.min(22, (Math.min(size.w, size.h) - 96) / pad)), unit = z || fit, live = useRef({ unit, pan }); live.current = { unit, pan };
   const zoom = (to: number, at: [number, number] = [0, 0]) => { const { unit: u, pan: p } = live.current, n = Math.min(80, Math.max(2, to)), k = n / u; setZ(n); setPan([at[0] - (at[0] - p[0]) * k, at[1] - (at[1] - p[1]) * k]); };
   useEffect(() => { const el = box.current!, f = (e: WheelEvent) => { e.preventDefault(); const r = el.getBoundingClientRect(); if (e.ctrlKey || e.metaKey) zoom(live.current.unit * Math.exp(-e.deltaY * .01), [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]); else setPan(([x, y]) => [x - e.deltaX, y - e.deltaY]); }; el.addEventListener('wheel', f, { passive: false }); return () => el.removeEventListener('wheel', f); }, []);
-  const mo = MOTION_MAP.get(motion)!;
+  const mo = motionFor(g, motion);
   useEffect(() => { if (!play) return; setRun(play); const t = setTimeout(() => setRun(0), mo.duration + 80); return () => clearTimeout(t); }, [play]); // eslint-disable-line
   const px = pad * unit, bg = { dots: 'dots bg-white', checker: 'checker', white: 'bg-white', dark: 'bg-[#171717] text-white' }[ground];
   const html = renderIcon(g, { ...o, size: px, uid: 'cv', xmlns: false, motion: run ? { ...mo, loop: false } : null, trigger: 'load' });

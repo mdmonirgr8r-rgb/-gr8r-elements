@@ -1,9 +1,9 @@
-# @lumora/icons
+# @gr8rstudio/icons
 
-559 icons in 13 styles as React components. Typed, tree-shakeable, server-safe, with optional motion.
+917 icons in 13 styles as React components. Typed, tree-shakeable, server-safe, with optional motion.
 
 ```tsx
-import { Folder } from '@lumora/icons';
+import { Folder } from '@gr8rstudio/icons';
 
 <Folder size={24} />
 ```
@@ -25,15 +25,15 @@ Other props go to the `<svg>`.
 **Chosen at runtime.** Each icon loads as its own chunk.
 
 ```tsx
-import { DynamicIcon } from '@lumora/icons/dynamic';
+import { DynamicIcon } from '@gr8rstudio/icons/dynamic';
 
 <DynamicIcon name="folder" size={20} fallback={null} />
 ```
 
-**One file at a time.** `import Folder from '@lumora/icons/icons/folder'`.
+**One file at a time.** `import Folder from '@gr8rstudio/icons/icons/folder'`.
 
 **Names.** Ids become PascalCase. Icons that would hide a JavaScript global get a suffix, such as `MapIcon`.
 
-**Size.** One icon plus the shared renderer is about 34 KB minified. The renderer is counted once, however many icons you use.
+**Size.** One icon plus the shared renderer is about 55 KB minified. The renderer is counted once, however many icons you use.
 
 **Motion** stops for people who prefer reduced motion.

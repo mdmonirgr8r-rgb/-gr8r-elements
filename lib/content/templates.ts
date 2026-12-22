@@ -1,4 +1,4 @@
-import { GLYPH_MAP, light, renderIcon, type StyleId } from '@lumora/core';
+import { GLYPH_MAP, light, renderIcon, type StyleId } from '@gr8rstudio/core';
 import { ILLUSTRATION_MAP, type Tones } from './illustrations';
 export interface Copy { title: string; body: string; cta: string }
 export interface Look { tones: Tones; art: string; icon: string; iconStyle: StyleId }
