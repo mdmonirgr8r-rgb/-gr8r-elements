@@ -1,11 +1,11 @@
 import type { Glyph } from './types';
 import { renderIcon, type RenderOptions } from './render';
-export const FORMATS = ['svg', 'svg-min', 'jsx', 'tsx', 'vue', 'svelte', 'html', 'css', 'js', 'ts', 'symbol', 'datauri', 'animated-svg', 'css-animation'] as const;
+export const FORMATS = ['svg', 'svg-min', 'jsx', 'tsx', 'vue', 'svelte', 'html', 'css', 'js', 'ts', 'symbol', 'datauri', 'animated-svg', 'css-animation', 'react-animated'] as const;
 export type Format = (typeof FORMATS)[number];
 export const FORMAT_INFO: Record<Format, { name: string; ext: string; animated?: boolean }> = {
   svg: { name: 'SVG, layered', ext: 'svg' }, 'svg-min': { name: 'SVG, optimized', ext: 'svg' }, jsx: { name: 'React JSX', ext: 'jsx' }, tsx: { name: 'React TSX', ext: 'tsx' }, vue: { name: 'Vue', ext: 'vue' }, svelte: { name: 'Svelte', ext: 'svelte' },
   html: { name: 'HTML', ext: 'html' }, css: { name: 'CSS', ext: 'css' }, js: { name: 'JavaScript', ext: 'js' }, ts: { name: 'TypeScript', ext: 'ts' }, symbol: { name: 'SVG symbol', ext: 'svg' }, datauri: { name: 'Data URI', ext: 'txt' },
-  'animated-svg': { name: 'Animated SVG', ext: 'svg', animated: true }, 'css-animation': { name: 'CSS animation', ext: 'css', animated: true },
+  'animated-svg': { name: 'Animated SVG', ext: 'svg', animated: true }, 'css-animation': { name: 'CSS animation', ext: 'css', animated: true }, 'react-animated': { name: 'React, animated', ext: 'tsx', animated: true },
 };
 export const pascal = (id: string) => { const s = id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(''); return /^\d/.test(s) ? `Icon${s}` : s; };
 /** Indent markup so layers read as a tree. */
@@ -25,19 +25,19 @@ export function optimize(svg: string): string {
 const idFor = (svg: string, i: number) => { let h = 5381; for (let k = 0; k < svg.length; k++) h = ((h * 33) ^ svg.charCodeAt(k)) >>> 0; return `l${h.toString(36)}${i.toString(36)}`; };
 const jsxAttrs = (s: string) => s.replace(/ (stroke-width|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-dashoffset|fill-rule|clip-rule|clip-path|stop-color|stop-opacity|flood-color|flood-opacity|shape-rendering|fill-opacity|stroke-opacity)=/g, (_, a) => ` ${a.replace(/-(\w)/g, (_m: string, c: string) => c.toUpperCase())}=`).replace(/ class=/g, ' className=').replace(/<style>([\s\S]*?)<\/style>/g, (_m, css) => `<style>{${JSON.stringify(css)}}</style>`);
 export function generate(g: Glyph, fmt: Format, o: RenderOptions): string {
-  const animated = fmt === 'animated-svg' || fmt === 'css-animation', name = pascal(g.id), size = o.size ?? 24, uid = o.uid ?? `lumora-${g.id}`;
+  const animated = !!FORMAT_INFO[fmt].animated, name = pascal(g.id), size = o.size ?? 24, uid = o.uid ?? `lumora-${g.id}`;
   const svg = renderIcon(g, { ...o, uid, motion: animated ? o.motion : null, time: undefined });
   const min = optimize(svg), open = /^<svg[^>]*>/.exec(svg)![0], inner = svg.slice(open.length, -6), vb = /viewBox="([^"]+)"/.exec(open)![1];
   const jsxBody = (ts: boolean) => {
-    const body = pretty(jsxAttrs(inner)).split('\n').map((l) => `      ${l}`).join('\n'), tint = /currentColor/.test(svg);
-    return `${ts ? "import type { SVGProps } from 'react';\n\nexport interface " + name + "IconProps extends SVGProps<SVGSVGElement> {\n  size?: number | string;\n  title?: string;\n}\n\n" : ''}export function ${name}Icon({ size = ${size}, title, ...props }${ts ? `: ${name}IconProps` : ''}) {\n  return (\n    <svg width={size} height={size} viewBox="${vb}" fill="none" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}${tint ? '' : ''} {...props}>\n${body}\n    </svg>\n  );\n}\n`;
+    const body = pretty(jsxAttrs(inner)).split('\n').map((l) => `      ${l}`).join('\n');
+    return `${ts ? "import type { SVGProps } from 'react';\n\nexport interface " + name + "IconProps extends SVGProps<SVGSVGElement> {\n  size?: number | string;\n  title?: string;\n}\n\n" : ''}export function ${name}Icon({ size = ${size}, title, ...props }${ts ? `: ${name}IconProps` : ''}) {\n  return (\n    <svg${animated ? ` id="${uid}"` : ''} width={size} height={size} viewBox="${vb}" fill="none" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} {...props}>\n${body}\n    </svg>\n  );\n}\n`;
   };
   const uri = () => `data:image/svg+xml,${encodeURIComponent(min).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'")}`;
   switch (fmt) {
     case 'svg': case 'animated-svg': return pretty(svg);
     case 'svg-min': return min;
     case 'jsx': return jsxBody(false);
-    case 'tsx': return jsxBody(true);
+    case 'tsx': case 'react-animated': return jsxBody(true);
     case 'vue': return `<script setup lang="ts">\nwithDefaults(defineProps<{ size?: number | string; title?: string }>(), { size: ${size} });\n</script>\n\n<template>\n  <svg :width="size" :height="size" viewBox="${vb}" fill="none" :role="title ? 'img' : undefined" :aria-label="title" :aria-hidden="title ? undefined : true">\n${pretty(inner).split('\n').map((l) => `    ${l}`).join('\n')}\n  </svg>\n</template>\n`;
     case 'svelte': return `<script lang="ts">\n  let { size = ${size}, title = undefined, ...rest }: { size?: number | string; title?: string } = $props();\n</script>\n\n<svg width={size} height={size} viewBox="${vb}" fill="none" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} {...rest}>\n${pretty(inner).split('\n').map((l) => `  ${l}`).join('\n')}\n</svg>\n`;
     case 'html': return `<span class="lumora-icon" role="img" aria-label="${g.name}">\n${pretty(svg)}\n</span>\n`;

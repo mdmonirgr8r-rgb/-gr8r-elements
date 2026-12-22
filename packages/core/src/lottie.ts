@@ -20,8 +20,10 @@ const sh = (d: string) => toCubics(d).map((s, i) => {
   const r = (q: number[]) => q.map((n) => +n.toFixed(3));
   return { ty: 'sh', ind: i, ks: { a: 0, k: { i: ins.map(r), o: out.map(r), v: v.map(r), c: s.closed } } };
 });
-export function toLottie(g: Glyph, mo: Motion, o: { style: StyleId; color: string; color2: string; stroke: number; size?: number }) {
-  const why = lottieSupport(g, o.style); if (why) throw new Error(why);
+/** Lottie has no alternate playback, so the return pass is sampled into linear keyframes. */
+const bakeAlternate = (mo: Motion): Motion => mo.direction !== 'alternate' ? mo : { ...mo, direction: 'normal', duration: mo.duration * 2, easing: 'linear', tracks: mo.tracks.map((t) => ({ ...t, keys: Array.from({ length: 41 }, (_, i): [number, number] => { const p = i / 20; return [i / 40, valueAt(t.keys, p <= 1 ? p : 2 - p, mo.easing)]; }) })) };
+export function toLottie(g: Glyph, motion: Motion, o: { style: StyleId; color: string; color2: string; stroke: number; size?: number }) {
+  const mo = bakeAlternate(motion), why = lottieSupport(g, o.style); if (why) throw new Error(why);
   const c1 = HEX.test(o.color) ? o.color : '#171717', c2 = HEX.test(o.color2) ? o.color2 : c1, q = g.shape;
   const has = new Set<Part>([...(q.b || q.o ? ['body' as Part] : []), ...(q.s ? ['secondary' as Part] : []), ...(q.d || q.f || q.g || (q.b && q.o) ? ['detail' as Part] : [])]);
   const tracks = resolveTracks(mo, has), end = Math.max(1, Math.round((mo.duration / 1000) * FR)), start = Math.round((mo.delay / 1000) * FR);

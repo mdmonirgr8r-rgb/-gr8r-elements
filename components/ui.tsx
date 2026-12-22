@@ -21,7 +21,7 @@ export function Segmented<T extends string | number>({ label, value, options, on
 }
 export function Slider({ label, value, min, max, step = 1, unit = '', onChange, onCommit, hideLabel }: { label: string; value: number; min: number; max: number; step?: number; unit?: string; onChange: (v: number) => void; onCommit?: () => void; hideLabel?: boolean }) {
   const id = useId();
-  return <div className={hideLabel ? 'flex items-center' : 'grid grid-cols-[84px_1fr_52px] items-center gap-2'}>
+  return <div className={hideLabel ? 'flex items-center' : 'grid grid-cols-[84px_1fr_60px] items-center gap-2'}>
     <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-xs text-muted'}>{label}</label>
     <input id={id} type="range" min={min} max={max} step={step} value={value} style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as never} onChange={(e) => onChange(+e.target.value)} onPointerUp={onCommit} onKeyUp={onCommit} />
     {!hideLabel && <NumberBox label={`${label} value`} value={value} min={min} max={max} step={step} unit={unit} onChange={(v) => { onChange(v); onCommit?.(); }} />}
