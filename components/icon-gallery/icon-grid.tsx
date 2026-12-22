@@ -11,6 +11,8 @@ export function IconGrid({ list, o, density, animated, active, selected, selecti
   const [px, py] = PAD[density], min = Math.max(size + px, 56), gap = density === 'compact' ? 2 : 4, inner = Math.max(0, w - 24), cols = Math.max(2, Math.floor((inner + gap) / (min + gap))), row = size + py + gap, rows = Math.ceil(list.length / cols);
   const from = Math.max(0, Math.floor(top / row) - 3), to = Math.min(rows, Math.ceil((top + h) / row) + 3);
   useEffect(() => { box.current?.scrollTo({ top: 0 }); setTop(0); setCursor(0); }, [scrollKey]);
+  // Opening the panel changes the column count, so bring the open icon back into view.
+  useEffect(() => { const i = active ? list.findIndex((g) => g.id === active) : -1, el = box.current; if (i < 0 || !el || !w) return; setCursor(i); const y = Math.floor(i / cols) * row; if (y < el.scrollTop || y + row > el.scrollTop + h) { el.scrollTop = Math.max(0, y - h / 2); setTop(el.scrollTop); } }, [active, cols]); // eslint-disable-line
   const set = new Set(selected), raf = useRef(0);
   const open = useCallback((g: Glyph) => onOpen(g), [onOpen]);
   const key = (e: React.KeyboardEvent) => {

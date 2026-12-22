@@ -1,0 +1,22 @@
+/** Starts the production build on its own port with a throwaway database. Needs `npm run build` first and Playwright available. */
+import { spawn } from 'node:child_process';
+import { createHmac, randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+export const root = resolve(import.meta.dirname, '../..'), SECRET = 'whsec_local_test';
+const port = () => new Promise<number>((ok) => { const s = createServer(); s.listen(0, () => { const p = (s.address() as { port: number }).port; s.close(() => ok(p)); }); });
+export async function serve() {
+  const p = await port(), data = mkdtempSync(join(tmpdir(), 'lumora-')), base = `http://localhost:${p}`;
+  const child = spawn(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'start', '-p', String(p)], { cwd: root, env: { ...process.env, LUMORA_DATA: data, DATABASE_URL: '', APP_URL: base, STRIPE_WEBHOOK_SECRET: SECRET, STRIPE_SECRET_KEY: '', STRIPE_PRICE_ID: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let log = ''; child.stdout.on('data', (d) => { log += d; }); child.stderr.on('data', (d) => { log += d; });
+  for (let i = 0; ; i++) { if (i > 150 || child.exitCode !== null) throw new Error(`Server did not start.\n${log}`); try { if ((await fetch(`${base}/api/rank`)).ok) break; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 200)); }
+  return { base, log: () => log, stop: async () => { child.kill(); await new Promise((r) => child.once('exit', r)); rmSync(data, { recursive: true, force: true }); } };
+}
+/** Minimal cookie-keeping client. */
+export const client = (base: string) => { let cookie = ''; return async (path: string, method = 'GET', body?: unknown, headers: Record<string, string> = {}) => { const r = await fetch(`${base}/api/${path}`, { method, headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(cookie ? { Cookie: cookie } : {}), ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), c = r.headers.get('set-cookie'); if (c) cookie = c.split(';')[0]; const text = await r.text(); let data: any = text; try { data = JSON.parse(text); } catch { /* not json */ } return { status: r.status, data, headers: r.headers, text }; }; };
+export const stripeEvent = (base: string, type: string, object: object, o: { secret?: string; age?: number; id?: string } = {}) => { const raw = JSON.stringify({ id: o.id ?? `evt_${randomUUID()}`, type, data: { object } }), t = Math.floor(Date.now() / 1000) - (o.age ?? 0); return fetch(`${base}/api/billing/webhook`, { method: 'POST', body: raw, headers: { 'stripe-signature': `t=${t},v1=${createHmac('sha256', o.secret ?? SECRET).update(`${t}.${raw}`).digest('hex')}` } }); };
+export const newUser = async (base: string) => { const c = client(base), email = `${randomUUID().slice(0, 8)}@example.com`, r = await c('auth/register', 'POST', { email, password: 'correct horse', name: 'Test Person' }, { 'x-forwarded-for': `10.0.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` }); return { c, email, id: r.data.user?.id as string, r }; };
+export function playwright(): any { const req = createRequire(import.meta.url); try { return req('playwright'); } catch { throw new Error('Playwright is missing. Run: npm i -D playwright && npx playwright install chromium'); } }

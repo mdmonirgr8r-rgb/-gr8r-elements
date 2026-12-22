@@ -1,0 +1,76 @@
+# Lumora
+
+An icon library, editor and set of creative assets in one workspace. Next.js, React, TypeScript, Tailwind and PostgreSQL.
+
+## What is in it
+
+| Area | What works |
+| --- | --- |
+| Icons | 559 icons in 30 categories and 13 styles, 7,267 SVG assets. 410 are original drawings and 149 are those drawings with a status badge, such as "calendar with a check". |
+| Search | Names, meanings, typos and a sketch pad |
+| Studio | Layers, color, gradient, stroke, effects, presets, undo and redo |
+| Motion | 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
+| Sound | Off by default. Five packs and 13 hover sounds, all synthesized by `scripts/build-sounds.ts` |
+| Libraries | Illustrations, avatars, 3D models with GLB export, components, palettes, marketing templates |
+| Accounts | Sign in, saved assets, collections, share links, API keys, plan limits enforced on the server |
+| Integrations | React package, REST API, MCP server, Figma plugin, Framer component, Webflow embeds |
+
+Every icon and style is drawn by one engine in `packages/core`. The site, the package, the plugins, the API and the MCP server all use it, so an icon looks the same everywhere.
+
+## Run it
+
+Needs Node 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Without `DATABASE_URL` the app uses an embedded Postgres stored in `.data`, so nothing else needs installing. Copy `.env.example` to `.env.local` to change settings.
+
+To try Pro features locally, create an account in the app, stop the server and run:
+
+```bash
+npm run plan -- you@example.com pro
+```
+
+## Go live
+
+These steps need accounts or keys that belong to you.
+
+1. **Database.** Create a PostgreSQL database and set `DATABASE_URL`. Run `npm run ingest` once. It creates the tables, validates every icon and loads the library. The embedded database is for development only.
+2. **Address.** Set `APP_URL` to the public address. Share links, docs and Stripe redirects use it.
+3. **Payments.** Create a monthly price in Stripe and set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` and `STRIPE_WEBHOOK_SECRET`. Point a webhook at `/api/billing/webhook` with `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. Until all three are set, checkout says payments are not connected. The price shown in the app is in `lib/plans.ts`.
+4. **npm.** `packages/icons` is ready to publish. You need to own the `@lumora` scope, or change the name.
+5. **Figma Community.** Replace the `id` in `plugins/figma/manifest.json` with the one Figma gives you, then publish from the desktop app.
+6. **Password reset and inquiry email.** Neither sends email. Inquiries are stored in the `inquiries` table. Connect a mail provider before launch.
+7. **More than one server.** Rate limits are counted in memory per process. Move them to a shared store if you run several.
+8. **License.** `packages/icons/LICENSE.md` is a placeholder. Decide the terms before you publish or sell.
+
+## Test
+
+```bash
+npm test
+```
+
+```bash
+npm run build && npm run test:e2e
+```
+
+The end-to-end tests start the production build with a throwaway database. They need Playwright with Chromium: `npm i -D playwright && npx playwright install chromium`.
+
+## Layout
+
+```
+app/                  Pages and API routes
+components/           UI by area: gallery, studio, motion, export, sound, pages
+lib/                  Client state, audio, export, server code, content
+packages/core         Icon data, renderer, motion, search, code generation
+packages/icons        @lumora/icons, built by npm run build:icons
+packages/mcp-server   MCP tools and the local stdio server
+plugins/figma         Figma plugin
+integrations/framer   Framer code component
+db/schema.sql         Tables
+scripts/              Builds and data loading
+docs/                 API, integrations and contributor notes
+```

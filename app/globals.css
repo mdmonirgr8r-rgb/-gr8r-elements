@@ -34,7 +34,7 @@
   .checker { background: repeating-conic-gradient(#ececec 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
   .dots { background-image: radial-gradient(#dedede 1px, transparent 1px); background-size: 16px 16px; }
   .code { @apply overflow-auto rounded-lg border border-line bg-raised p-3.5 font-mono text-xs leading-5; tab-size: 2; }
-  .prose-doc h2 { @apply mt-10 mb-2 text-lg font-semibold tracking-tight; } .prose-doc h3 { @apply mt-6 mb-1.5 text-sm font-semibold; } .prose-doc p, .prose-doc li { @apply max-w-[68ch] text-[14px] leading-6 text-[#404040]; } .prose-doc ol { @apply list-decimal space-y-1 pl-5; } .prose-doc ul { @apply list-disc space-y-1 pl-5; } .prose-doc :not(pre) > code { @apply rounded bg-subtle px-1.5 py-0.5 font-mono text-[12px]; }
+  .prose-doc h2 { @apply mt-10 mb-2 text-lg font-semibold tracking-tight; } .prose-doc h3 { @apply mt-6 mb-1.5 text-sm font-semibold; } .prose-doc p, .prose-doc li { @apply max-w-[68ch] text-[14px] leading-6 text-[#404040]; } .prose-doc ol { @apply list-decimal space-y-1 pl-5; } .prose-doc ul { @apply list-disc space-y-1 pl-5; } .prose-doc :is(ol, ul) + p { @apply mt-4; } .prose-doc :not(pre) > code { @apply rounded bg-subtle px-1.5 py-0.5 font-mono text-[12px]; }
 }
 input[type='range'] { appearance: none; height: 24px; background: none; width: 100%; cursor: pointer; }
 input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--color-ink) var(--fill, 0%), #e2e2e2 var(--fill, 0%)); }

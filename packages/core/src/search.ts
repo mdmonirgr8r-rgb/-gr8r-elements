@@ -14,9 +14,26 @@ const CONCEPTS = [
   'cold winter snow ice freeze', 'hot fire warm summer trending', 'location place map address where', 'car vehicle drive transport', 'announce broadcast marketing promote campaign', 'gift present birthday celebrate party', 'help support question assistance', 'exit leave logout quit close', 'menu navigation list more',
 ].map((s) => s.split(' '));
 const stem = (w: string) => w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '');
+/** Edit distance with adjacent swaps, abandoned once it passes `max`. */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let two: number[] = [], one = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const row = [i]; for (let j = 1; j <= b.length; j++) { const c = a[i - 1] === b[j - 1] ? 0 : 1; row[j] = Math.min(row[j - 1] + 1, one[j] + 1, one[j - 1] + c); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], two[j - 2] + 1); } if (Math.min(...row) > max) return max + 1; two = one; one = row; }
+  return one[b.length];
+}
+/** Nearest word the library knows. Short words are left alone, since one letter changes their meaning. */
+function correct(w: string, vocab: Set<string>): string {
+  if (w.length < 4 || vocab.has(w)) return w;
+  let best = w, d = w.length < 6 ? 2 : 3; for (const v of vocab) { const n = distance(w, v, d - 1); if (n < d) { d = n; best = v; } } return best;
+}
 export interface SearchOptions { category?: string; kind?: 'glyph' | 'badge'; limit?: number }
 /** Ranked keyword search with concept expansion. Deterministic and shared by the app, API and MCP server. */
 export function searchGlyphs(list: Glyph[], query: string, o: SearchOptions = {}): Glyph[] {
+  const hit = match(list, query, o); if (hit.length || !query.trim()) return hit;
+  const vocab = new Set([...CONCEPTS.flat(), ...list.flatMap((g) => [...g.id.split('-'), ...g.keywords])]), fixed = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map((w) => correct(w, vocab)).join(' ');
+  return fixed === query.toLowerCase().trim() ? hit : match(list, fixed, o);
+}
+function match(list: Glyph[], query: string, o: SearchOptions): Glyph[] {
   const pool = list.filter((g) => (!o.category || g.category === o.category) && (!o.kind || g.kind === o.kind));
   const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !/^(a|an|the|icon|icons|of|for|with|to|my|and)$/.test(w));
   if (!words.length) return o.limit ? pool.slice(0, o.limit) : pool;

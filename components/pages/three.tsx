@@ -21,7 +21,7 @@ export function Three({ open }: { open: string }) {
         const s = makeScene(cv.current!), ctl = new OrbitControls(s.camera, cv.current!); ctl.enablePan = false; ctl.enableDamping = true; ctl.minDistance = 2.5; ctl.maxDistance = 14; ctl.listenToKeyEvents(cv.current!);
         let g = new T.Group(), dirty = 3, id = 0; const wake = () => { dirty = 40; }; ctl.addEventListener('change', wake);
         const free = (o: import('three').Object3D) => o.traverse((x) => { const y = x as import('three').Mesh; y.geometry?.dispose(); (Array.isArray(y.material) ? y.material : y.material ? [y.material] : []).forEach((z) => z.dispose()); });
-        const size = () => { const b = box.current!; s.renderer.setPixelRatio(Math.min(2, devicePixelRatio)); s.renderer.setSize(b.clientWidth, b.clientHeight, false); s.camera.aspect = b.clientWidth / b.clientHeight; s.camera.updateProjectionMatrix(); wake(); }, ro = new ResizeObserver(size); ro.observe(box.current!); size();
+        const size = () => { const b = box.current; if (!b) return; s.renderer.setPixelRatio(Math.min(2, devicePixelRatio)); s.renderer.setSize(b.clientWidth, b.clientHeight, false); s.camera.aspect = b.clientWidth / b.clientHeight; s.camera.updateProjectionMatrix(); wake(); }, ro = new ResizeObserver(size); ro.observe(box.current!); size();
         // Frames are drawn only while something moves.
         const loop = () => { id = requestAnimationFrame(loop); if (document.hidden) return; ctl.update(); if (dirty > 0 || ctl.autoRotate) { s.renderer.render(s.scene, s.camera); dirty--; } }; loop();
         let first = true;

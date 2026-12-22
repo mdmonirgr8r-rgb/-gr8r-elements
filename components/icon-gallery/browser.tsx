@@ -18,7 +18,10 @@ export function IconBrowser({ initial }: { initial: { q: string; category: strin
   const list = useMemo(() => { const base = shape ? searchByShape(GLYPHS, shape) : dq.trim() ? searchGlyphs(GLYPHS, dq) : GLYPHS; return cat ? base.filter((g) => g.category === cat) : base; }, [dq, cat, shape]);
   useEffect(() => { const p = new URLSearchParams(); if (q) p.set('q', q); if (cat) p.set('category', cat); const t = setTimeout(() => history.replaceState(history.state, '', `/icons${p.size ? `?${p}` : ''}`), 250); return () => clearTimeout(t); }, [q, cat]);
   const pick = useCallback((g: Glyph) => { setOpen(g); visited(g); }, []), ids = useMemo(() => list.map((g) => g.id), [list]), select = useCallback((g: Glyph, range: boolean) => toggleSelect(g.id, range ? ids : undefined), [ids]);
-  const close = () => { const id = open?.id; setOpen(null); requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-icon="${id}"]`)?.focus({ preventScroll: true })); };
+  const back = useRef('');
+  const close = () => { back.current = open?.id ?? ''; setOpen(null); };
+  // Closing widens the grid and may reflow the row away, so focus follows once the icon is drawn again.
+  useEffect(() => { const id = back.current; if (open || !id) return; back.current = ''; let n = 0, f = 0; const go = () => { const el = document.querySelector<HTMLElement>(`[data-icon="${id}"]`); if (el) el.focus(); else if (n++ < 30) f = requestAnimationFrame(go); }; f = requestAnimationFrame(() => { f = requestAnimationFrame(go); }); return () => cancelAnimationFrame(f); }, [open]);
   useEffect(() => { const d = sheet.current; if (!d) return; if (open && !wide && !d.open) d.showModal(); if ((!open || wide) && d.open) d.close(); }, [open, wide]);
   const choose = (c: string) => { setCat(c); sound.play('click'); };
   return <div className="flex h-dvh min-h-0 flex-col"><h1 className="sr-only">Icon library</h1><Toolbar q={q} setQ={(v) => { setQ(v); setShape(null); }} onShape={(s) => { setShape(s); if (s) setQ(''); }} shaped={!!shape} />

@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { test } from 'node:test';
+import { transform } from 'esbuild';
+import { buildLayers, CATEGORIES, FORMAT_INFO, FORMATS, generate, GLYPH_MAP, GLYPHS, LOTTIE_STYLES, lottieSupport, autoColors, MOTION_MAP, MOTIONS, renderIcon, searchGlyphs, STYLES, toLottie, toSprite, validateSvg } from '@lumora/core';
+import { CURATED, EDITOR, STAFF } from '../lib/content/curated';
+const bare = (s: string) => s.replace(/lm-[a-z0-9-]+/g, 'x').replace(/ aria-[a-z]+="[^"]*"/g, '');
+test('library: ids are unique, categories known, metadata complete', () => {
+  assert.equal(new Set(GLYPHS.map((g) => g.id)).size, GLYPHS.length);
+  for (const g of GLYPHS) { assert.match(g.id, /^[a-z0-9]+(-[a-z0-9]+)*$/); assert.ok(CATEGORIES.includes(g.category as never), g.id); assert.ok(g.name && g.description && g.tags.length && g.version && g.sound, g.id); assert.ok(MOTION_MAP.has(g.anim), `${g.id} motion`); if (g.base) assert.ok(GLYPH_MAP.has(g.base), `${g.id} base`); }
+  assert.equal(CATEGORIES.filter((c) => GLYPHS.some((g) => g.category === c)).length, 30);
+});
+test('library: every icon in every style is valid SVG and no two assets are identical', () => {
+  const seen = new Map<string, string>();
+  for (const style of STYLES) for (const g of GLYPHS) {
+    const svg = renderIcon(g, { style, uid: `lm-${g.id}` }), bad = validateSvg(svg); assert.deepEqual(bad, [], `${g.id} ${style}`);
+    const h = createHash('sha1').update(bare(svg)).digest('hex'), key = `${g.id}/${style}`; assert.ok(!seen.has(h), `${key} duplicates ${seen.get(h)}`); seen.set(h, key);
+  }
+  assert.equal(seen.size, GLYPHS.length * STYLES.length);
+});
+test('layers: ids are unique within an icon and named', () => { for (const g of GLYPHS) for (const style of STYLES) { const n = buildLayers(g, { style }).layers.map((l) => l.name); assert.ok(n.length, g.id); assert.equal(new Set(n).size, n.length, `${g.id} ${style}`); } });
+test('layers: hide, color and order reach the export', () => {
+  const g = GLYPH_MAP.get('folder')!, n = buildLayers(g, { style: 'layered' }).layers.map((l) => l.name); assert.ok(n.length > 2);
+  assert.ok(!renderIcon(g, { style: 'layered', layers: { [n[0]]: { hidden: true } } }).includes(`-${n[0]}"`));
+  assert.ok(renderIcon(g, { style: 'layered', layers: { [n[1]]: { color: '#12AB34' } } }).toLowerCase().includes('#12ab34'));
+  const s = renderIcon(g, { style: 'layered', order: [...n].reverse() }); assert.ok(s.indexOf(`-${n.at(-1)}"`) < s.indexOf(`-${n[0]}"`));
+});
+test('security: hostile option values never reach the markup', () => { const s = renderIcon(GLYPH_MAP.get('folder')!, { color: '"><script>alert(1)</script>', background: 'url(javascript:1)', title: '<img onerror=x>', uid: 'a"b' }); assert.ok(!/<script|javascript:|<img/.test(s)); });
+test('search: names, meanings and typos', () => {
+  const has = (q: string, id: string) => assert.ok(searchGlyphs(GLYPHS, q).slice(0, 12).some((g) => g.id === id || g.base === id), `${q} should find ${id}`);
+  has('folder', 'folder'); has('calender', 'calendar'); has('bell', 'bell'); has('payment', 'credit-card'); assert.equal(searchGlyphs(GLYPHS, 'zzzzqqqq').length, 0);
+});
+test('code: every format generates, and script formats compile', async () => {
+  for (const g of ['folder', 'bell', 'rocket'].map((i) => GLYPH_MAP.get(i)!)) for (const f of FORMATS) {
+    const out = generate(g, f, { style: 'layered', motion: FORMAT_INFO[f].animated ? MOTION_MAP.get(g.anim) : null }); assert.ok(out.length > 40, f);
+    if (['jsx', 'tsx', 'js', 'ts'].includes(f)) await transform(out, { loader: f as 'tsx' });
+    if (f === 'svg' || f === 'svg-min' || f === 'animated-svg') assert.deepEqual(validateSvg(out), [], f);
+  }
+  assert.match(toSprite([{ id: 'folder', svg: renderIcon(GLYPH_MAP.get('folder')!, {}) }]), /<symbol id="lumora-folder"/);
+});
+test('motion: css honors reduced motion, Lottie files are well formed', () => {
+  for (const m of MOTIONS) assert.match(renderIcon(GLYPH_MAP.get('bell')!, { motion: m }), /prefers-reduced-motion/, m.id);
+  let made = 0; for (const g of GLYPHS.slice(0, 60)) for (const style of LOTTIE_STYLES) { if (lottieSupport(g, style)) continue; const [color, color2] = autoColors(g.id, g.category, g.base), l = JSON.parse(JSON.stringify(toLottie(g, MOTION_MAP.get(g.anim)!, { style, color, color2, stroke: 1.5 }))); assert.ok(l.layers.length && l.op > l.ip && !JSON.stringify(l).includes('null'), `${g.id} ${style}`); made++; } assert.ok(made > 200);
+});
+test('curation points at real icons', () => { for (const id of CURATED.flatMap((c) => c.icons)) assert.ok(GLYPH_MAP.has(id), id); for (const x of [...STAFF, ...EDITOR]) { const y = x as unknown as { id: string; kind?: string } | string, id = typeof y === 'string' ? y : y.id; assert.ok(id && ((typeof y !== 'string' && (y.kind ?? 'icon') !== 'icon') || GLYPH_MAP.has(id)), id); } });

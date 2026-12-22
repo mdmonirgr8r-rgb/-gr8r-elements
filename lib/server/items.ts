@@ -1,3 +1,15 @@
 import { z } from 'zod';
+import { GLYPH_MAP, MOTION_MAP } from '@lumora/core';
+import { ILLUSTRATION_MAP } from '@/lib/content/illustrations';
+import { MODEL_MAP } from '@/lib/content/models';
+import { SNIPPETS } from '@/lib/content/components';
+import { PALETTES } from '@/lib/content/palettes';
+import { TEMPLATES } from '@/lib/content/templates';
 export const KINDS = ['icon', 'illustration', 'motion', '3d', 'avatar', 'component', 'palette', 'template'] as const;
-export const item = z.object({ kind: z.enum(KINDS), id: z.string().regex(/^[a-z0-9:_.-]{1,120}$/i) });
+const has = (l: readonly { id: string }[]) => { const s = new Set(l.map((x) => x.id)); return (id: string) => s.has(id); };
+/** 3D extrusions of an icon are stored as "icon:<id>". Avatars encode their parts as numbers. */
+const EXISTS: Record<(typeof KINDS)[number], (id: string) => boolean> = {
+  icon: (id) => GLYPH_MAP.has(id), motion: (id) => (MOTION_MAP as Map<string, unknown>).has(id), illustration: (id) => ILLUSTRATION_MAP.has(id), '3d': (id) => MODEL_MAP.has(id) || (id.startsWith('icon:') && GLYPH_MAP.has(id.slice(5))),
+  avatar: (id) => /^\d+(-\d+)+$/.test(id), component: has(SNIPPETS), palette: has(PALETTES), template: has(TEMPLATES),
+};
+export const item = z.object({ kind: z.enum(KINDS), id: z.string().max(120) }).refine((i) => EXISTS[i.kind](i.id), { error: 'That asset is not in the library' });
