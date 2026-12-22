@@ -39,7 +39,7 @@ They were replaced by 97 new drawings and 20 new symbols. How to judge what is l
 
 - Every icon was rendered in the line style at 30 px and looked at on five contact sheets. The other 12 styles were looked at in samples and checked by code in full.
 - Every pair of icons was compared at 24 px. Any two with fewer than 6 different pixels count as too close.
-- Every drawing was watched by a browser test in two styles per icon. The 943 originals were also swept in four styles, which found four animations that barely moved. All four were changed.
+- A browser test watched every original drawing and a sample of the combinations move, in two styles each. All 10,451 animations were checked by code. The 943 originals were also swept in four styles, which found four animations that barely moved. All four were changed.
 
 ## Per category
 
