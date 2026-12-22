@@ -18,7 +18,7 @@ async function connect(): Promise<Db> {
     };
   }
   const { PGlite } = await import('@electric-sql/pglite');
-  const dir = process.env.GR8R_DATA ?? join(process.cwd(), '.data');
+  const dir = process.env.GR8R_DATA ?? (process.env.VERCEL ? '/tmp/gr8r-data' : join(process.cwd(), '.data'));
   mkdirSync(dir, { recursive: true });
   const pg = await PGlite.create(join(dir, 'pg'));
   return {

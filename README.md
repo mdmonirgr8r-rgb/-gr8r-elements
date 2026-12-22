@@ -34,6 +34,14 @@ To try Pro features locally, create an account in the app, stop the server and r
 npm run plan -- you@example.com pro
 ```
 
+## Deploy a demo to Vercel
+
+```bash
+npx vercel --prod
+```
+
+Give the project a new name when asked. Without `DATABASE_URL` the demo keeps accounts and collections in temporary storage, so they reset. Everything that runs in the browser works normally.
+
 ## Go live
 
 These steps need accounts or keys that belong to you.

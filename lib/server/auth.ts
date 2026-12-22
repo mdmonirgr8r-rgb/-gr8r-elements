@@ -1,3 +1,4 @@
+import { PUBLIC_URL } from './origin';
 import { cookies } from 'next/headers';
 import { createHash, randomBytes, scrypt as _scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -15,7 +16,7 @@ export async function startSession(userId: string) {
   const token = randomBytes(32).toString('base64url'), expires = new Date(Date.now() + DAYS * 864e5);
   await q('insert into sessions values ($1,$2,$3)', [sha(token), userId, expires]);
   await q('delete from sessions where expires_at < now()');
-  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.APP_URL?.startsWith('https') ?? false, path: '/', expires });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: PUBLIC_URL.startsWith('https'), path: '/', expires });
 }
 export async function endSession() { const c = await cookies(), t = c.get(COOKIE)?.value; if (t) await q('delete from sessions where token_hash = $1', [sha(t)]); c.delete(COOKIE); }
 export async function currentUser(): Promise<User | null> {

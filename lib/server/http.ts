@@ -1,3 +1,4 @@
+import { PUBLIC_URL } from './origin';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 export class HttpError extends Error { constructor(public status: number, message: string, public code = 'error', public headers: Record<string, string> = {}) { super(message); } }
@@ -33,4 +34,4 @@ export function limit(key: string, max: number, windowMs: number) {
   return { limit: max, remaining: max - b.n, reset: Math.ceil(b.reset / 1000) };
 }
 export const ip = (req: Request) => req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local';
-export const appUrl = (req: Request) => process.env.APP_URL || new URL(req.url).origin;
+export const appUrl = (req: Request) => PUBLIC_URL || new URL(req.url).origin;
