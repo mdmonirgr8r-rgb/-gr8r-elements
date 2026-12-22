@@ -26,3 +26,40 @@ create table if not exists presets (id uuid primary key default gen_random_uuid(
 create table if not exists api_keys (id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, name text not null, prefix text not null, hash text not null unique, created_at timestamptz not null default now(), last_used_at timestamptz);
 create table if not exists inquiries (id uuid primary key default gen_random_uuid(), name text not null, email text not null, service text not null, budget text not null, message text not null, created_at timestamptz not null default now());
 create table if not exists stripe_events (id text primary key, created_at timestamptz not null default now());
+
+-- Email Studio
+create table if not exists email_designs (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, name text not null, kind text not null default 'design' check (kind in ('design','template')),
+  collection text not null default '', template_id text, share_token text unique, doc jsonb not null, rev int not null default 1, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create index if not exists email_designs_user on email_designs (user_id, updated_at desc);
+create table if not exists email_versions (id uuid primary key default gen_random_uuid(), design_id uuid not null references email_designs on delete cascade, label text not null default '', doc jsonb not null, created_at timestamptz not null default now());
+create index if not exists email_versions_design on email_versions (design_id, created_at desc);
+create table if not exists email_blocks (id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, name text not null, data jsonb not null, created_at timestamptz not null default now());
+create index if not exists email_blocks_user on email_blocks (user_id);
+create table if not exists email_brands (id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, name text not null, data jsonb not null, active boolean not null default false, updated_at timestamptz not null default now());
+create index if not exists email_brands_user on email_brands (user_id);
+create table if not exists email_assets (id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, name text not null, mime text not null, w int not null, h int not null, size int not null, bytes bytea not null, created_at timestamptz not null default now());
+create index if not exists email_assets_user on email_assets (user_id, created_at desc);
+-- One table for AI providers, sending platforms and MCP servers. Secrets are AES-256-GCM sealed and never leave the server.
+create table if not exists connections (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, kind text not null check (kind in ('ai','send','mcp')), provider text not null, name text not null,
+  config jsonb not null default '{}', secret text, status text not null default 'new' check (status in ('new','ok','error')), message text not null default '', checked_at timestamptz, created_at timestamptz not null default now()
+);
+create index if not exists connections_user on connections (user_id, kind);
+create table if not exists connection_log (id bigint generated always as identity primary key, user_id uuid not null references users on delete cascade, connection_id uuid references connections on delete set null, action text not null, ok boolean not null, message text not null default '', created_at timestamptz not null default now());
+create index if not exists connection_log_user on connection_log (user_id, created_at desc);
+create table if not exists email_campaigns (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, design_id uuid references email_designs on delete set null, connection_id uuid references connections on delete set null, name text not null,
+  status text not null default 'draft' check (status in ('draft','sending','scheduled','sent','failed')), settings jsonb not null default '{}', doc jsonb, remote_id text, message text not null default '', stats jsonb, approved_at timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create index if not exists email_campaigns_user on email_campaigns (user_id, updated_at desc);
+create table if not exists email_chats (id bigint generated always as identity primary key, user_id uuid not null references users on delete cascade, design_id uuid not null references email_designs on delete cascade, role text not null check (role in ('user','assistant')), content text not null, meta jsonb not null default '{}', created_at timestamptz not null default now());
+create index if not exists email_chats_design on email_chats (design_id, id);
+-- OAuth for MCP clients that cannot send a key, such as Claude and ChatGPT on the web.
+create table if not exists oauth_clients (id text primary key, name text not null, redirect_uris text[] not null, created_at timestamptz not null default now());
+create table if not exists oauth_codes (code_hash text primary key, client_id text not null references oauth_clients on delete cascade, user_id uuid not null references users on delete cascade, redirect_uri text not null, challenge text not null, resource text not null, expires_at timestamptz not null);
+create table if not exists oauth_tokens (token_hash text primary key, kind text not null check (kind in ('access','refresh')), client_id text not null references oauth_clients on delete cascade, user_id uuid not null references users on delete cascade, resource text not null, expires_at timestamptz not null, created_at timestamptz not null default now());
+create index if not exists oauth_tokens_user on oauth_tokens (user_id);
+-- A tool on an outside MCP server that can change something waits here until the person answers.
+create table if not exists ai_approvals (id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, tool text not null, ok boolean, created_at timestamptz not null default now());

@@ -1,7 +1,7 @@
 import { after, before } from 'node:test';
 import { playwright, serve } from './helpers';
 /** One server and one browser per test file. Collects every console error so a test can assert there were none. */
-export function setup() {
+export function setup(extra?: () => Promise<Record<string, string>>) {
   const x = { base: '', browser: null as any, errors: [] as string[], page: async (o: object = {}) => {
     const ctx = await x.browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...o }); ctx.setDefaultTimeout(8000);
     await ctx.addInitScript(() => { const w = window as any; w.__ctx = 0; w.__plays = 0; const A = window.AudioContext; window.AudioContext = class extends A { constructor(o?: AudioContextOptions) { super(o); w.__ctx++; } }; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a: any) { w.__plays++; return s.apply(this, a); }; });
@@ -9,7 +9,7 @@ export function setup() {
     const go = p.goto.bind(p); p.goto = (u: string, q?: object) => go(x.base + u, { waitUntil: 'networkidle', ...q }); return p;
   } };
   let s: Awaited<ReturnType<typeof serve>>;
-  before(async () => { s = await serve(); x.base = s.base; x.browser = await playwright().chromium.launch(); }); after(async () => { await x.browser?.close(); await s?.stop(); });
+  before(async () => { s = await serve(await extra?.()); x.base = s.base; x.browser = await playwright().chromium.launch(); }); after(async () => { await x.browser?.close(); await s?.stop(); });
   return x;
 }
 export const clip = (p: any): Promise<string> => p.evaluate(() => navigator.clipboard.readText());

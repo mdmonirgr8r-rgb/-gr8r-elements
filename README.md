@@ -14,6 +14,7 @@ An icon library, editor and set of creative assets in one workspace. Next.js, Re
 | Motion | Every icon has its own motion. 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
 | Sound | Off by default. 309 icon sounds and five interface packs, all synthesized by `scripts/build-sounds.ts` |
 | Libraries | Illustrations, avatars, 3D models with GLB export, components, palettes, marketing templates |
+| Email Studio | 50 templates, a drag and drop editor, brand kits, AI with your own key, an MCP server, export to HTML, MJML, ZIP, Figma and Framer, and campaigns through nine sending platforms. See `docs/email-studio.md` |
 | Accounts | Sign in, saved assets, collections, share links, API keys, plan limits enforced on the server |
 | Integrations | React package, REST API, MCP server, Figma plugin, Framer component, Webflow embeds |
 
@@ -63,7 +64,8 @@ These steps need accounts or keys that belong to you.
 5. **Figma Community.** Replace the `id` in `plugins/figma/manifest.json` with the one Figma gives you, then publish from the desktop app.
 6. **Password reset and inquiry email.** Neither sends email. Inquiries are stored in the `inquiries` table. Connect a mail provider before launch.
 7. **More than one server.** Rate limits are counted in memory per process. Move them to a shared store if you run several.
-8. **License.** `packages/icons/LICENSE.md` is a placeholder. Decide the terms before you publish or sell.
+8. **Email Studio.** Set `CREDENTIALS_KEY` (create one with `openssl rand -base64 32`), or connections stay off. Send a test through every platform you plan to use, because the adapters have only run against local stand-ins.
+9. **License.** `packages/icons/LICENSE.md` is a placeholder. Decide the terms before you publish or sell.
 
 ## Test
 

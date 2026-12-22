@@ -8,7 +8,7 @@ import { I, Toasts } from '../ui';
 import { Logo, Sidebar } from './sidebar';
 export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => { boot(); }, []);
-  const path = usePathname(), full = path === '/icons' || path.startsWith('/studio');
+  const path = usePathname(), full = path === '/icons' || path.startsWith('/studio') || path.startsWith('/marketing/editor/');
   return <div className="flex min-h-dvh"><a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-white">Skip to content</a><Sidebar /><div className="flex min-w-0 flex-1 flex-col">{!full && <TopBar />}<main id="main" tabIndex={-1} className={`outline-none ${full ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto w-full max-w-[1240px] px-4 pt-6 pb-20 sm:px-8'}`}>{children}</main></div><Toasts /></div>;
 }
 export const MenuButton = () => <button className="btn btn-ghost btn-icon lg:hidden" aria-label="Open navigation" onClick={() => app.set({ drawer: true })}><I n="menu" size={18} /></button>;

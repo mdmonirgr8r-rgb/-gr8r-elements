@@ -1,0 +1,3 @@
+import { HttpError, route } from '@/lib/server/http';
+import { q } from '@/lib/server/db';
+export const GET = route(async (_r, c) => { const { id } = await c.params; if (!/^[\da-f-]{36}$/i.test(id)) throw new HttpError(404, 'No such image.', 'missing'); const [a] = await q<{ mime: string; bytes: Uint8Array }>('select mime, bytes from email_assets where id = $1', [id]); if (!a) throw new HttpError(404, 'No such image.', 'missing'); return new Response(new Uint8Array(a.bytes), { headers: { 'Content-Type': a.mime, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Access-Control-Allow-Origin': '*' } }); });
