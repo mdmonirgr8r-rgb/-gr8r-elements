@@ -11,5 +11,5 @@ for (const g of GLYPHS) for (const s of STYLES) {
 }
 if (errors.length) { console.error(errors.slice(0, 40).join('\n')); console.error(`${errors.length} problems, nothing ingested.`); process.exit(1); }
 const r = await ingest(await getDb(), true);
-console.log(`${r.count} icons (${GLYPHS.filter((g) => g.kind === 'glyph').length} designs, ${GLYPHS.filter((g) => g.kind === 'badge').length} badge versions) x ${STYLES.length} styles = ${assets} unique SVG assets, all valid.`);
+console.log(`${r.count} icons (${GLYPHS.filter((g) => g.kind === 'glyph').length} designs, ${GLYPHS.filter((g) => g.kind === 'pair').length} symbols in frames, ${GLYPHS.filter((g) => g.kind === 'badge').length} status versions) x ${STYLES.length} styles = ${assets} unique SVG assets, all valid.`);
 process.exit(0);

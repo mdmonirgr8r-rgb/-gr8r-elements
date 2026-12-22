@@ -1,11 +1,17 @@
 import type { Authored, Glyph, Shape } from '../types';
-import { c, shift } from '../geom';
+import { c, place, shift } from '../geom';
+import { splitSubs } from '../path';
 import { A } from './a';
 import { B } from './b';
 import { C } from './c';
 import { ASSIGN } from './assign';
+import { TOO_CLOSE } from './clash';
 import { D } from './d';
 import { E } from './e';
+import { F } from './f';
+import { FRAMES } from './frames';
+import { HOST_CLASS } from './hosts';
+import { MARKS, type Mark } from './marks';
 
 const VERSION = '1.0.0';
 /** Badges sit in a 6-unit box centred on 18,18. Hosts are cut back so the badge keeps clear space. */
@@ -37,10 +43,42 @@ const title = (id: string) => SPELL[id] ?? id.split('-').map((w) => (/^(ai|qr|vr
 const NUDGE: Record<string, [number, number]> = { 'barrier-gate': [0, -1.5], 'area-chart': [0, -1.5], 'u-turn': [2, 0], rainbow: [0, -1.5], faucet: [1.25, -1.5], 'desk-lamp': [-1.5, 0], conveyor: [0, -1.5], caliper: [0, 1.75], pulley: [1.5, 0], 'concierge-bell': [0, -1.5], 'spray-bottle': [-1.5, 0] };
 const centre = (id: string, q: Shape): Shape => { const m = NUDGE[id]; return m ? { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((k) => q[k]).map((k) => [k, shift(q[k]!, ...m)])) } : q; };
 
+/** Statuses that make sense for each kind of thing. Hosts are listed in hosts.ts, which `npm run hosts` measures. */
+const STATUS: Record<string, string> = {
+  data: 'plus minus check x alert lock up down refresh search edit link share star heart clock question gear user dollar play pause code right left',
+  item: 'plus minus check x alert lock up down refresh search edit link share star heart clock question gear user dollar',
+  device: 'plus minus check x alert lock refresh search gear question info bolt wifi link pause play star heart clock user up down',
+  place: 'plus minus check x alert lock search star heart clock question user dollar key', vehicle: 'plus minus check x alert lock clock search refresh bolt dollar star heart question gear user',
+  product: 'plus minus check x star heart search dollar percent question alert clock', living: 'plus minus check x heart star search alert question',
+};
+const SAY: Record<string, string> = { plus: 'add', minus: 'remove', check: 'confirmed', x: 'failed or cancelled', alert: 'needs attention', lock: 'locked', up: 'upload', down: 'download', refresh: 'sync or renew', search: 'search', edit: 'edit', link: 'link', share: 'share', star: 'favorite', heart: 'liked', clock: 'scheduled or recent', question: 'help', info: 'details', gear: 'settings', user: 'personal or assigned', dollar: 'price or cost', play: 'start', pause: 'paused', code: 'developer', right: 'export', left: 'import', bolt: 'fast or charging', wifi: 'connected', percent: 'discount', key: 'access' };
+/** Where a symbol's pieces sit once they are added to a drawing that already has marks of its own. */
+const aim = (m: Mark, d: string, f: string, d0: number, f0: number) => { const n = m.d ? splitSubs(m.d).length : 0, k = m.f ? splitSubs(m.f).length : 0; return `${m.move}:${[n && `${d}${d0}-${d0 + n - 1}`, k && `${f}${f0}-${f0 + k - 1}`].filter(Boolean).join('+')}`; };
+/** Artwork is put together when it is first needed, so ten thousand icons load as quickly as a few hundred. */
+const lazy = (g: Omit<Glyph, 'shape'>, make: () => Shape): Glyph => { let q: Shape | undefined; return Object.defineProperty(g, 'shape', { enumerable: true, configurable: true, get: () => (q ??= make()) }) as Glyph; };
+const said = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/^(that|with|about|shows|made)$/.test(w));
+const marks = new Map(MARKS.map((m) => [m.id, m]));
+function compose(out: Glyph[], byId: Map<string, Glyph>) {
+  const add = (g: Glyph) => { if (byId.has(g.id)) return; byId.set(g.id, g); out.push(g); };
+  for (const g of out) byId.set(g.id, g);
+  for (const fr of FRAMES) { const [x, y, k] = fr.at, d0 = fr.shape[fr.free ? 'o' : 'd'] ? splitSubs(fr.shape[fr.free ? 'o' : 'd']!).length : 0, f0 = fr.shape[fr.free ? 'g' : 'f'] ? splitSubs(fr.shape[fr.free ? 'g' : 'f']!).length : 0, own = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const m of MARKS) {
+    if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const q = fr.shape, D = fr.free ? 'o' : 'd', F = fr.free ? 'g' : 'f';
+    const shape = (): Shape => ({ ...q, [D]: [q[D], m.d && place(m.d, x, y, k)].filter(Boolean).join('') || undefined, [F]: [q[F], m.f && place(m.f, x, y, k)].filter(Boolean).join('') || undefined }), tags = [...new Set([...m.tags.split(' '), ...m.topic.toLowerCase().split(' ').filter((w) => w.length > 2), ...own])];
+    add(lazy({ id: `${fr.id}-${m.id}`, name: `${fr.name} ${title(m.id)}`, category: fr.category, tags, keywords: [...new Set([m.id, ...tags, ...m.place.toLowerCase().split(' '), ...kin, ...said(fr.say(m))])], description: `${fr.say(m)}.`, anim: aim(m, D, F, d0, f0), sound: m.sound, version: '2.0.0', kind: 'pair', frame: fr.id }, shape));
+  } }
+  for (const [kind, ids] of Object.entries(HOST_CLASS)) for (const id of ids.split(' ')) { const h = byId.get(id); if (!h) throw new Error(`Unknown host ${id}`); for (const key of (STATUS[kind] ?? '').split(' ').filter(Boolean)) {
+    if (CLASH.has(`${id}-${key}`)) continue; const m = marks.get(key)!, tags = [...h.tags.slice(0, 3), ...m.tags.split(' ')];
+    const shape = (): Shape => ({ ...h.shape, k: c(18, 18, 5.300), d: [h.shape.d, h.shape.o].filter(Boolean).join('') || undefined, o: m.d && place(m.d, 18, 18, .74), f: [h.shape.f, h.shape.g].filter(Boolean).join('') || undefined, g: m.f && place(m.f, 18, 18, .74) });
+    add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: aim(m, 'o', 'g', 0, 0), sound: m.sound, version: '2.0.0', base: id, kind: 'badge' }, shape));
+  } }
+}
+/** Pairs that would repeat a drawing the library already has. Found by the near-duplicate scan. */
+const CLASH = new Set<string>([...TOO_CLOSE.split(' '), ...'coin-dollar money-bag-dollar banknote-dollar piggy-bank-dollar receipt-dollar invoice-dollar user-user lock-lock key-key heart-heart terminal-code window-code-code id-badge-user passport-user calendar-clock punch-clock-clock watch-clock postage-stamp-gear postage-stamp-up postage-stamp-down puzzle-gear flag-gear cookie-edit cookie-link cookie-up cookie-down globe-dollar bell-dollar monitor-sparkle square-sparkle seal-sparkle bottle-virus'.split(' ')]);
+
 function build(): Glyph[] {
   const out: Glyph[] = [];
   const groups: Record<string, Authored[]> = { ...A, ...B, ...C };
-  for (const [k, v] of Object.entries({ ...D, ...E })) groups[k] = [...(groups[k] ?? []), ...v];
+  for (const [k, v] of [...Object.entries(D), ...Object.entries(E), ...Object.entries(F)]) groups[k] = [...(groups[k] ?? []), ...v];
   for (const [category, list] of Object.entries(groups))
     for (const [id, tagStr, shape, ownMove, ownSound] of list) {
       const [anim, sound] = ASSIGN.get(id) ?? [ownMove, ownSound]; if (!anim || !sound) throw new Error(`${id} needs a motion and a sound`);
@@ -69,6 +107,7 @@ function build(): Glyph[] {
       out.push({ id, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), ...tags])], description: `${h.name} icon ${b.verb}.`, shape, anim: b.anim, sound: b.sound, version: '1.1.0', base: hostId, kind: 'badge' });
     }
   }
+  compose(out, byId);
   return out;
 }
 export const GLYPHS: Glyph[] = build();

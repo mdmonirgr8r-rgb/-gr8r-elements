@@ -25,6 +25,9 @@ const BY_CATEGORY: Record<string, keyof typeof PALETTE> = {
   Tools: 'slate', Design: 'pink', Productivity: 'violet', Accessibility: 'blue', Science: 'teal', Gaming: 'violet',
   'Smart Home': 'amber', 'AI & Automation': 'violet', Robotics: 'slate', 'Audio Equipment': 'pink', 'Video Conferencing': 'blue', 'Cloud & Data': 'blue', Privacy: 'teal',
   'Digital Payments': 'green', Logistics: 'coral', Energy: 'green', Engineering: 'slate', Architecture: 'amber', 'Professional Services': 'teal', Sports: 'coral',
+  Agriculture: 'green', Photography: 'slate', 'Industrial Equipment': 'amber', 'Clothing & Fashion': 'pink', Kitchen: 'coral', Networking: 'blue',
+  'File Types': 'blue', Folders: 'blue', 'Calendar & Events': 'coral', 'Map Markers': 'teal', 'Topics & Messages': 'violet', 'Insurance & Protection': 'teal', 'Apps & Screens': 'slate', 'Records & Cards': 'amber',
+  Shipments: 'amber', Tickets: 'pink', 'Giving & Care': 'pink', 'Symbols & Badges': 'violet', Awards: 'amber', 'Signs & Flags': 'green', Systems: 'slate', Containers: 'teal', Merchandise: 'violet', Places: 'coral', 'Learning & Talks': 'blue', Discovery: 'violet',
 };
 const BY_ID: Record<string, keyof typeof PALETTE> = { heart: 'coral', star: 'amber', sun: 'amber', fire: 'coral', bell: 'amber', trash: 'coral', gift: 'pink', lightbulb: 'amber', crown: 'amber', trophy: 'amber', leaf: 'green', moon: 'slate', check: 'green', 'circle-check': 'green', 'circle-x': 'coral', close: 'coral', 'alert-triangle': 'amber', coffee: 'coral', apple: 'coral', cherry: 'coral', folder: 'blue', 'cloud-sun': 'amber', paw: 'amber', butterfly: 'pink', flower: 'pink', key: 'amber', planet: 'pink', bug: 'coral', mushroom: 'coral', wine: 'pink' };
 export const autoColors = (id: string, category: string, base?: string) => PALETTE[BY_ID[id] ?? (base && BY_ID[base]) ?? BY_CATEGORY[category] ?? 'violet'];

@@ -9,6 +9,15 @@
 
 Counts in the interface come from the library itself, so there is no number to update.
 
+## A symbol or a frame
+
+`packages/core/src/glyphs/marks.ts` holds small symbols and `frames.ts` holds blank objects. Adding a symbol gives a new icon in every frame that accepts its group. Then run:
+
+1. `npm run near-duplicates -- --fix` to leave out anything that looks like another icon at 24 px.
+2. `npm run batches`, then `npm run audit`.
+
+Status versions come from the hosts listed in `scripts/pick-hosts.ts`. `npm run hosts` keeps only drawings that stay recognizable with a badge.
+
 ## A style
 
 Add an id to `STYLES` and an entry to `STYLE_INFO` in `packages/core/src/render.ts`, then handle it in `buildLayers`. Name every layer. The names become group ids in SVG files and layer names in Figma.

@@ -26,7 +26,7 @@ function correct(w: string, vocab: Set<string>): string {
   if (w.length < 4 || vocab.has(w)) return w;
   let best = w, d = w.length < 6 ? 2 : 3; for (const v of vocab) { const n = distance(w, v, d - 1); if (n < d) { d = n; best = v; } } return best;
 }
-export interface SearchOptions { category?: string; kind?: 'glyph' | 'badge'; limit?: number }
+export interface SearchOptions { category?: string; kind?: Glyph['kind']; limit?: number }
 /** Ranked keyword search with concept expansion. Deterministic and shared by the app, API and MCP server. */
 export function searchGlyphs(list: Glyph[], query: string, o: SearchOptions = {}): Glyph[] {
   const hit = match(list, query, o); if (hit.length || !query.trim()) return hit;
@@ -56,8 +56,8 @@ function match(list: Glyph[], query: string, o: SearchOptions): Glyph[] {
       score += s;
     }
     if (!score) return { g, score };
-    return { g, score: score - (g.kind === 'badge' ? 6 : 0) - id.length };
-  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.g.id.localeCompare(b.g.id));
+    return { g, score: score - (g.kind === 'badge' ? 6 : g.kind === 'pair' ? 4 : 0) - id.length };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
   // Every word should match. If nothing satisfies that, fall back to the best partial matches.
   let scored = rank(true);
   if (!scored.length && words.length > 1) scored = rank(false);

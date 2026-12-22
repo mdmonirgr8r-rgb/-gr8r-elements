@@ -33,9 +33,10 @@ export async function ingest(db: Db, force = false) {
   const hash = fingerprint(), [m] = await db.q<{ value: string }>(`select value from meta where key = 'icons_hash'`);
   if (!force && m?.value === hash) return { changed: false, count: GLYPHS.length };
   await db.tx(async (q) => {
-    for (const g of GLYPHS) await q(`insert into icons (id,name,category,tags,keywords,description,shape,anim,sound,version,kind,base) values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12)
-      on conflict (id) do update set name=excluded.name,category=excluded.category,tags=excluded.tags,keywords=excluded.keywords,description=excluded.description,shape=excluded.shape,anim=excluded.anim,sound=excluded.sound,version=excluded.version,kind=excluded.kind,base=excluded.base`,
-      [g.id, g.name, g.category, g.tags, g.keywords, g.description, JSON.stringify(g.shape), g.anim, g.sound, g.version, g.kind, g.base ?? null]);
+    for (let i = 0; i < GLYPHS.length; i += 1000) await q(`insert into icons (id,name,category,tags,keywords,description,shape,anim,sound,version,kind,base)
+      select id, name, category, array(select jsonb_array_elements_text(tags)), array(select jsonb_array_elements_text(keywords)), description, shape, anim, sound, version, kind, base
+      from jsonb_to_recordset($1::jsonb) as t(id text, name text, category text, tags jsonb, keywords jsonb, description text, shape jsonb, anim text, sound text, version text, kind text, base text)
+      on conflict (id) do update set name=excluded.name,category=excluded.category,tags=excluded.tags,keywords=excluded.keywords,description=excluded.description,shape=excluded.shape,anim=excluded.anim,sound=excluded.sound,version=excluded.version,kind=excluded.kind,base=excluded.base`, [JSON.stringify(GLYPHS.slice(i, i + 1000))]);
     await q(`delete from icons where not (id = any($1))`, [GLYPHS.map((g) => g.id)]);
     await q(`insert into meta values ('icons_hash',$1) on conflict (key) do update set value = excluded.value`, [hash]);
   });
@@ -50,7 +51,7 @@ let cache: { at: number; list: Glyph[] } | null = null;
 /** Icons as stored in the database, cached for a minute. */
 export async function dbIcons(): Promise<Glyph[]> {
   if (cache && Date.now() - cache.at < 60_000) return cache.list;
-  const rows = await q<Glyph>(`select id,name,category,tags,keywords,description,shape,anim,sound,version,kind,base from icons order by kind desc, category, id`);
+  const rows = await q<Glyph>(`select id,name,category,tags,keywords,description,shape,anim,sound,version,kind,base from icons order by array_position(array['glyph','pair','badge'], kind), category, id`);
   cache = { at: Date.now(), list: rows.map((r) => ({ ...r, base: r.base ?? undefined })) };
   return cache.list;
 }

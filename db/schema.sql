@@ -1,8 +1,9 @@
 -- Idempotent. Applied on boot and by `npm run ingest`.
 create table if not exists icons (
   id text primary key, name text not null, category text not null, tags text[] not null, keywords text[] not null, description text not null,
-  shape jsonb not null, anim text not null, sound text not null, version text not null, kind text not null check (kind in ('glyph','badge')), base text
+  shape jsonb not null, anim text not null, sound text not null, version text not null, kind text not null , base text
 );
+alter table icons drop constraint if exists icons_kind_check;
 create index if not exists icons_category on icons (category);
 create table if not exists meta (key text primary key, value text not null);
 create table if not exists users (

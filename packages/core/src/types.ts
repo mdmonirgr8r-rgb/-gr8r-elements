@@ -23,5 +23,6 @@ export interface Glyph {
   /** Signature motion spec, resolved by motionOf(). */ anim: string;
   /** Sound profile id, see SOUND_PROFILES. */ sound: string; version: string;
   /** Set when the glyph is a host icon plus a status badge. */ base?: string;
-  kind: 'glyph' | 'badge';
+  /** Set when a small symbol sits inside a blank object. */ frame?: string;
+  /** An original drawing, an original with a status badge, or a symbol inside a frame. */ kind: 'glyph' | 'badge' | 'pair';
 }

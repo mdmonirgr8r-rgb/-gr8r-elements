@@ -5,7 +5,7 @@ import { GLYPHS, validateSvg } from '@gr8rstudio/core';
 import { clip, file, png, setup, text } from './browser';
 const x = setup();
 test('gallery: real count, search, category, windowed grid', async () => {
-  const p = await x.page(); await p.goto('/icons'); const status = p.locator('p[role=status]'); assert.match(await status.innerText(), new RegExp(`^${GLYPHS.length} icons, ${(GLYPHS.length * 13).toLocaleString('en')} assets in 13 styles`)); assert.ok(await p.locator('[data-icon]').count() < 250, 'grid is windowed');
+  const p = await x.page(); await p.goto('/icons'); const status = p.locator('p[role=status]'); assert.match(await status.innerText(), new RegExp(`^${GLYPHS.length.toLocaleString('en')} icons, ${(GLYPHS.length * 13).toLocaleString('en')} assets in 13 styles`)); assert.ok(await p.locator('[data-icon]').count() < 250, 'grid is windowed');
   const box = p.getByLabel('Search icons by name, shape or meaning'); await p.keyboard.press('/'); assert.ok(await box.evaluate((e: Element) => e === document.activeElement)); await box.fill('calender'); await p.waitForSelector('[data-icon=calendar]'); assert.match(await status.innerText(), /for “calender”/);
   await box.fill('zzzzqqqq'); await p.getByText('Nothing matches').waitFor(); await p.getByRole('button', { name: 'Show all icons' }).click(); await p.getByRole('navigation', { name: 'Categories' }).getByRole('button', { name: /^Security/ }).click(); await p.waitForFunction(() => /security icons/i.test(document.querySelector('p[role=status]')!.textContent!)); await p.context().close();
 });

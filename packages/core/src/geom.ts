@@ -50,3 +50,8 @@ export const shift = (d: string, dx: number, dy: number) => d.replace(/([A-Za-z]
   const v = (k === 'A' ? rest.match(/-?(?:\d*\.\d+|\d+\.?)/g) : rest.match(/-?(?:\d*\.\d+|\d+\.?)/g))!.map(Number);
   return k + v.map((x, i) => n(k === 'H' ? x + dx : k === 'V' ? x + dy : k === 'A' ? (i % 7 === 5 ? x + dx : i % 7 === 6 ? x + dy : x) : x + (i % 2 ? dy : dx))).join(' ');
 });
+/** Scales path data around 0,0 and moves it to x,y. Used to set small symbols inside frames. */
+export const place = (d: string, x: number, y: number, s = 1) => d.replace(/([A-Za-z])([^A-Za-z]*)/g, (all, k: string, rest: string) => {
+  const v = (rest.match(/-?(?:\d*\.\d+|\d+\.?)/g) ?? []).map(Number), up = k === k.toUpperCase(), K = k.toUpperCase(); if (K === 'Z') return k;
+  return k + v.map((w, i) => n(K === 'H' ? w * s + (up ? x : 0) : K === 'V' ? w * s + (up ? y : 0) : K === 'A' ? (i % 7 < 2 ? w * s : i % 7 < 5 ? w : w * s + (up ? (i % 7 === 5 ? x : y) : 0)) : w * s + (up ? (i % 2 ? y : x) : 0))).join(' ');
+});

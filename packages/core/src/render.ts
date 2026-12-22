@@ -81,7 +81,7 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   if (style === 'line' || style === 'outline' || style === 'outline-duo') {
     const second = style === 'outline-duo' ? (safeColor(o.color2, HEX.test(c1) ? light(c1, .5) : c1)) : main;
     const dim = style === 'outline-duo' && second === c1 ? ' opacity=".42"' : '';
-    if (style === 'outline-duo' && !q.s && !q.d) {
+    if (style === 'outline-duo' && !q.s && !q.d && !q.f) {
       if (q.o && q.b) { add('Main-Shape', 'body', G(S(q.b, ink('Main-Shape', main)), cutB())); add('Accent', 'detail', S(q.o, ink('Accent', second), sw, dim)); }
       else {
         const subs = splitSubs(q.o ?? q.b!), [near, far] = subs.length > 1 ? [subs[0], subs.slice(1).join('')] : halves(q.o ?? q.b!);

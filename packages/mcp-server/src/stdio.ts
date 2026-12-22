@@ -7,9 +7,13 @@ if (!key) { console.error('GR8R_API_KEY is missing. Create a key under Account, 
 let cache: { at: number; list: Glyph[] } | null = null;
 const source = { async list() {
   if (cache && Date.now() - cache.at < 300_000) return cache.list;
-  const r = await fetch(`${base}/api/v1/icons?limit=2000&fields=all`, { headers: { Authorization: `Bearer ${key}` } });
+  const list: Glyph[] = []; let total = 1;
+  while (list.length < total) {
+  const r = await fetch(`${base}/api/v1/icons?limit=2000&offset=${list.length}&fields=all`, { headers: { Authorization: `Bearer ${key}` } });
   if (!r.ok) throw new Error(`Gr8r Elements API ${r.status}: ${((await r.json().catch(() => ({}))) as { error?: string }).error ?? r.statusText}`);
-  cache = { at: Date.now(), list: ((await r.json()) as { icons: Glyph[] }).icons }; return cache.list;
+  const page = (await r.json()) as { total: number; icons: Glyph[] }; total = page.total; if (!page.icons.length) break; list.push(...page.icons);
+  }
+  cache = { at: Date.now(), list }; return cache.list;
 } };
 await source.list().catch((e) => { console.error(e.message); process.exit(1); });
 await createServer(source).connect(new StdioServerTransport());

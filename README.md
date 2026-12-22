@@ -8,11 +8,11 @@ An icon library, editor and set of creative assets in one workspace. Next.js, Re
 
 | Area | What works |
 | --- | --- |
-| Icons | 917 icons in 44 categories and 13 styles, 11,921 SVG assets. 768 are original drawings and 149 are those drawings with a status badge, such as "calendar with a check". `npm run audit` recounts and validates everything. |
+| Icons | 10,508 icons in 70 categories and 13 styles, 136,604 SVG assets. 846 are original drawings, 5,521 set a symbol inside an object, such as a tooth in a calendar, and 4,141 add a status to a drawing, such as a locked folder. |
 | Search | Names, meanings, typos and a sketch pad |
 | Studio | Layers, color, gradient, stroke, effects, presets, undo and redo |
 | Motion | Every icon has its own motion. 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
-| Sound | Off by default. 300 icon sounds and five interface packs, all synthesized by `scripts/build-sounds.ts` |
+| Sound | Off by default. 309 icon sounds and five interface packs, all synthesized by `scripts/build-sounds.ts` |
 | Libraries | Illustrations, avatars, 3D models with GLB export, components, palettes, marketing templates |
 | Accounts | Sign in, saved assets, collections, share links, API keys, plan limits enforced on the server |
 | Integrations | React package, REST API, MCP server, Figma plugin, Framer component, Webflow embeds |
@@ -42,9 +42,9 @@ npm run plan -- you@example.com pro
 npm run qa
 ```
 
-This starts the app and opens `/qa`, a review page for all 917 icons. Each one shows the artwork at rest and in motion, four sizes, all 13 styles, its sound, its layers and its SVG checks. Space plays, arrows move, P passes, 1 to 3 flag artwork, sound or motion. "One icon per sound" shortens the listening pass to about 300 steps. Export saves the results as JSON. The page is not served by `npm run dev`, `npm start` or a deployment.
+This starts the app and opens `/qa`, a review page for every icon. Each one shows the artwork at rest and in motion, four sizes, all 13 styles, its sound, its layers and its SVG checks. Space plays, arrows move, P passes, 1 to 3 flag artwork, sound or motion. "One icon per sound" shortens the listening pass to about 300 steps. Export saves the results as JSON. The page is not served by `npm run dev`, `npm start` or a deployment.
 
-`npm run audit` recounts and validates the library. Findings are in `docs/qa-report.md`.
+`npm run batches` validates the library in batches of 250 and saves `docs/library-progress.json` after each one, so it resumes if stopped. `npm run near-duplicates` compares every icon with every other. `npm run audit` writes the counts to `docs/icon-audit.md`. Earlier findings are in `docs/qa-report.md`.
 
 ## Deploy a demo to Vercel
 
