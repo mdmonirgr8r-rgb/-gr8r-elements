@@ -9,6 +9,7 @@ import { TOO_CLOSE } from './clash';
 import { D } from './d';
 import { E } from './e';
 import { F } from './f';
+import { G } from './g';
 import { FRAMES } from './frames';
 import { HOST_CLASS } from './hosts';
 import { MARKS, type Mark } from './marks';
@@ -78,7 +79,7 @@ const CLASH = new Set<string>([...TOO_CLOSE.split(' '), ...'coin-dollar money-ba
 function build(): Glyph[] {
   const out: Glyph[] = [];
   const groups: Record<string, Authored[]> = { ...A, ...B, ...C };
-  for (const [k, v] of [...Object.entries(D), ...Object.entries(E), ...Object.entries(F)]) groups[k] = [...(groups[k] ?? []), ...v];
+  for (const [k, v] of [...Object.entries(D), ...Object.entries(E), ...Object.entries(F), ...Object.entries(G)]) groups[k] = [...(groups[k] ?? []), ...v];
   for (const [category, list] of Object.entries(groups))
     for (const [id, tagStr, shape, ownMove, ownSound] of list) {
       const [anim, sound] = ASSIGN.get(id) ?? [ownMove, ownSound]; if (!anim || !sound) throw new Error(`${id} needs a motion and a sound`);

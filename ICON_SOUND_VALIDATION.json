@@ -1,0 +1,10109 @@
+{
+ "note": "Technical results are measured. Human listening is recorded only from a person's verdict.",
+ "summary": {
+  "soundProfiles": 309,
+  "technicallyPassed": 309,
+  "technicallyFailed": 0,
+  "iconsWithSound": 10451,
+  "iconsWithoutSound": 0,
+  "twoStateIcons": 31,
+  "mostIconsOnOneSound": 280,
+  "humanApproved": 0,
+  "humanRejected": 0,
+  "humanPending": 309
+ },
+ "profiles": [
+  {
+   "id": "add",
+   "description": "Two rising notes",
+   "icons": 237,
+   "stateSoundFor": [],
+   "examples": [
+    "plus",
+    "circle-plus",
+    "user-plus",
+    "folder-plus",
+    "file-plus"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.173,
+     "ms": 462,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 57
+    },
+    "mp3": {
+     "peak": 0.169,
+     "ms": 465,
+     "rmsDb": -29.2,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 64
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "ai",
+   "description": "Four soft rising chimes in a wide space",
+   "icons": 19,
+   "stateSoundFor": [],
+   "examples": [
+    "ai-sparkle",
+    "smart-speaker",
+    "neural-network",
+    "ai-chip",
+    "file-sparkle"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.19,
+     "ms": 800,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 59
+    },
+    "mp3": {
+     "peak": 0.183,
+     "ms": 802,
+     "rmsDb": -29.2,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 62
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "air",
+   "description": "A slow breath of air",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "cloud",
+    "file-cloud",
+    "folder-cloud",
+    "calendar-cloud",
+    "message-cloud"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.253,
+     "ms": 327,
+     "rmsDb": -26.3,
+     "startMs": 8,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.247,
+     "ms": 330,
+     "rmsDb": -26.5,
+     "startMs": 8,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "alarm",
+   "description": "Rapid metal clapper",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "alarm",
+    "smoke-detector"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.309,
+     "ms": 323,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.3,
+     "ms": 326,
+     "rmsDb": -24.6,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "amp",
+   "description": "A low amplified thump",
+   "icons": 4,
+   "stateSoundFor": [],
+   "examples": [
+    "speaker",
+    "equalizer",
+    "amplifier",
+    "boombox"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.184,
+     "ms": 207,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 13
+    },
+    "mp3": {
+     "peak": 0.174,
+     "ms": 210,
+     "rmsDb": -26.3,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "anvil",
+   "description": "A ringing hammer strike on steel",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "anvil"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.2,
+     "ms": 647,
+     "rmsDb": -31.3,
+     "startMs": 0,
+     "silent": 0.17,
+     "tailMs": 108
+    },
+    "mp3": {
+     "peak": 0.189,
+     "ms": 650,
+     "rmsDb": -31.8,
+     "startMs": 0,
+     "silent": 0.17,
+     "tailMs": 110
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "applause",
+   "description": "A short burst of clapping",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "medal",
+    "podium",
+    "award-ribbon",
+    "graduation",
+    "goal-net"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.435,
+     "ms": 349,
+     "rmsDb": -23.8,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.409,
+     "ms": 352,
+     "rmsDb": -24,
+     "startMs": 3,
+     "silent": 0.03,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "arcade",
+   "description": "A fast run of game notes",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "joystick",
+    "arcade-machine",
+    "maze"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.208,
+     "ms": 249,
+     "rmsDb": -23.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.176,
+     "ms": 230,
+     "rmsDb": -23.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "atom",
+   "description": "A spinning hum that ends in a glass ping",
+   "icons": 78,
+   "stateSoundFor": [],
+   "examples": [
+    "dna",
+    "atom",
+    "periodic-element",
+    "file-dna",
+    "file-atom"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.195,
+     "ms": 767,
+     "rmsDb": -29,
+     "startMs": 4,
+     "silent": 0.23,
+     "tailMs": 180
+    },
+    "mp3": {
+     "peak": 0.185,
+     "ms": 770,
+     "rmsDb": -29.4,
+     "startMs": 5,
+     "silent": 0.23,
+     "tailMs": 183
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "baa",
+   "description": "A sheep's wavering bleat",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "sheep"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.192,
+     "ms": 427,
+     "rmsDb": -25.4,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.182,
+     "ms": 430,
+     "rmsDb": -26,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bag",
+   "description": "Crinkling paper bag",
+   "icons": 38,
+   "stateSoundFor": [],
+   "examples": [
+    "bag",
+    "file-bag",
+    "folder-bag",
+    "calendar-bag",
+    "map-pin-bag"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.411,
+     "ms": 216,
+     "rmsDb": -25.1,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.409,
+     "ms": 218,
+     "rmsDb": -25.2,
+     "startMs": 1,
+     "silent": 0.05,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "balance",
+   "description": "Two metal pans settling",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "scale"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.271,
+     "ms": 427,
+     "rmsDb": -28.4,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.265,
+     "ms": 430,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "balloon",
+   "description": "Rubber squeak",
+   "icons": 39,
+   "stateSoundFor": [],
+   "examples": [
+    "balloon",
+    "file-balloon",
+    "folder-balloon",
+    "calendar-balloon",
+    "map-pin-balloon"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.175,
+     "ms": 167,
+     "rmsDb": -25,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.17,
+     "ms": 170,
+     "rmsDb": -25.5,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bark",
+   "description": "Two short dog barks",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "guide-dog",
+    "file-paw",
+    "folder-paw",
+    "calendar-paw",
+    "map-pin-paw"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.199,
+     "ms": 252,
+     "rmsDb": -27.3,
+     "startMs": 0,
+     "silent": 0.31,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.194,
+     "ms": 255,
+     "rmsDb": -27.8,
+     "startMs": 0,
+     "silent": 0.38,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bat",
+   "description": "A swing and a wooden crack",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "baseball-bat",
+    "hockey"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.263,
+     "ms": 201,
+     "rmsDb": -28.4,
+     "startMs": 18,
+     "silent": 0.05,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.246,
+     "ms": 204,
+     "rmsDb": -28.8,
+     "startMs": 18,
+     "silent": 0.05,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "beads",
+   "description": "Wooden beads sliding together",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "abacus",
+    "seed-bag"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.448,
+     "ms": 125,
+     "rmsDb": -23.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.437,
+     "ms": 128,
+     "rmsDb": -23.7,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "beep",
+   "description": "A checkout scanner beep",
+   "icons": 41,
+   "stateSoundFor": [],
+   "examples": [
+    "barcode",
+    "qr-code",
+    "barcode-scanner",
+    "key-card",
+    "security-token"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.124,
+     "ms": 82,
+     "rmsDb": -23.3,
+     "startMs": 1,
+     "silent": 0.11,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.106,
+     "ms": 85,
+     "rmsDb": -23.9,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bell",
+   "description": "A struck bell that rings out",
+   "icons": 36,
+   "stateSoundFor": [],
+   "examples": [
+    "bell",
+    "file-bell",
+    "folder-bell",
+    "calendar-bell",
+    "map-pin-bell"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.189,
+     "ms": 1055,
+     "rmsDb": -31.6,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 200
+    },
+    "mp3": {
+     "peak": 0.188,
+     "ms": 1055,
+     "rmsDb": -32.1,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 200
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bike",
+   "description": "A bicycle bell",
+   "icons": 35,
+   "stateSoundFor": [],
+   "examples": [
+    "bicycle",
+    "file-bike",
+    "folder-bike",
+    "calendar-bike",
+    "map-pin-bike"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.251,
+     "ms": 474,
+     "rmsDb": -27.4,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 24
+    },
+    "mp3": {
+     "peak": 0.265,
+     "ms": 477,
+     "rmsDb": -27.8,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 32
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "binder",
+   "description": "Three metal rings snapping shut",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "binder"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.431,
+     "ms": 148,
+     "rmsDb": -22.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.422,
+     "ms": 151,
+     "rmsDb": -22.9,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bird",
+   "description": "Three quick chirps",
+   "icons": 41,
+   "stateSoundFor": [],
+   "examples": [
+    "bird",
+    "file-bird",
+    "folder-bird",
+    "calendar-bird",
+    "map-pin-bird"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.145,
+     "ms": 265,
+     "rmsDb": -26.5,
+     "startMs": 1,
+     "silent": 0.11,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.124,
+     "ms": 245,
+     "rmsDb": -25.7,
+     "startMs": 1,
+     "silent": 0.16,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bite",
+   "description": "A crisp bite",
+   "icons": 117,
+   "stateSoundFor": [],
+   "examples": [
+    "pizza",
+    "apple",
+    "cherry",
+    "ice-cream",
+    "donut"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.396,
+     "ms": 172,
+     "rmsDb": -27.7,
+     "startMs": 0,
+     "silent": 0.33,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.362,
+     "ms": 175,
+     "rmsDb": -28.1,
+     "startMs": 0,
+     "silent": 0.33,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "blinds",
+   "description": "Slats folding up",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "privacy-screen"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.357,
+     "ms": 209,
+     "rmsDb": -25.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.351,
+     "ms": 212,
+     "rmsDb": -25.4,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "blink",
+   "description": "Two tiny soft taps",
+   "icons": 17,
+   "stateSoundFor": [],
+   "examples": [
+    "eye",
+    "wink",
+    "color-filter",
+    "browser-eye",
+    "smartphone-eye"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.271,
+     "ms": 115,
+     "rmsDb": -24.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.265,
+     "ms": 118,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bloom",
+   "description": "Four notes opening upward",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "flower",
+    "sprout"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.19,
+     "ms": 917,
+     "rmsDb": -28.1,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 134
+    },
+    "mp3": {
+     "peak": 0.182,
+     "ms": 920,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 137
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "blow",
+   "description": "A hair dryer",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "hair-dryer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.225,
+     "ms": 327,
+     "rmsDb": -25.9,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.224,
+     "ms": 330,
+     "rmsDb": -26.2,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 4
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bones",
+   "description": "Dry bones knocking",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "bone",
+    "skull",
+    "file-skull",
+    "folder-skull",
+    "calendar-skull"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.299,
+     "ms": 228,
+     "rmsDb": -25.4,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 27
+    },
+    "mp3": {
+     "peak": 0.287,
+     "ms": 209,
+     "rmsDb": -25.3,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "book",
+   "description": "Pages, then a cover closing",
+   "icons": 39,
+   "stateSoundFor": [],
+   "examples": [
+    "book",
+    "book-stack",
+    "bookshelf",
+    "file-book",
+    "folder-book"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.229,
+     "ms": 237,
+     "rmsDb": -28.6,
+     "startMs": 6,
+     "silent": 0,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.214,
+     "ms": 240,
+     "rmsDb": -29.1,
+     "startMs": 6,
+     "silent": 0,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bowling",
+   "description": "A rolling ball, then pins falling",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "bowling-pin"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.266,
+     "ms": 369,
+     "rmsDb": -28.3,
+     "startMs": 17,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.279,
+     "ms": 372,
+     "rmsDb": -28.6,
+     "startMs": 17,
+     "silent": 0.03,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "breath",
+   "description": "Breathing in and out",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "lungs",
+    "face-mask",
+    "file-lungs",
+    "folder-lungs",
+    "calendar-lungs"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.234,
+     "ms": 577,
+     "rmsDb": -26.5,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.233,
+     "ms": 580,
+     "rmsDb": -26.6,
+     "startMs": 2,
+     "silent": 0.03,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "brush",
+   "description": "Two soft brush strokes",
+   "icons": 41,
+   "stateSoundFor": [],
+   "examples": [
+    "brush",
+    "easel",
+    "toothbrush",
+    "razor",
+    "makeup-brush"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.251,
+     "ms": 237,
+     "rmsDb": -25.1,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.273,
+     "ms": 240,
+     "rmsDb": -25.2,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bt-off",
+   "description": "Two falling notes, disconnected",
+   "icons": 0,
+   "stateSoundFor": [
+    "bluetooth"
+   ],
+   "examples": [],
+   "measured": {
+    "ogg": {
+     "peak": 0.159,
+     "ms": 572,
+     "rmsDb": -29.4,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 88
+    },
+    "mp3": {
+     "peak": 0.156,
+     "ms": 575,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bt-on",
+   "description": "Two rising notes, connected",
+   "icons": 0,
+   "stateSoundFor": [
+    "bluetooth"
+   ],
+   "examples": [],
+   "measured": {
+    "ogg": {
+     "peak": 0.176,
+     "ms": 572,
+     "rmsDb": -29.5,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 88
+    },
+    "mp3": {
+     "peak": 0.156,
+     "ms": 575,
+     "rmsDb": -30,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bt-pair",
+   "description": "Three notes, paired",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "bluetooth",
+    "file-bluetooth",
+    "folder-bluetooth",
+    "calendar-bluetooth",
+    "map-pin-bluetooth"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.153,
+     "ms": 642,
+     "rmsDb": -29.6,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 88
+    },
+    "mp3": {
+     "peak": 0.147,
+     "ms": 645,
+     "rmsDb": -30,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bubble",
+   "description": "Bubbles rising",
+   "icons": 81,
+   "stateSoundFor": [],
+   "examples": [
+    "venn-diagram",
+    "snorkel",
+    "spirit-level",
+    "flask",
+    "test-tube"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.148,
+     "ms": 284,
+     "rmsDb": -25.9,
+     "startMs": 2,
+     "silent": 0.07,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.14,
+     "ms": 287,
+     "rmsDb": -26.4,
+     "startMs": 1,
+     "silent": 0.17,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bullseye",
+   "description": "An arrow landing in a target",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "target",
+    "bullseye"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.26,
+     "ms": 174,
+     "rmsDb": -27.7,
+     "startMs": 11,
+     "silent": 0.06,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.254,
+     "ms": 177,
+     "rmsDb": -28.2,
+     "startMs": 11,
+     "silent": 0.06,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "burner",
+   "description": "Gas lighting with a whoosh",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "hot-air-balloon",
+    "bunsen-burner",
+    "camp-stove"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.25,
+     "ms": 367,
+     "rmsDb": -27.4,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 12
+    },
+    "mp3": {
+     "peak": 0.246,
+     "ms": 370,
+     "rmsDb": -27.7,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 17
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "bus",
+   "description": "A low engine and air brakes",
+   "icons": 35,
+   "stateSoundFor": [],
+   "examples": [
+    "bus",
+    "file-bus",
+    "folder-bus",
+    "calendar-bus",
+    "map-pin-bus"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.383,
+     "ms": 427,
+     "rmsDb": -25.9,
+     "startMs": 22,
+     "silent": 0.02,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.373,
+     "ms": 430,
+     "rmsDb": -26.2,
+     "startMs": 22,
+     "silent": 0.02,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "button",
+   "description": "A button pressed and released",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "calculator",
+    "traffic-light",
+    "switch-control",
+    "remote-control",
+    "file-calculator"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.475,
+     "ms": 98,
+     "rmsDb": -23.6,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.456,
+     "ms": 101,
+     "rmsDb": -24,
+     "startMs": 0,
+     "silent": 0.36,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "buzz",
+   "description": "A buzzing insect",
+   "icons": 41,
+   "stateSoundFor": [],
+   "examples": [
+    "bug",
+    "bee",
+    "beehive",
+    "file-bug",
+    "folder-bug"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.151,
+     "ms": 327,
+     "rmsDb": -25.4,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.142,
+     "ms": 330,
+     "rmsDb": -25.9,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cable",
+   "description": "A winch cable creaking",
+   "icons": 6,
+   "stateSoundFor": [],
+   "examples": [
+    "cable-car",
+    "crane-hook",
+    "pulley",
+    "bridge",
+    "tower-crane"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.311,
+     "ms": 318,
+     "rmsDb": -24.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.306,
+     "ms": 321,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "candle",
+   "description": "A match catching",
+   "icons": 39,
+   "stateSoundFor": [],
+   "examples": [
+    "cake",
+    "file-cake",
+    "folder-cake",
+    "calendar-cake",
+    "map-pin-cake"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.298,
+     "ms": 277,
+     "rmsDb": -28.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.333,
+     "ms": 280,
+     "rmsDb": -28.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cane",
+   "description": "Two taps of a cane",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "white-cane",
+    "high-heel"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.435,
+     "ms": 207,
+     "rmsDb": -26.9,
+     "startMs": 0,
+     "silent": 0.57,
+     "tailMs": 26
+    },
+    "mp3": {
+     "peak": 0.416,
+     "ms": 186,
+     "rmsDb": -26.9,
+     "startMs": 0,
+     "silent": 0.63,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cards",
+   "description": "Cards being riffled",
+   "icons": 5,
+   "stateSoundFor": [],
+   "examples": [
+    "shuffle",
+    "kanban",
+    "swatch",
+    "cards",
+    "business-card"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.43,
+     "ms": 237,
+     "rmsDb": -25,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.422,
+     "ms": 240,
+     "rmsDb": -25.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "carousel",
+   "description": "A four note fairground tune",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "ferris-wheel"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.173,
+     "ms": 857,
+     "rmsDb": -28.4,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 107
+    },
+    "mp3": {
+     "peak": 0.158,
+     "ms": 860,
+     "rmsDb": -28.9,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 111
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cart",
+   "description": "A rattling shopping cart",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "cart",
+    "basket",
+    "file-cart",
+    "folder-cart",
+    "calendar-cart"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.425,
+     "ms": 187,
+     "rmsDb": -24.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.407,
+     "ms": 190,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cash",
+   "description": "Banknotes being counted",
+   "icons": 5,
+   "stateSoundFor": [],
+   "examples": [
+    "wallet",
+    "banknote",
+    "atm",
+    "cash-out",
+    "payout-schedule"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.267,
+     "ms": 171,
+     "rmsDb": -24.6,
+     "startMs": 1,
+     "silent": 0.06,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.262,
+     "ms": 174,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 4
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "chalk",
+   "description": "Chalk on a board",
+   "icons": 36,
+   "stateSoundFor": [],
+   "examples": [
+    "chalkboard",
+    "alphabet",
+    "sigma",
+    "pi",
+    "file-abc"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.274,
+     "ms": 207,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.275,
+     "ms": 210,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 4
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "charge",
+   "description": "A connector and a rising hum",
+   "icons": 44,
+   "stateSoundFor": [
+    "battery"
+   ],
+   "examples": [
+    "battery",
+    "power-bank",
+    "battery-pack",
+    "solar-panel",
+    "ev-charger"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.141,
+     "ms": 597,
+     "rmsDb": -28.8,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 75
+    },
+    "mp3": {
+     "peak": 0.13,
+     "ms": 600,
+     "rmsDb": -29.2,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 82
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "charged",
+   "description": "Four rising notes, fully charged",
+   "icons": 0,
+   "stateSoundFor": [
+    "battery"
+   ],
+   "examples": [],
+   "measured": {
+    "ogg": {
+     "peak": 0.184,
+     "ms": 912,
+     "rmsDb": -28.5,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 88
+    },
+    "mp3": {
+     "peak": 0.173,
+     "ms": 915,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "chart",
+   "description": "Four wooden notes stepping up",
+   "icons": 34,
+   "stateSoundFor": [],
+   "examples": [
+    "file-chart",
+    "candlestick-chart",
+    "poll",
+    "bar-chart",
+    "area-chart"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.263,
+     "ms": 300,
+     "rmsDb": -25.5,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.267,
+     "ms": 303,
+     "rmsDb": -25.9,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "chess",
+   "description": "A wooden piece set down",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "chess-pawn",
+    "chess-rook",
+    "table-tennis"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.305,
+     "ms": 74,
+     "rmsDb": -24.2,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.291,
+     "ms": 77,
+     "rmsDb": -24.8,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "chest",
+   "description": "A creaking lid and a sparkle",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "treasure-chest"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.191,
+     "ms": 817,
+     "rmsDb": -31.3,
+     "startMs": 15,
+     "silent": 0.11,
+     "tailMs": 88
+    },
+    "mp3": {
+     "peak": 0.174,
+     "ms": 820,
+     "rmsDb": -31.7,
+     "startMs": 15,
+     "silent": 0.11,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "chopsticks",
+   "description": "Two wooden clicks",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "noodles",
+    "sushi",
+    "crab"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.462,
+     "ms": 97,
+     "rmsDb": -22.5,
+     "startMs": 0,
+     "silent": 0.2,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.429,
+     "ms": 100,
+     "rmsDb": -22.9,
+     "startMs": 0,
+     "silent": 0.2,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "circuit",
+   "description": "Four small electronic blips",
+   "icons": 33,
+   "stateSoundFor": [],
+   "examples": [
+    "cpu",
+    "circuit-board",
+    "file-chip",
+    "folder-chip",
+    "calendar-chip"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.188,
+     "ms": 166,
+     "rmsDb": -23.1,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.181,
+     "ms": 169,
+     "rmsDb": -23.5,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "clapper",
+   "description": "A film clapperboard",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "clapperboard"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.254,
+     "ms": 338,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 11
+    },
+    "mp3": {
+     "peak": 0.273,
+     "ms": 341,
+     "rmsDb": -30.3,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 14
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "click-in",
+   "description": "A card or plug clicking into place",
+   "icons": 7,
+   "stateSoundFor": [],
+   "examples": [
+    "sim-card",
+    "ethernet",
+    "usb",
+    "card-chip",
+    "memory-card"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.417,
+     "ms": 71,
+     "rmsDb": -24,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.419,
+     "ms": 74,
+     "rmsDb": -24.4,
+     "startMs": 3,
+     "silent": 0.13,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "clink",
+   "description": "Two glasses touching",
+   "icons": 81,
+   "stateSoundFor": [],
+   "examples": [
+    "utensils",
+    "wine",
+    "cocktail",
+    "fragile",
+    "file-meal"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.234,
+     "ms": 355,
+     "rmsDb": -30.5,
+     "startMs": 0,
+     "silent": 0.17,
+     "tailMs": 61
+    },
+    "mp3": {
+     "peak": 0.226,
+     "ms": 358,
+     "rmsDb": -30.8,
+     "startMs": 0,
+     "silent": 0.17,
+     "tailMs": 64
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "clip",
+   "description": "A small metal clip",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "paperclip",
+    "carabiner"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.486,
+     "ms": 121,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.467,
+     "ms": 124,
+     "rmsDb": -24.8,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "close",
+   "description": "A soft fall and tap",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "close"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.215,
+     "ms": 154,
+     "rmsDb": -26.9,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.205,
+     "ms": 157,
+     "rmsDb": -27.5,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cloth",
+   "description": "Fabric moving",
+   "icons": 47,
+   "stateSoundFor": [],
+   "examples": [
+    "necktie",
+    "tshirt",
+    "sofa",
+    "bed",
+    "laundry-basket"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.3,
+     "ms": 207,
+     "rmsDb": -26.8,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.254,
+     "ms": 210,
+     "rmsDb": -27,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cluck",
+   "description": "A hen clucking",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "chicken"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.197,
+     "ms": 275,
+     "rmsDb": -26.7,
+     "startMs": 0,
+     "silent": 0.32,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.179,
+     "ms": 278,
+     "rmsDb": -27.2,
+     "startMs": 0,
+     "silent": 0.39,
+     "tailMs": 2
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "coin",
+   "description": "A coin landing",
+   "icons": 280,
+   "stateSoundFor": [],
+   "examples": [
+    "coin",
+    "coins",
+    "gold-bars",
+    "money-bag",
+    "hand-coin"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.248,
+     "ms": 447,
+     "rmsDb": -29.3,
+     "startMs": 0,
+     "silent": 0.2,
+     "tailMs": 94
+    },
+    "mp3": {
+     "peak": 0.257,
+     "ms": 450,
+     "rmsDb": -29.5,
+     "startMs": 0,
+     "silent": 0.2,
+     "tailMs": 95
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "coins",
+   "description": "Several coins landing",
+   "icons": 32,
+   "stateSoundFor": [],
+   "examples": [
+    "file-coins",
+    "folder-coins",
+    "message-coins",
+    "shield-coins",
+    "browser-coins"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.283,
+     "ms": 266,
+     "rmsDb": -26.4,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.277,
+     "ms": 269,
+     "rmsDb": -26.7,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "comb",
+   "description": "A thumb along a comb",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "comb"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.354,
+     "ms": 195,
+     "rmsDb": -23.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.346,
+     "ms": 198,
+     "rmsDb": -24.1,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "commit",
+   "description": "A firm knock and a note",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "git-branch",
+    "git-commit",
+    "git-merge",
+    "pull-request",
+    "file-branch"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.321,
+     "ms": 272,
+     "rmsDb": -26.8,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.303,
+     "ms": 275,
+     "rmsDb": -27.2,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "compass",
+   "description": "A fine metal needle settling",
+   "icons": 33,
+   "stateSoundFor": [],
+   "examples": [
+    "compass",
+    "navigation",
+    "calendar-compass",
+    "map-pin-compass",
+    "message-compass"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.324,
+     "ms": 382,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 20
+    },
+    "mp3": {
+     "peak": 0.316,
+     "ms": 385,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 22
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "connect",
+   "description": "A click and two rising notes",
+   "icons": 47,
+   "stateSoundFor": [
+    "plug"
+   ],
+   "examples": [
+    "org-chart",
+    "webhook",
+    "api",
+    "workflow",
+    "home-hub"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.142,
+     "ms": 547,
+     "rmsDb": -29.6,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 68
+    },
+    "mp3": {
+     "peak": 0.136,
+     "ms": 550,
+     "rmsDb": -30.1,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 73
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "copy",
+   "description": "Two light taps, the second louder",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "copy"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.473,
+     "ms": 104,
+     "rmsDb": -24.2,
+     "startMs": 0,
+     "silent": 0.27,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.458,
+     "ms": 107,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.27,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "crack",
+   "description": "An eggshell cracking",
+   "icons": 18,
+   "stateSoundFor": [],
+   "examples": [
+    "egg",
+    "egg-carton",
+    "easter-egg",
+    "calendar-egg",
+    "message-egg"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.499,
+     "ms": 121,
+     "rmsDb": -26.9,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 10
+    },
+    "mp3": {
+     "peak": 0.473,
+     "ms": 124,
+     "rmsDb": -27.2,
+     "startMs": 0,
+     "silent": 0.31,
+     "tailMs": 17
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "crunch",
+   "description": "A crunchy bite",
+   "icons": 78,
+   "stateSoundFor": [],
+   "examples": [
+    "burger",
+    "carrot",
+    "cookie",
+    "bread",
+    "file-burger"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.324,
+     "ms": 186,
+     "rmsDb": -25,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.35,
+     "ms": 188,
+     "rmsDb": -25.2,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "crypto",
+   "description": "Two digital coin notes",
+   "icons": 35,
+   "stateSoundFor": [],
+   "examples": [
+    "crypto-coin",
+    "file-bitcoin",
+    "folder-bitcoin",
+    "calendar-bitcoin",
+    "map-pin-bitcoin"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.241,
+     "ms": 347,
+     "rmsDb": -28,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.242,
+     "ms": 350,
+     "rmsDb": -28.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cuffs",
+   "description": "Handcuffs ratcheting shut",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "handcuffs"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.299,
+     "ms": 244,
+     "rmsDb": -27.6,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.287,
+     "ms": 247,
+     "rmsDb": -28.1,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "cup",
+   "description": "A cup set on a saucer",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "coffee",
+    "file-coffee",
+    "folder-coffee",
+    "calendar-coffee",
+    "map-pin-coffee"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.273,
+     "ms": 153,
+     "rmsDb": -26.3,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.273,
+     "ms": 156,
+     "rmsDb": -26.7,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "data",
+   "description": "Five quick data blips",
+   "icons": 65,
+   "stateSoundFor": [],
+   "examples": [
+    "database",
+    "ram",
+    "binary",
+    "table",
+    "dataset"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.159,
+     "ms": 181,
+     "rmsDb": -23.7,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.145,
+     "ms": 184,
+     "rmsDb": -24.1,
+     "startMs": 1,
+     "silent": 0.05,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "dental",
+   "description": "A dentist's drill, very soft",
+   "icons": 38,
+   "stateSoundFor": [],
+   "examples": [
+    "tooth",
+    "file-tooth",
+    "folder-tooth",
+    "calendar-tooth",
+    "map-pin-tooth"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.123,
+     "ms": 249,
+     "rmsDb": -25.7,
+     "startMs": 2,
+     "silent": 0.08,
+     "tailMs": 25
+    },
+    "mp3": {
+     "peak": 0.113,
+     "ms": 230,
+     "rmsDb": -25.7,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "desk-bell",
+   "description": "A reception desk bell",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "hotel",
+    "concierge-bell"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.198,
+     "ms": 742,
+     "rmsDb": -30.9,
+     "startMs": 0,
+     "silent": 0.2,
+     "tailMs": 150
+    },
+    "mp3": {
+     "peak": 0.185,
+     "ms": 745,
+     "rmsDb": -31.3,
+     "startMs": 0,
+     "silent": 0.21,
+     "tailMs": 160
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "dial",
+   "description": "A stepped dial turning",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "sliders",
+    "thermostat",
+    "audio-fader"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.463,
+     "ms": 203,
+     "rmsDb": -24.3,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.475,
+     "ms": 206,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0.29,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "dice",
+   "description": "Dice tumbling",
+   "icons": 39,
+   "stateSoundFor": [],
+   "examples": [
+    "dice",
+    "file-dice",
+    "folder-dice",
+    "calendar-dice",
+    "map-pin-dice"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.379,
+     "ms": 278,
+     "rmsDb": -25.4,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.363,
+     "ms": 281,
+     "rmsDb": -25.7,
+     "startMs": 0,
+     "silent": 0.17,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "dig",
+   "description": "A shovel in soil",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "shovel",
+    "pitchfork",
+    "garden-hoe"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.336,
+     "ms": 255,
+     "rmsDb": -28.3,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 12
+    },
+    "mp3": {
+     "peak": 0.359,
+     "ms": 257,
+     "rmsDb": -28.3,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "disconnect",
+   "description": "Two falling notes and a click",
+   "icons": 2,
+   "stateSoundFor": [
+    "plug"
+   ],
+   "examples": [
+    "camera-off",
+    "location-off"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.186,
+     "ms": 444,
+     "rmsDb": -28.5,
+     "startMs": 0,
+     "silent": 0.24,
+     "tailMs": 104
+    },
+    "mp3": {
+     "peak": 0.18,
+     "ms": 425,
+     "rmsDb": -28.8,
+     "startMs": 0,
+     "silent": 0.21,
+     "tailMs": 85
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "disk",
+   "description": "A hard drive seeking",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "hard-drive"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.321,
+     "ms": 257,
+     "rmsDb": -25.3,
+     "startMs": 5,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.326,
+     "ms": 260,
+     "rmsDb": -25.8,
+     "startMs": 5,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "door",
+   "description": "A latch, a creak and soft air",
+   "icons": 35,
+   "stateSoundFor": [
+    "door"
+   ],
+   "examples": [
+    "home",
+    "door",
+    "exit-sign",
+    "cottage",
+    "barn"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.255,
+     "ms": 507,
+     "rmsDb": -30.5,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 15
+    },
+    "mp3": {
+     "peak": 0.244,
+     "ms": 510,
+     "rmsDb": -31,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 18
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "door-chime",
+   "description": "A shop door chime",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "store",
+    "open-sign"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.214,
+     "ms": 797,
+     "rmsDb": -28.9,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 154
+    },
+    "mp3": {
+     "peak": 0.202,
+     "ms": 800,
+     "rmsDb": -29.3,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 157
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "doorbell",
+   "description": "A two tone doorbell",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "video-doorbell"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.187,
+     "ms": 1125,
+     "rmsDb": -29.8,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 150
+    },
+    "mp3": {
+     "peak": 0.176,
+     "ms": 1125,
+     "rmsDb": -30.3,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 150
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "download",
+   "description": "A falling tone that lands",
+   "icons": 155,
+   "stateSoundFor": [
+    "download"
+   ],
+   "examples": [
+    "download",
+    "folder-down",
+    "file-down",
+    "cloud-down",
+    "database-down"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.162,
+     "ms": 452,
+     "rmsDb": -27.9,
+     "startMs": 2,
+     "silent": 0.02,
+     "tailMs": 12
+    },
+    "mp3": {
+     "peak": 0.153,
+     "ms": 455,
+     "rmsDb": -28.3,
+     "startMs": 2,
+     "silent": 0.04,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "drawer",
+   "description": "A drawer sliding and stopping",
+   "icons": 6,
+   "stateSoundFor": [],
+   "examples": [
+    "panel-right",
+    "panel-bottom",
+    "archive",
+    "file-cabinet",
+    "sidebar"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.233,
+     "ms": 332,
+     "rmsDb": -30.1,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 31
+    },
+    "mp3": {
+     "peak": 0.216,
+     "ms": 311,
+     "rmsDb": -30.2,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "dribble",
+   "description": "A ball bouncing twice",
+   "icons": 22,
+   "stateSoundFor": [],
+   "examples": [
+    "basketball",
+    "file-ball",
+    "folder-ball",
+    "message-ball",
+    "browser-ball"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.261,
+     "ms": 428,
+     "rmsDb": -29.6,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.25,
+     "ms": 431,
+     "rmsDb": -30.1,
+     "startMs": 0,
+     "silent": 0.23,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "drill",
+   "description": "A power drill",
+   "icons": 4,
+   "stateSoundFor": [],
+   "examples": [
+    "drill",
+    "lathe",
+    "cnc-machine",
+    "jackhammer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.157,
+     "ms": 327,
+     "rmsDb": -23.6,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.148,
+     "ms": 330,
+     "rmsDb": -24.1,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "drip",
+   "description": "A single water drop",
+   "icons": 37,
+   "stateSoundFor": [],
+   "examples": [
+    "iv-bag",
+    "droplet",
+    "eyedropper",
+    "pipette",
+    "file-drop"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.19,
+     "ms": 277,
+     "rmsDb": -29.6,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.18,
+     "ms": 280,
+     "rmsDb": -30,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "drone",
+   "description": "Four small propellers",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "drone"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.163,
+     "ms": 357,
+     "rmsDb": -26.2,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.156,
+     "ms": 360,
+     "rmsDb": -26.7,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "drum",
+   "description": "Two drum hits",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "drum",
+    "bongos"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.239,
+     "ms": 285,
+     "rmsDb": -28.4,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 11
+    },
+    "mp3": {
+     "peak": 0.232,
+     "ms": 288,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 14
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "elevator",
+   "description": "An elevator bell and doors",
+   "icons": 34,
+   "stateSoundFor": [],
+   "examples": [
+    "building",
+    "elevator",
+    "breakout-rooms",
+    "skyscraper",
+    "calendar-building"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.194,
+     "ms": 692,
+     "rmsDb": -30.4,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 75
+    },
+    "mp3": {
+     "peak": 0.184,
+     "ms": 695,
+     "rmsDb": -30.9,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 81
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "engine",
+   "description": "A car engine",
+   "icons": 73,
+   "stateSoundFor": [],
+   "examples": [
+    "truck",
+    "gauge",
+    "roundabout",
+    "camper-van",
+    "car"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.405,
+     "ms": 420,
+     "rmsDb": -24.9,
+     "startMs": 17,
+     "silent": 0.02,
+     "tailMs": 18
+    },
+    "mp3": {
+     "peak": 0.391,
+     "ms": 400,
+     "rmsDb": -25.1,
+     "startMs": 17,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "error",
+   "description": "Two falling notes",
+   "icons": 238,
+   "stateSoundFor": [],
+   "examples": [
+    "circle-x",
+    "thumbs-down",
+    "folder-x",
+    "file-x",
+    "calendar-x"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.155,
+     "ms": 597,
+     "rmsDb": -29.5,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 87
+    },
+    "mp3": {
+     "peak": 0.148,
+     "ms": 600,
+     "rmsDb": -30,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "expand",
+   "description": "A widening swish",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "zoom-in",
+    "expand"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.199,
+     "ms": 311,
+     "rmsDb": -29.3,
+     "startMs": 4,
+     "silent": 0.13,
+     "tailMs": 31
+    },
+    "mp3": {
+     "peak": 0.203,
+     "ms": 290,
+     "rmsDb": -29.4,
+     "startMs": 4,
+     "silent": 0.03,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fall",
+   "description": "A falling swish",
+   "icons": 8,
+   "stateSoundFor": [],
+   "examples": [
+    "zoom-out",
+    "shrink",
+    "arrow-down",
+    "arrow-down-left",
+    "arrow-down-right"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.145,
+     "ms": 147,
+     "rmsDb": -25.9,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.146,
+     "ms": 150,
+     "rmsDb": -26.3,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fan",
+   "description": "Fan blades turning",
+   "icons": 4,
+   "stateSoundFor": [],
+   "examples": [
+    "projector",
+    "fan",
+    "air-purifier",
+    "spinning-top"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.301,
+     "ms": 379,
+     "rmsDb": -24.4,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.301,
+     "ms": 382,
+     "rmsDb": -24.8,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fanfare",
+   "description": "A three note brass call",
+   "icons": 83,
+   "stateSoundFor": [],
+   "examples": [
+    "trophy",
+    "crown",
+    "castle",
+    "trumpet",
+    "harmonica"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.161,
+     "ms": 529,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 27
+    },
+    "mp3": {
+     "peak": 0.153,
+     "ms": 510,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fast",
+   "description": "Two quick swishes",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "chevrons-right",
+    "chevrons-left"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.257,
+     "ms": 152,
+     "rmsDb": -24.3,
+     "startMs": 1,
+     "silent": 0.06,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.267,
+     "ms": 155,
+     "rmsDb": -24.3,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "feather",
+   "description": "Soft air with a faint glimmer",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "feather"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.22,
+     "ms": 417,
+     "rmsDb": -26.8,
+     "startMs": 5,
+     "silent": 0.02,
+     "tailMs": 12
+    },
+    "mp3": {
+     "peak": 0.218,
+     "ms": 420,
+     "rmsDb": -26.9,
+     "startMs": 5,
+     "silent": 0.02,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fire",
+   "description": "A crackling fire",
+   "icons": 35,
+   "stateSoundFor": [],
+   "examples": [
+    "firewall",
+    "fire",
+    "campfire",
+    "candle",
+    "lantern"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.415,
+     "ms": 377,
+     "rmsDb": -25.3,
+     "startMs": 10,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.376,
+     "ms": 380,
+     "rmsDb": -25.6,
+     "startMs": 14,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fizz",
+   "description": "A bottle opening and fizzing",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "beer",
+    "champagne",
+    "file-beer",
+    "folder-beer",
+    "calendar-beer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.251,
+     "ms": 342,
+     "rmsDb": -27.4,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 10
+    },
+    "mp3": {
+     "peak": 0.243,
+     "ms": 345,
+     "rmsDb": -27.3,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "flag",
+   "description": "A flag flapping",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "flag",
+    "summit-flag",
+    "kite",
+    "file-flag",
+    "folder-flag"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.231,
+     "ms": 262,
+     "rmsDb": -24.8,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.228,
+     "ms": 265,
+     "rmsDb": -24.9,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "flush",
+   "description": "A toilet flushing",
+   "icons": 30,
+   "stateSoundFor": [],
+   "examples": [
+    "toilet",
+    "calendar-restroom",
+    "map-pin-restroom",
+    "message-restroom",
+    "browser-restroom"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.354,
+     "ms": 517,
+     "rmsDb": -27.2,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 16
+    },
+    "mp3": {
+     "peak": 0.339,
+     "ms": 520,
+     "rmsDb": -27.4,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 18
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "flutter",
+   "description": "Small wings beating",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "butterfly"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.337,
+     "ms": 287,
+     "rmsDb": -24,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.318,
+     "ms": 290,
+     "rmsDb": -24.2,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "focus",
+   "description": "A lens ring turning, then a note",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "eye-chart",
+    "binoculars",
+    "focus",
+    "microscope",
+    "viewfinder"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.177,
+     "ms": 327,
+     "rmsDb": -29.8,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.167,
+     "ms": 330,
+     "rmsDb": -30.2,
+     "startMs": 0,
+     "silent": 0.12,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "folder",
+   "description": "A cardboard folder opening",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "folder",
+    "folder-open",
+    "folder-tree"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.293,
+     "ms": 188,
+     "rmsDb": -26.8,
+     "startMs": 1,
+     "silent": 0.16,
+     "tailMs": 29
+    },
+    "mp3": {
+     "peak": 0.284,
+     "ms": 167,
+     "rmsDb": -26.5,
+     "startMs": 1,
+     "silent": 0.06,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fridge",
+   "description": "A door seal, a bottle and a hum",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "fridge"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.291,
+     "ms": 337,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.28,
+     "ms": 340,
+     "rmsDb": -26.3,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "fuse",
+   "description": "A burning fuse",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "bomb"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.279,
+     "ms": 327,
+     "rmsDb": -23.3,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.273,
+     "ms": 330,
+     "rmsDb": -23.3,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "game",
+   "description": "Three game notes",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "gamepad",
+    "console",
+    "file-gamepad",
+    "folder-gamepad",
+    "calendar-gamepad"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.179,
+     "ms": 179,
+     "rmsDb": -23.3,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.189,
+     "ms": 182,
+     "rmsDb": -23.6,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 4
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "gasp",
+   "description": "A sharp breath in",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "surprised"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.242,
+     "ms": 147,
+     "rmsDb": -25.7,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.23,
+     "ms": 150,
+     "rmsDb": -25.5,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "gavel",
+   "description": "Two strikes of a judge's gavel",
+   "icons": 37,
+   "stateSoundFor": [],
+   "examples": [
+    "gavel",
+    "file-gavel",
+    "folder-gavel",
+    "calendar-gavel",
+    "map-pin-gavel"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.244,
+     "ms": 475,
+     "rmsDb": -30.4,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 14
+    },
+    "mp3": {
+     "peak": 0.229,
+     "ms": 478,
+     "rmsDb": -30.9,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "gear",
+   "description": "Metal gears clicking round",
+   "icons": 189,
+   "stateSoundFor": [],
+   "examples": [
+    "settings",
+    "machine-learning",
+    "automation",
+    "gears",
+    "file-gear"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.367,
+     "ms": 385,
+     "rmsDb": -26.4,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 28
+    },
+    "mp3": {
+     "peak": 0.359,
+     "ms": 366,
+     "rmsDb": -26.5,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "geiger",
+   "description": "A Geiger counter",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "radiation"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.478,
+     "ms": 357,
+     "rmsDb": -25.5,
+     "startMs": 0,
+     "silent": 0.42,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.472,
+     "ms": 360,
+     "rmsDb": -25.5,
+     "startMs": 0,
+     "silent": 0.5,
+     "tailMs": 20
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "gem",
+   "description": "Two bright crystal notes",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "gem",
+    "ring",
+    "bauble",
+    "tambourine",
+    "file-diamond"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.219,
+     "ms": 672,
+     "rmsDb": -29.5,
+     "startMs": 0,
+     "silent": 0.29,
+     "tailMs": 197
+    },
+    "mp3": {
+     "peak": 0.204,
+     "ms": 675,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.29,
+     "tailMs": 200
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "ghost",
+   "description": "A ghostly wail",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "ghost",
+    "pumpkin"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.127,
+     "ms": 777,
+     "rmsDb": -29.1,
+     "startMs": 6,
+     "silent": 0.14,
+     "tailMs": 82
+    },
+    "mp3": {
+     "peak": 0.121,
+     "ms": 780,
+     "rmsDb": -29.6,
+     "startMs": 6,
+     "silent": 0.14,
+     "tailMs": 86
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "gift",
+   "description": "Wrapping paper and two notes",
+   "icons": 41,
+   "stateSoundFor": [],
+   "examples": [
+    "gift",
+    "gift-card",
+    "file-gift",
+    "folder-gift",
+    "calendar-gift"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.17,
+     "ms": 672,
+     "rmsDb": -30.2,
+     "startMs": 2,
+     "silent": 0.13,
+     "tailMs": 87
+    },
+    "mp3": {
+     "peak": 0.153,
+     "ms": 675,
+     "rmsDb": -30.6,
+     "startMs": 2,
+     "silent": 0.13,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "giggle",
+   "description": "A short giggle",
+   "icons": 73,
+   "stateSoundFor": [],
+   "examples": [
+    "smile",
+    "laugh",
+    "teddy-bear",
+    "file-baby",
+    "file-smile"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.17,
+     "ms": 257,
+     "rmsDb": -23.6,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.158,
+     "ms": 260,
+     "rmsDb": -24.2,
+     "startMs": 1,
+     "silent": 0.08,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "glass",
+   "description": "A struck glass",
+   "icons": 5,
+   "stateSoundFor": [],
+   "examples": [
+    "window-frame",
+    "mirror",
+    "prism",
+    "nail-polish",
+    "hand-mirror"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.192,
+     "ms": 537,
+     "rmsDb": -30.8,
+     "startMs": 0,
+     "silent": 0.28,
+     "tailMs": 151
+    },
+    "mp3": {
+     "peak": 0.18,
+     "ms": 540,
+     "rmsDb": -31.3,
+     "startMs": 0,
+     "silent": 0.28,
+     "tailMs": 157
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "globe",
+   "description": "A globe spinning",
+   "icons": 30,
+   "stateSoundFor": [],
+   "examples": [
+    "globe-stand",
+    "globe",
+    "calendar-globe",
+    "map-pin-globe",
+    "message-globe"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.251,
+     "ms": 357,
+     "rmsDb": -25.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.273,
+     "ms": 360,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "golf",
+   "description": "A swing and a clean hit",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "golf-flag"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.42,
+     "ms": 135,
+     "rmsDb": -27,
+     "startMs": 15,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.398,
+     "ms": 138,
+     "rmsDb": -27.3,
+     "startMs": 15,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "gong",
+   "description": "A large gong",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "pagoda"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.177,
+     "ms": 1470,
+     "rmsDb": -32.6,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 285
+    },
+    "mp3": {
+     "peak": 0.166,
+     "ms": 1470,
+     "rmsDb": -33.1,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 285
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "growl",
+   "description": "A low growl",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "angry"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.389,
+     "ms": 297,
+     "rmsDb": -25.3,
+     "startMs": 14,
+     "silent": 0,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.379,
+     "ms": 300,
+     "rmsDb": -25.8,
+     "startMs": 14,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "guitar",
+   "description": "A strummed chord",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "guitar",
+    "violin",
+    "banjo",
+    "file-guitar",
+    "folder-guitar"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.236,
+     "ms": 645,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 62
+    },
+    "mp3": {
+     "peak": 0.219,
+     "ms": 648,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 65
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "hall",
+   "description": "A step in a large hall",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "dome"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.199,
+     "ms": 592,
+     "rmsDb": -32.2,
+     "startMs": 0,
+     "silent": 0.33,
+     "tailMs": 199
+    },
+    "mp3": {
+     "peak": 0.19,
+     "ms": 595,
+     "rmsDb": -32.7,
+     "startMs": 0,
+     "silent": 0.33,
+     "tailMs": 203
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "hammer",
+   "description": "Two hammer blows",
+   "icons": 36,
+   "stateSoundFor": [],
+   "examples": [
+    "hammer",
+    "file-hammer",
+    "folder-hammer",
+    "calendar-hammer",
+    "map-pin-hammer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.372,
+     "ms": 286,
+     "rmsDb": -27.7,
+     "startMs": 0,
+     "silent": 0.31,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.368,
+     "ms": 289,
+     "rmsDb": -28.2,
+     "startMs": 0,
+     "silent": 0.34,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "handshake",
+   "description": "Hands clasping",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "handshake"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.354,
+     "ms": 187,
+     "rmsDb": -28.3,
+     "startMs": 0,
+     "silent": 0.21,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.341,
+     "ms": 190,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.21,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "hangup",
+   "description": "Two busy tones",
+   "icons": 1,
+   "stateSoundFor": [
+    "phone"
+   ],
+   "examples": [
+    "hang-up"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.111,
+     "ms": 242,
+     "rmsDb": -24.2,
+     "startMs": 1,
+     "silent": 0.12,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.102,
+     "ms": 245,
+     "rmsDb": -24.8,
+     "startMs": 1,
+     "silent": 0.24,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "hearing",
+   "description": "A hearing test tone rising",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "ear",
+    "hearing-aid"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.115,
+     "ms": 277,
+     "rmsDb": -25.5,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.103,
+     "ms": 280,
+     "rmsDb": -25.8,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "heartbeat",
+   "description": "Two beats of a heart",
+   "icons": 249,
+   "stateSoundFor": [],
+   "examples": [
+    "heart",
+    "stethoscope",
+    "message-heart",
+    "file-heart",
+    "folder-heart"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.216,
+     "ms": 337,
+     "rmsDb": -27.7,
+     "startMs": 0,
+     "silent": 0.12,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.206,
+     "ms": 340,
+     "rmsDb": -28.2,
+     "startMs": 0,
+     "silent": 0.18,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "helicopter",
+   "description": "Rotor blades chopping",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "helicopter"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.232,
+     "ms": 427,
+     "rmsDb": -24.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.231,
+     "ms": 430,
+     "rmsDb": -24.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "hello",
+   "description": "A friendly two note hum",
+   "icons": 201,
+   "stateSoundFor": [],
+   "examples": [
+    "user",
+    "user-circle",
+    "file-user",
+    "folder-user",
+    "calendar-user"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.14,
+     "ms": 232,
+     "rmsDb": -25,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.131,
+     "ms": 235,
+     "rmsDb": -25.6,
+     "startMs": 1,
+     "silent": 0.04,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "horn",
+   "description": "A deep ship's horn",
+   "icons": 36,
+   "stateSoundFor": [],
+   "examples": [
+    "megaphone",
+    "lighthouse",
+    "ship",
+    "cargo-ship",
+    "file-ship"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.174,
+     "ms": 427,
+     "rmsDb": -23.8,
+     "startMs": 5,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.164,
+     "ms": 430,
+     "rmsDb": -24.2,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "horn-car",
+   "description": "Two honks",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "steering-wheel",
+    "taxi"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.183,
+     "ms": 227,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.172,
+     "ms": 230,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "hum",
+   "description": "An electrical hum",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "transmission-tower",
+    "power-meter"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.151,
+     "ms": 327,
+     "rmsDb": -25.4,
+     "startMs": 7,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.149,
+     "ms": 330,
+     "rmsDb": -25.8,
+     "startMs": 7,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "hush",
+   "description": "A soft hush",
+   "icons": 4,
+   "stateSoundFor": [],
+   "examples": [
+    "eye-off",
+    "spy",
+    "private-browser",
+    "do-not-track"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.233,
+     "ms": 227,
+     "rmsDb": -26,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.225,
+     "ms": 230,
+     "rmsDb": -26,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "ice",
+   "description": "Ice crystals tinkling",
+   "icons": 43,
+   "stateSoundFor": [],
+   "examples": [
+    "cloud-snow",
+    "snowflake",
+    "cold-storage",
+    "snowman",
+    "file-snow"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.324,
+     "ms": 380,
+     "rmsDb": -26.6,
+     "startMs": 18,
+     "silent": 0.05,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.447,
+     "ms": 383,
+     "rmsDb": -26.4,
+     "startMs": 18,
+     "silent": 0.05,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "idea",
+   "description": "Two bright notes",
+   "icons": 73,
+   "stateSoundFor": [],
+   "examples": [
+    "brain",
+    "mind-map",
+    "file-idea",
+    "file-brain",
+    "folder-idea"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.141,
+     "ms": 892,
+     "rmsDb": -29.7,
+     "startMs": 0,
+     "silent": 0.23,
+     "tailMs": 203
+    },
+    "mp3": {
+     "peak": 0.135,
+     "ms": 895,
+     "rmsDb": -30.2,
+     "startMs": 0,
+     "silent": 0.24,
+     "tailMs": 218
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "info",
+   "description": "One clear note",
+   "icons": 11,
+   "stateSoundFor": [],
+   "examples": [
+    "info",
+    "accessibility",
+    "browser-info",
+    "smartphone-info",
+    "laptop-info"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.138,
+     "ms": 492,
+     "rmsDb": -30.5,
+     "startMs": 0,
+     "silent": 0.18,
+     "tailMs": 88
+    },
+    "mp3": {
+     "peak": 0.134,
+     "ms": 495,
+     "rmsDb": -31,
+     "startMs": 0,
+     "silent": 0.18,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "jack",
+   "description": "An audio cable plugging in",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "audio-jack"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.275,
+     "ms": 102,
+     "rmsDb": -24.8,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.293,
+     "ms": 105,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "jet",
+   "description": "A jet engine winding up",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "turbine"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.23,
+     "ms": 457,
+     "rmsDb": -26.3,
+     "startMs": 5,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.218,
+     "ms": 460,
+     "rmsDb": -26.5,
+     "startMs": 6,
+     "silent": 0,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "keyboard",
+   "description": "Three key presses",
+   "icons": 79,
+   "stateSoundFor": [],
+   "examples": [
+    "corner-down-left",
+    "file-code",
+    "code",
+    "braces",
+    "window-code"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.409,
+     "ms": 172,
+     "rmsDb": -24.2,
+     "startMs": 0,
+     "silent": 0.22,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.399,
+     "ms": 175,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.28,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "keys",
+   "description": "Jingling keys",
+   "icons": 57,
+   "stateSoundFor": [],
+   "examples": [
+    "key",
+    "passkey",
+    "file-key",
+    "folder-key",
+    "calendar-key"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.318,
+     "ms": 226,
+     "rmsDb": -26.5,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.323,
+     "ms": 229,
+     "rmsDb": -26.7,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "kick",
+   "description": "A ball being kicked",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "soccer-ball",
+    "rugby-ball"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.286,
+     "ms": 150,
+     "rmsDb": -27,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.272,
+     "ms": 153,
+     "rmsDb": -27.6,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "knife",
+   "description": "A blade sliding and clicking",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "box-cutter",
+    "knife-block",
+    "pocket-knife"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.286,
+     "ms": 87,
+     "rmsDb": -24.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.295,
+     "ms": 90,
+     "rmsDb": -25,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "latch",
+   "description": "A latch closing",
+   "icons": 3,
+   "stateSoundFor": [
+    "door"
+   ],
+   "examples": [
+    "briefcase",
+    "first-aid",
+    "toolbox"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.299,
+     "ms": 124,
+     "rmsDb": -25.5,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.284,
+     "ms": 127,
+     "rmsDb": -26,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "leaf",
+   "description": "Rustling leaves",
+   "icons": 89,
+   "stateSoundFor": [],
+   "examples": [
+    "tree",
+    "pine",
+    "leaf",
+    "plant-pot",
+    "compost-bin"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.268,
+     "ms": 285,
+     "rmsDb": -25.9,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.259,
+     "ms": 288,
+     "rmsDb": -25.9,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "level-up",
+   "description": "A four note power up",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "level-up"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.142,
+     "ms": 377,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.166,
+     "ms": 380,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "link",
+   "description": "Two chain links meeting",
+   "icons": 156,
+   "stateSoundFor": [],
+   "examples": [
+    "link",
+    "browser-link",
+    "smartphone-link",
+    "laptop-link",
+    "monitor-link"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.366,
+     "ms": 129,
+     "rmsDb": -25.3,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.354,
+     "ms": 132,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "lock",
+   "description": "A key turning and a bolt",
+   "icons": 197,
+   "stateSoundFor": [
+    "lock",
+    "unlock",
+    "smart-lock"
+   ],
+   "examples": [
+    "lock",
+    "smart-lock",
+    "parcel-locker",
+    "folder-lock",
+    "file-lock"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.295,
+     "ms": 158,
+     "rmsDb": -26.9,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.288,
+     "ms": 161,
+     "rmsDb": -27.3,
+     "startMs": 0,
+     "silent": 0.18,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "login",
+   "description": "A latch and a rising tone",
+   "icons": 1,
+   "stateSoundFor": [
+    "login"
+   ],
+   "examples": [
+    "login"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.147,
+     "ms": 167,
+     "rmsDb": -26.5,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.143,
+     "ms": 170,
+     "rmsDb": -27,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "logout",
+   "description": "A falling tone and a thud",
+   "icons": 1,
+   "stateSoundFor": [
+    "login"
+   ],
+   "examples": [
+    "logout"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.246,
+     "ms": 215,
+     "rmsDb": -25.3,
+     "startMs": 1,
+     "silent": 0.05,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.231,
+     "ms": 218,
+     "rmsDb": -25.9,
+     "startMs": 1,
+     "silent": 0.05,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "machine",
+   "description": "A factory press",
+   "icons": 4,
+   "stateSoundFor": [],
+   "examples": [
+    "factory",
+    "conveyor",
+    "excavator",
+    "bulldozer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.267,
+     "ms": 420,
+     "rmsDb": -26.8,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 30
+    },
+    "mp3": {
+     "peak": 0.256,
+     "ms": 399,
+     "rmsDb": -27,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "magic",
+   "description": "Six sparkling notes",
+   "icons": 241,
+   "stateSoundFor": [],
+   "examples": [
+    "star",
+    "rainbow",
+    "magic-wand",
+    "ai-image",
+    "top-hat"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.218,
+     "ms": 695,
+     "rmsDb": -28.3,
+     "startMs": 0,
+     "silent": 0.23,
+     "tailMs": 161
+    },
+    "mp3": {
+     "peak": 0.211,
+     "ms": 698,
+     "rmsDb": -28.5,
+     "startMs": 0,
+     "silent": 0.23,
+     "tailMs": 161
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "magnet",
+   "description": "A pull, then a snap",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "magnet"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.304,
+     "ms": 230,
+     "rmsDb": -27.8,
+     "startMs": 5,
+     "silent": 0.04,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.313,
+     "ms": 233,
+     "rmsDb": -28.1,
+     "startMs": 6,
+     "silent": 0.04,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "mail",
+   "description": "Paper and two notes",
+   "icons": 38,
+   "stateSoundFor": [
+    "mail"
+   ],
+   "examples": [
+    "mail",
+    "inbox",
+    "mailbox",
+    "file-mail",
+    "folder-mail"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.179,
+     "ms": 484,
+     "rmsDb": -28.8,
+     "startMs": 2,
+     "silent": 0.06,
+     "tailMs": 30
+    },
+    "mp3": {
+     "peak": 0.168,
+     "ms": 465,
+     "rmsDb": -29.1,
+     "startMs": 2,
+     "silent": 0.02,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "mail-open",
+   "description": "An envelope being opened",
+   "icons": 1,
+   "stateSoundFor": [
+    "mail"
+   ],
+   "examples": [
+    "mail-open"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.248,
+     "ms": 231,
+     "rmsDb": -26.7,
+     "startMs": 2,
+     "silent": 0.04,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.268,
+     "ms": 210,
+     "rmsDb": -26.4,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "meow",
+   "description": "A cat",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "cat"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.134,
+     "ms": 317,
+     "rmsDb": -25.3,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.127,
+     "ms": 320,
+     "rmsDb": -25.7,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "message",
+   "description": "Two quick notes",
+   "icons": 37,
+   "stateSoundFor": [
+    "message"
+   ],
+   "examples": [
+    "message",
+    "messages",
+    "file-chat",
+    "folder-chat",
+    "calendar-chat"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.176,
+     "ms": 417,
+     "rmsDb": -28.8,
+     "startMs": 0,
+     "silent": 0.17,
+     "tailMs": 35
+    },
+    "mp3": {
+     "peak": 0.164,
+     "ms": 420,
+     "rmsDb": -29.3,
+     "startMs": 0,
+     "silent": 0.17,
+     "tailMs": 38
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "metal",
+   "description": "A struck metal beam",
+   "icons": 85,
+   "stateSoundFor": [],
+   "examples": [
+    "container",
+    "anchor",
+    "pliers",
+    "shipping-container",
+    "oil-barrel"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.188,
+     "ms": 312,
+     "rmsDb": -29.5,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 10
+    },
+    "mp3": {
+     "peak": 0.191,
+     "ms": 315,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "meteor",
+   "description": "A falling streak and impact",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "meteor"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.211,
+     "ms": 552,
+     "rmsDb": -27.5,
+     "startMs": 1,
+     "silent": 0.02,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.203,
+     "ms": 555,
+     "rmsDb": -27.8,
+     "startMs": 1,
+     "silent": 0.02,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "mic-off",
+   "description": "A falling tone and a click",
+   "icons": 3,
+   "stateSoundFor": [
+    "volume",
+    "microphone",
+    "studio-mic",
+    "microphone-off"
+   ],
+   "examples": [
+    "volume-off",
+    "ear-off",
+    "microphone-off"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.136,
+     "ms": 141,
+     "rmsDb": -25.6,
+     "startMs": 1,
+     "silent": 0.07,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.137,
+     "ms": 144,
+     "rmsDb": -26.2,
+     "startMs": 1,
+     "silent": 0.07,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "mic-on",
+   "description": "A click and a rising tone",
+   "icons": 41,
+   "stateSoundFor": [
+    "microphone",
+    "studio-mic",
+    "microphone-off"
+   ],
+   "examples": [
+    "headset",
+    "microphone",
+    "studio-mic",
+    "file-mic",
+    "folder-mic"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.143,
+     "ms": 147,
+     "rmsDb": -26,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.138,
+     "ms": 150,
+     "rmsDb": -26.5,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "modem",
+   "description": "A dial up modem",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "fax-machine",
+    "modem"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.157,
+     "ms": 297,
+     "rmsDb": -26.6,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.128,
+     "ms": 300,
+     "rmsDb": -26.6,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "monitor",
+   "description": "Two heart monitor beeps",
+   "icons": 78,
+   "stateSoundFor": [],
+   "examples": [
+    "heart-pulse",
+    "hospital",
+    "activity",
+    "uptime",
+    "file-cross"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.139,
+     "ms": 297,
+     "rmsDb": -26.7,
+     "startMs": 1,
+     "silent": 0.53,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.131,
+     "ms": 300,
+     "rmsDb": -27.2,
+     "startMs": 1,
+     "silent": 0.53,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "moo",
+   "description": "A cow",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "cow"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.146,
+     "ms": 517,
+     "rmsDb": -25.4,
+     "startMs": 5,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.138,
+     "ms": 520,
+     "rmsDb": -25.9,
+     "startMs": 5,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "mouse",
+   "description": "A mouse click",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "cursor",
+    "mouse"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.423,
+     "ms": 97,
+     "rmsDb": -26.6,
+     "startMs": 0,
+     "silent": 0.2,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.476,
+     "ms": 100,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0.5,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "murmur",
+   "description": "People talking quietly",
+   "icons": 39,
+   "stateSoundFor": [],
+   "examples": [
+    "users",
+    "meeting-table",
+    "video-grid",
+    "file-users",
+    "folder-users"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.166,
+     "ms": 317,
+     "rmsDb": -23.7,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.157,
+     "ms": 320,
+     "rmsDb": -24.2,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "night",
+   "description": "Crickets",
+   "icons": 74,
+   "stateSoundFor": [],
+   "examples": [
+    "moon",
+    "cloud-moon",
+    "file-moon",
+    "folder-moon",
+    "calendar-moon"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.172,
+     "ms": 262,
+     "rmsDb": -26.1,
+     "startMs": 1,
+     "silent": 0.48,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.173,
+     "ms": 265,
+     "rmsDb": -26.1,
+     "startMs": 1,
+     "silent": 0.52,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "note",
+   "description": "Two musical notes",
+   "icons": 121,
+   "stateSoundFor": [
+    "volume"
+   ],
+   "examples": [
+    "headphones",
+    "volume",
+    "music",
+    "playlist",
+    "file-music"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.183,
+     "ms": 871,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.26,
+     "tailMs": 221
+    },
+    "mp3": {
+     "peak": 0.17,
+     "ms": 850,
+     "rmsDb": -30.3,
+     "startMs": 0,
+     "silent": 0.24,
+     "tailMs": 200
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "oink",
+   "description": "Two pig grunts",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "pig"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.173,
+     "ms": 252,
+     "rmsDb": -26.3,
+     "startMs": 2,
+     "silent": 0.08,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.162,
+     "ms": 255,
+     "rmsDb": -26.8,
+     "startMs": 2,
+     "silent": 0.19,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "page",
+   "description": "A page turning",
+   "icons": 10,
+   "stateSoundFor": [],
+   "examples": [
+    "bookmark",
+    "clipboard",
+    "newspaper",
+    "presentation",
+    "e-reader"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.238,
+     "ms": 217,
+     "rmsDb": -25.9,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.229,
+     "ms": 220,
+     "rmsDb": -25.9,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "paint",
+   "description": "Two strokes of wet paint",
+   "icons": 39,
+   "stateSoundFor": [],
+   "examples": [
+    "paint-roller",
+    "paint-bucket",
+    "palette",
+    "file-palette",
+    "folder-palette"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.281,
+     "ms": 317,
+     "rmsDb": -26.6,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.291,
+     "ms": 320,
+     "rmsDb": -26.7,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "paper",
+   "description": "A sheet of paper sliding",
+   "icons": 34,
+   "stateSoundFor": [],
+   "examples": [
+    "file",
+    "file-text",
+    "files",
+    "scroll",
+    "invoice"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.3,
+     "ms": 177,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.332,
+     "ms": 180,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "party",
+   "description": "A popper and streamers",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "party",
+    "firework"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.221,
+     "ms": 489,
+     "rmsDb": -29.1,
+     "startMs": 0,
+     "silent": 0.22,
+     "tailMs": 109
+    },
+    "mp3": {
+     "peak": 0.215,
+     "ms": 470,
+     "rmsDb": -29.2,
+     "startMs": 0,
+     "silent": 0.19,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pause",
+   "description": "Two even notes",
+   "icons": 127,
+   "stateSoundFor": [
+    "play"
+   ],
+   "examples": [
+    "pause",
+    "file-pause",
+    "folder-pause",
+    "calendar-pause",
+    "map-pin-pause"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.209,
+     "ms": 189,
+     "rmsDb": -25.4,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.2,
+     "ms": 192,
+     "rmsDb": -25.9,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "payment",
+   "description": "Two notes, payment accepted",
+   "icons": 5,
+   "stateSoundFor": [],
+   "examples": [
+    "credit-card",
+    "nfc",
+    "tap-to-pay",
+    "card-reader",
+    "mobile-wallet"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.166,
+     "ms": 712,
+     "rmsDb": -29.4,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 87
+    },
+    "mp3": {
+     "peak": 0.152,
+     "ms": 715,
+     "rmsDb": -29.8,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "peel",
+   "description": "Tape or a sticker peeling",
+   "icons": 31,
+   "stateSoundFor": [],
+   "examples": [
+    "note",
+    "bandage",
+    "sticker",
+    "sticky-notes",
+    "file-bandage"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.283,
+     "ms": 147,
+     "rmsDb": -25.5,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.294,
+     "ms": 150,
+     "rmsDb": -25.3,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 4
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pen",
+   "description": "A pen writing",
+   "icons": 106,
+   "stateSoundFor": [],
+   "examples": [
+    "edit",
+    "signature",
+    "pencil",
+    "exam-paper",
+    "drafting-compass"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.356,
+     "ms": 252,
+     "rmsDb": -25.4,
+     "startMs": 1,
+     "silent": 0.12,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.368,
+     "ms": 255,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "phone",
+   "description": "A phone ringing",
+   "icons": 40,
+   "stateSoundFor": [
+    "phone"
+   ],
+   "examples": [
+    "phone",
+    "phone-call",
+    "conference-phone",
+    "video-chat",
+    "file-phone"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.244,
+     "ms": 394,
+     "rmsDb": -25.6,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.234,
+     "ms": 397,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "piano",
+   "description": "Three piano notes",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "piano-keys"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.227,
+     "ms": 687,
+     "rmsDb": -26.8,
+     "startMs": 0,
+     "silent": 0.01,
+     "tailMs": 15
+    },
+    "mp3": {
+     "peak": 0.211,
+     "ms": 690,
+     "rmsDb": -27.3,
+     "startMs": 0,
+     "silent": 0.01,
+     "tailMs": 17
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "piggy",
+   "description": "A coin dropped into a bank",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "piggy-bank"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.247,
+     "ms": 247,
+     "rmsDb": -27.3,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.245,
+     "ms": 250,
+     "rmsDb": -27.7,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pills",
+   "description": "Pills shaken in a bottle",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "pill",
+    "medicine-bottle",
+    "file-pill",
+    "folder-pill",
+    "calendar-pill"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.377,
+     "ms": 216,
+     "rmsDb": -25.1,
+     "startMs": 20,
+     "silent": 0.05,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.374,
+     "ms": 218,
+     "rmsDb": -25.2,
+     "startMs": 21,
+     "silent": 0.09,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pin",
+   "description": "A pin pushed into a board",
+   "icons": 33,
+   "stateSoundFor": [],
+   "examples": [
+    "pin",
+    "map-pin",
+    "calendar-pin",
+    "message-pin",
+    "shield-pin"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.261,
+     "ms": 115,
+     "rmsDb": -26.1,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.253,
+     "ms": 118,
+     "rmsDb": -26.6,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pixelate",
+   "description": "Four crushed digital steps",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "blurred-face"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.235,
+     "ms": 153,
+     "rmsDb": -24.1,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.239,
+     "ms": 156,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "plane",
+   "description": "A plane passing over",
+   "icons": 34,
+   "stateSoundFor": [],
+   "examples": [
+    "plane-ticket",
+    "plane",
+    "file-plane",
+    "calendar-plane",
+    "map-pin-plane"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.175,
+     "ms": 517,
+     "rmsDb": -25.6,
+     "startMs": 6,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.171,
+     "ms": 520,
+     "rmsDb": -26.1,
+     "startMs": 6,
+     "silent": 0.02,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "plastic",
+   "description": "Hard plastic knocked",
+   "icons": 47,
+   "stateSoundFor": [],
+   "examples": [
+    "id-badge",
+    "sunglasses",
+    "traffic-cone",
+    "safety-goggles",
+    "package-scale"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.255,
+     "ms": 112,
+     "rmsDb": -25.7,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.247,
+     "ms": 115,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "play",
+   "description": "A click and a rising tone",
+   "icons": 126,
+   "stateSoundFor": [
+    "play"
+   ],
+   "examples": [
+    "play",
+    "file-play",
+    "folder-play",
+    "calendar-play",
+    "map-pin-play"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.138,
+     "ms": 137,
+     "rmsDb": -25.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.134,
+     "ms": 140,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "plot",
+   "description": "Five scattered glass notes",
+   "icons": 33,
+   "stateSoundFor": [],
+   "examples": [
+    "line-chart",
+    "pie-chart",
+    "donut-chart",
+    "scatter-chart",
+    "gantt"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.272,
+     "ms": 302,
+     "rmsDb": -24.8,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.26,
+     "ms": 305,
+     "rmsDb": -25.2,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pop",
+   "description": "A small pop",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "mushroom",
+    "pacifier"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.217,
+     "ms": 57,
+     "rmsDb": -23.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.205,
+     "ms": 60,
+     "rmsDb": -23.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "popcorn",
+   "description": "Popcorn popping",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "popcorn"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.263,
+     "ms": 313,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.22,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.253,
+     "ms": 316,
+     "rmsDb": -26.3,
+     "startMs": 0,
+     "silent": 0.41,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "potion",
+   "description": "A bubbling glass",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "potion"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.125,
+     "ms": 627,
+     "rmsDb": -30.1,
+     "startMs": 2,
+     "silent": 0.14,
+     "tailMs": 89
+    },
+    "mp3": {
+     "peak": 0.118,
+     "ms": 630,
+     "rmsDb": -30.6,
+     "startMs": 2,
+     "silent": 0.14,
+     "tailMs": 93
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pour",
+   "description": "Liquid being poured",
+   "icons": 56,
+   "stateSoundFor": [],
+   "examples": [
+    "filter",
+    "funnel-chart",
+    "teapot",
+    "fuel",
+    "faucet"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.201,
+     "ms": 417,
+     "rmsDb": -24.9,
+     "startMs": 11,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.191,
+     "ms": 420,
+     "rmsDb": -25.3,
+     "startMs": 11,
+     "silent": 0,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "power-off",
+   "description": "A switch and a falling hum",
+   "icons": 0,
+   "stateSoundFor": [
+    "power",
+    "monitor"
+   ],
+   "examples": [],
+   "measured": {
+    "ogg": {
+     "peak": 0.132,
+     "ms": 267,
+     "rmsDb": -25.4,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.124,
+     "ms": 270,
+     "rmsDb": -25.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "power-on",
+   "description": "A switch and a rising hum",
+   "icons": 2,
+   "stateSoundFor": [
+    "power",
+    "monitor"
+   ],
+   "examples": [
+    "power",
+    "monitor"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.131,
+     "ms": 271,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 27
+    },
+    "mp3": {
+     "peak": 0.124,
+     "ms": 250,
+     "rmsDb": -25.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "print",
+   "description": "A printer feeding paper",
+   "icons": 71,
+   "stateSoundFor": [],
+   "examples": [
+    "receipt",
+    "printer",
+    "recovery-codes",
+    "file-receipt",
+    "file-printer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.295,
+     "ms": 317,
+     "rmsDb": -23.7,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.282,
+     "ms": 320,
+     "rmsDb": -24,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "projector",
+   "description": "A film projector",
+   "icons": 39,
+   "stateSoundFor": [],
+   "examples": [
+    "film",
+    "film-roll",
+    "file-film",
+    "calendar-film",
+    "map-pin-film"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.376,
+     "ms": 307,
+     "rmsDb": -24.2,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.361,
+     "ms": 310,
+     "rmsDb": -24.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "pump",
+   "description": "A pump stroke",
+   "icons": 5,
+   "stateSoundFor": [],
+   "examples": [
+    "piston",
+    "oil-pump",
+    "hydraulic-press",
+    "air-compressor",
+    "soap-dispenser"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.274,
+     "ms": 327,
+     "rmsDb": -28.7,
+     "startMs": 6,
+     "silent": 0,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.276,
+     "ms": 330,
+     "rmsDb": -29,
+     "startMs": 5,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "punch",
+   "description": "A swing and a thud",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "boxing-glove"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.319,
+     "ms": 245,
+     "rmsDb": -27.1,
+     "startMs": 6,
+     "silent": 0.04,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.29,
+     "ms": 248,
+     "rmsDb": -27.6,
+     "startMs": 6,
+     "silent": 0.04,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "question",
+   "description": "Two notes ending upward",
+   "icons": 234,
+   "stateSoundFor": [],
+   "examples": [
+    "help",
+    "browser-question",
+    "smartphone-question",
+    "laptop-question",
+    "monitor-question"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.159,
+     "ms": 587,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 87
+    },
+    "mp3": {
+     "peak": 0.152,
+     "ms": 590,
+     "rmsDb": -29.5,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "racket",
+   "description": "A swing and a string hit",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "tennis-racket",
+    "shuttlecock"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.351,
+     "ms": 132,
+     "rmsDb": -26.6,
+     "startMs": 19,
+     "silent": 0.07,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.339,
+     "ms": 135,
+     "rmsDb": -27.1,
+     "startMs": 19,
+     "silent": 0.07,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "radio",
+   "description": "A two way radio",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "walkie-talkie",
+    "radio-tower",
+    "radio"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.153,
+     "ms": 244,
+     "rmsDb": -28.7,
+     "startMs": 3,
+     "silent": 0.12,
+     "tailMs": 27
+    },
+    "mp3": {
+     "peak": 0.143,
+     "ms": 225,
+     "rmsDb": -28.7,
+     "startMs": 3,
+     "silent": 0.04,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "rain",
+   "description": "Steady rain",
+   "icons": 73,
+   "stateSoundFor": [],
+   "examples": [
+    "cloud-rain",
+    "umbrella",
+    "file-rain",
+    "folder-rain",
+    "calendar-umbrella"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.336,
+     "ms": 379,
+     "rmsDb": -25,
+     "startMs": 7,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.343,
+     "ms": 382,
+     "rmsDb": -24.9,
+     "startMs": 7,
+     "silent": 0.03,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "ratchet",
+   "description": "A ratchet wrench",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "wrench",
+    "screwdriver",
+    "hex-nut",
+    "caliper",
+    "sewing-machine"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.415,
+     "ms": 251,
+     "rmsDb": -23.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.435,
+     "ms": 254,
+     "rmsDb": -23.9,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "record",
+   "description": "A recording beep",
+   "icons": 2,
+   "stateSoundFor": [
+    "video",
+    "record-meeting"
+   ],
+   "examples": [
+    "video",
+    "record-meeting"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.119,
+     "ms": 92,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.113,
+     "ms": 95,
+     "rmsDb": -25,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "record-stop",
+   "description": "Two lower beeps",
+   "icons": 0,
+   "stateSoundFor": [
+    "video",
+    "record-meeting"
+   ],
+   "examples": [],
+   "measured": {
+    "ogg": {
+     "peak": 0.132,
+     "ms": 177,
+     "rmsDb": -24.8,
+     "startMs": 1,
+     "silent": 0.22,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.125,
+     "ms": 180,
+     "rmsDb": -25.3,
+     "startMs": 1,
+     "silent": 0.22,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "recycle",
+   "description": "Plastic falling and two notes",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "recycle"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.21,
+     "ms": 732,
+     "rmsDb": -29,
+     "startMs": 24,
+     "silent": 0.14,
+     "tailMs": 67
+    },
+    "mp3": {
+     "peak": 0.2,
+     "ms": 735,
+     "rmsDb": -29.4,
+     "startMs": 25,
+     "silent": 0.15,
+     "tailMs": 78
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "redo",
+   "description": "A rising sweep",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "redo"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.164,
+     "ms": 297,
+     "rmsDb": -26.7,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.154,
+     "ms": 300,
+     "rmsDb": -27.2,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "refresh",
+   "description": "A circular swish and a note",
+   "icons": 179,
+   "stateSoundFor": [],
+   "examples": [
+    "refresh",
+    "repost",
+    "cloud-sync",
+    "subscription",
+    "browser-refresh"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.188,
+     "ms": 387,
+     "rmsDb": -29.1,
+     "startMs": 2,
+     "silent": 0.03,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.18,
+     "ms": 390,
+     "rmsDb": -29.4,
+     "startMs": 3,
+     "silent": 0.03,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "register",
+   "description": "A cash register drawer",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "cash-register"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.2,
+     "ms": 752,
+     "rmsDb": -31.1,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 107
+    },
+    "mp3": {
+     "peak": 0.193,
+     "ms": 755,
+     "rmsDb": -31.5,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 110
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "remove",
+   "description": "Two falling notes",
+   "icons": 235,
+   "stateSoundFor": [],
+   "examples": [
+    "minus",
+    "folder-minus",
+    "file-minus",
+    "calendar-minus",
+    "mail-minus"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.169,
+     "ms": 462,
+     "rmsDb": -28.4,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 33
+    },
+    "mp3": {
+     "peak": 0.162,
+     "ms": 465,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 64
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "reverse-beep",
+   "description": "A truck reversing",
+   "icons": 32,
+   "stateSoundFor": [],
+   "examples": [
+    "parking",
+    "forklift",
+    "calendar-parking",
+    "map-pin-parking",
+    "message-parking"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.124,
+     "ms": 282,
+     "rmsDb": -24.8,
+     "startMs": 1,
+     "silent": 0.28,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.11,
+     "ms": 285,
+     "rmsDb": -25.3,
+     "startMs": 1,
+     "silent": 0.34,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "rise",
+   "description": "A rising swish",
+   "icons": 31,
+   "stateSoundFor": [],
+   "examples": [
+    "arrow-up",
+    "arrow-up-right",
+    "circle-arrow-up",
+    "chevrons-up",
+    "thermometer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.148,
+     "ms": 147,
+     "rmsDb": -25.8,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.141,
+     "ms": 150,
+     "rmsDb": -26.3,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "river",
+   "description": "Running water",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "hydro-dam",
+    "canoe"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.204,
+     "ms": 377,
+     "rmsDb": -24.7,
+     "startMs": 11,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.191,
+     "ms": 380,
+     "rmsDb": -25.1,
+     "startMs": 11,
+     "silent": 0,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "robot",
+   "description": "A robot talking",
+   "icons": 41,
+   "stateSoundFor": [],
+   "examples": [
+    "robot",
+    "chatbot",
+    "ai-agent",
+    "file-robot",
+    "folder-robot"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.164,
+     "ms": 282,
+     "rmsDb": -24,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.153,
+     "ms": 285,
+     "rmsDb": -24.5,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "rocket",
+   "description": "A rocket lifting off",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "rocket",
+    "lunar-lander",
+    "space-shuttle",
+    "file-rocket",
+    "folder-rocket"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.243,
+     "ms": 517,
+     "rmsDb": -24.6,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.227,
+     "ms": 520,
+     "rmsDb": -24.9,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "rub",
+   "description": "An eraser rubbing",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "eraser",
+    "whisk"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.277,
+     "ms": 249,
+     "rmsDb": -24.8,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.275,
+     "ms": 230,
+     "rmsDb": -24.5,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "rumble",
+   "description": "The ground rumbling",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "volcano"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.239,
+     "ms": 477,
+     "rmsDb": -25.4,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.234,
+     "ms": 480,
+     "rmsDb": -25.7,
+     "startMs": 7,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sand",
+   "description": "Sand falling",
+   "icons": 27,
+   "stateSoundFor": [],
+   "examples": [
+    "hourglass",
+    "salt-shaker",
+    "maracas",
+    "file-hourglass",
+    "calendar-hourglass"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.227,
+     "ms": 417,
+     "rmsDb": -25.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.239,
+     "ms": 420,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "saw",
+   "description": "Three saw strokes",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "handsaw"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.236,
+     "ms": 337,
+     "rmsDb": -25.5,
+     "startMs": 2,
+     "silent": 0.12,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.241,
+     "ms": 340,
+     "rmsDb": -25.5,
+     "startMs": 2,
+     "silent": 0.12,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "scan",
+   "description": "A sweep up and back",
+   "icons": 10,
+   "stateSoundFor": [],
+   "examples": [
+    "scan",
+    "flatbed-scanner",
+    "fingerprint",
+    "face-id",
+    "iris-scan"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.115,
+     "ms": 307,
+     "rmsDb": -25.7,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.106,
+     "ms": 310,
+     "rmsDb": -26.1,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "school-bell",
+   "description": "A school bell",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "school"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.235,
+     "ms": 644,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 76
+    },
+    "mp3": {
+     "peak": 0.238,
+     "ms": 623,
+     "rmsDb": -26.3,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 55
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "scissors",
+   "description": "Two snips",
+   "icons": 38,
+   "stateSoundFor": [],
+   "examples": [
+    "scissors",
+    "barber-pole",
+    "file-scissors",
+    "folder-scissors",
+    "calendar-scissors"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.337,
+     "ms": 225,
+     "rmsDb": -26.1,
+     "startMs": 1,
+     "silent": 0.13,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.354,
+     "ms": 228,
+     "rmsDb": -26.3,
+     "startMs": 1,
+     "silent": 0.13,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "scooter",
+   "description": "Small wheels rolling",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "scooter"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.322,
+     "ms": 287,
+     "rmsDb": -24.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.325,
+     "ms": 290,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sea",
+   "description": "A wave coming in",
+   "icons": 6,
+   "stateSoundFor": [],
+   "examples": [
+    "wave",
+    "beach",
+    "island",
+    "sailboat",
+    "whale"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.233,
+     "ms": 517,
+     "rmsDb": -27,
+     "startMs": 28,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.232,
+     "ms": 520,
+     "rmsDb": -27.1,
+     "startMs": 33,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "search",
+   "description": "A rising sweep and a note",
+   "icons": 235,
+   "stateSoundFor": [],
+   "examples": [
+    "search",
+    "database-query",
+    "browser-search",
+    "smartphone-search",
+    "laptop-search"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.148,
+     "ms": 587,
+     "rmsDb": -28.8,
+     "startMs": 2,
+     "silent": 0.1,
+     "tailMs": 41
+    },
+    "mp3": {
+     "peak": 0.151,
+     "ms": 590,
+     "rmsDb": -29.2,
+     "startMs": 2,
+     "silent": 0.1,
+     "tailMs": 44
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "select",
+   "description": "Two light notes",
+   "icons": 29,
+   "stateSoundFor": [],
+   "examples": [
+    "menu",
+    "grid",
+    "lasso",
+    "select-all",
+    "list"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.197,
+     "ms": 335,
+     "rmsDb": -27.9,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 31
+    },
+    "mp3": {
+     "peak": 0.199,
+     "ms": 315,
+     "rmsDb": -28,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 12
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "send",
+   "description": "A message flying off",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "send"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.229,
+     "ms": 262,
+     "rmsDb": -28.2,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.21,
+     "ms": 265,
+     "rmsDb": -28.3,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "server",
+   "description": "A machine room with blips",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "server",
+    "server-rack",
+    "load-balancer"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.241,
+     "ms": 297,
+     "rmsDb": -25.1,
+     "startMs": 7,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.236,
+     "ms": 300,
+     "rmsDb": -25.5,
+     "startMs": 7,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "servo",
+   "description": "A robot joint moving",
+   "icons": 9,
+   "stateSoundFor": [],
+   "examples": [
+    "printer-3d",
+    "cctv",
+    "barrier-gate",
+    "smart-blinds",
+    "robot-arm"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.14,
+     "ms": 297,
+     "rmsDb": -23.8,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.131,
+     "ms": 300,
+     "rmsDb": -24.3,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "share",
+   "description": "Three rising notes",
+   "icons": 100,
+   "stateSoundFor": [],
+   "examples": [
+    "share",
+    "browser-share",
+    "smartphone-share",
+    "laptop-share",
+    "monitor-share"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.195,
+     "ms": 447,
+     "rmsDb": -27.3,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 14
+    },
+    "mp3": {
+     "peak": 0.188,
+     "ms": 450,
+     "rmsDb": -27.8,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 22
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "shield",
+   "description": "A struck metal shield",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "shield",
+    "shield-check",
+    "police-badge"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.195,
+     "ms": 512,
+     "rmsDb": -30.2,
+     "startMs": 0,
+     "silent": 0.21,
+     "tailMs": 107
+    },
+    "mp3": {
+     "peak": 0.187,
+     "ms": 515,
+     "rmsDb": -30.7,
+     "startMs": 0,
+     "silent": 0.21,
+     "tailMs": 110
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "shred",
+   "description": "A paper shredder",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "shredder"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.182,
+     "ms": 337,
+     "rmsDb": -24.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.173,
+     "ms": 340,
+     "rmsDb": -24.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "shutter",
+   "description": "A camera shutter",
+   "icons": 86,
+   "stateSoundFor": [],
+   "examples": [
+    "file-image",
+    "camera",
+    "image",
+    "aperture",
+    "webcam"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.444,
+     "ms": 104,
+     "rmsDb": -24.6,
+     "startMs": 0,
+     "silent": 0.27,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.451,
+     "ms": 107,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0.27,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "shutter-door",
+   "description": "A metal roller door",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "garage",
+    "warehouse"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.224,
+     "ms": 487,
+     "rmsDb": -28.4,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.208,
+     "ms": 490,
+     "rmsDb": -28.9,
+     "startMs": 0,
+     "silent": 0.02,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sigh",
+   "description": "A sigh",
+   "icons": 32,
+   "stateSoundFor": [],
+   "examples": [
+    "frown",
+    "file-sad",
+    "folder-sad",
+    "calendar-sad",
+    "message-sad"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.134,
+     "ms": 327,
+     "rmsDb": -25.3,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.124,
+     "ms": 330,
+     "rmsDb": -25.8,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "signal",
+   "description": "Three fading pulses",
+   "icons": 6,
+   "stateSoundFor": [],
+   "examples": [
+    "rss",
+    "satellite",
+    "satellite-dish",
+    "live",
+    "cell-tower"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.138,
+     "ms": 337,
+     "rmsDb": -28.9,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.131,
+     "ms": 340,
+     "rmsDb": -29.4,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "siren",
+   "description": "An emergency siren",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "siren",
+    "ambulance"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.121,
+     "ms": 367,
+     "rmsDb": -25.1,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.113,
+     "ms": 370,
+     "rmsDb": -25.6,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sizzle",
+   "description": "Food in a hot pan",
+   "icons": 38,
+   "stateSoundFor": [],
+   "examples": [
+    "chef-hat",
+    "frying-pan",
+    "file-chef",
+    "calendar-chef",
+    "map-pin-chef"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.279,
+     "ms": 357,
+     "rmsDb": -25.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 1
+    },
+    "mp3": {
+     "peak": 0.23,
+     "ms": 360,
+     "rmsDb": -25.5,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "skip",
+   "description": "Two quick notes",
+   "icons": 4,
+   "stateSoundFor": [],
+   "examples": [
+    "arrow-to-end",
+    "arrow-to-start",
+    "skip-forward",
+    "skip-back"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.268,
+     "ms": 134,
+     "rmsDb": -25,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.254,
+     "ms": 137,
+     "rmsDb": -25.5,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "slime",
+   "description": "Something sticky",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "snail"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.14,
+     "ms": 217,
+     "rmsDb": -25.3,
+     "startMs": 1,
+     "silent": 0.09,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.135,
+     "ms": 220,
+     "rmsDb": -25.8,
+     "startMs": 3,
+     "silent": 0.09,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "snap",
+   "description": "A piece snapping into place",
+   "icons": 54,
+   "stateSoundFor": [],
+   "examples": [
+    "columns",
+    "rows",
+    "merge",
+    "component",
+    "crop"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.343,
+     "ms": 84,
+     "rmsDb": -24.9,
+     "startMs": 0,
+     "silent": 0.33,
+     "tailMs": 27
+    },
+    "mp3": {
+     "peak": 0.345,
+     "ms": 65,
+     "rmsDb": -24,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sonar",
+   "description": "A sonar ping",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "motion-sensor",
+    "radar",
+    "submarine"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.118,
+     "ms": 627,
+     "rmsDb": -29.4,
+     "startMs": 0,
+     "silent": 0.27,
+     "tailMs": 174
+    },
+    "mp3": {
+     "peak": 0.112,
+     "ms": 630,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.27,
+     "tailMs": 178
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "space",
+   "description": "A wide floating tone",
+   "icons": 10,
+   "stateSoundFor": [],
+   "examples": [
+    "vr-headset",
+    "eclipse",
+    "planet",
+    "telescope",
+    "orbit"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.154,
+     "ms": 797,
+     "rmsDb": -28.8,
+     "startMs": 6,
+     "silent": 0.13,
+     "tailMs": 106
+    },
+    "mp3": {
+     "peak": 0.142,
+     "ms": 800,
+     "rmsDb": -29.3,
+     "startMs": 6,
+     "silent": 0.13,
+     "tailMs": 108
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "splash",
+   "description": "A splash",
+   "icons": 82,
+   "stateSoundFor": [],
+   "examples": [
+    "fish",
+    "life-ring",
+    "bath",
+    "mop-bucket",
+    "rubber-duck"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.251,
+     "ms": 257,
+     "rmsDb": -27.5,
+     "startMs": 1,
+     "silent": 0.04,
+     "tailMs": 13
+    },
+    "mp3": {
+     "peak": 0.246,
+     "ms": 260,
+     "rmsDb": -27.7,
+     "startMs": 1,
+     "silent": 0.04,
+     "tailMs": 15
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "split",
+   "description": "One note becoming two",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "split"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.242,
+     "ms": 427,
+     "rmsDb": -29.2,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 76
+    },
+    "mp3": {
+     "peak": 0.238,
+     "ms": 430,
+     "rmsDb": -29.7,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 79
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "spray",
+   "description": "A can shaken and sprayed",
+   "icons": 4,
+   "stateSoundFor": [],
+   "examples": [
+    "spray-can",
+    "sprinkler",
+    "spray-bottle",
+    "perfume"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.25,
+     "ms": 352,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.222,
+     "ms": 355,
+     "rmsDb": -26,
+     "startMs": 0,
+     "silent": 0.14,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "spring",
+   "description": "A spring bouncing",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "spring",
+    "archery-bow"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.138,
+     "ms": 377,
+     "rmsDb": -29.4,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.129,
+     "ms": 380,
+     "rmsDb": -29.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "stamp",
+   "description": "A rubber stamp",
+   "icons": 7,
+   "stateSoundFor": [],
+   "examples": [
+    "paste",
+    "postage-stamp",
+    "rubber-stamp",
+    "certificate",
+    "passport"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.213,
+     "ms": 148,
+     "rmsDb": -26.9,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.203,
+     "ms": 151,
+     "rmsDb": -27.5,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "staple",
+   "description": "A stapler",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "stapler"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.248,
+     "ms": 92,
+     "rmsDb": -25,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.239,
+     "ms": 95,
+     "rmsDb": -25.5,
+     "startMs": 0,
+     "silent": 0.1,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "static",
+   "description": "Radio static",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "tv"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.279,
+     "ms": 207,
+     "rmsDb": -26.1,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 11
+    },
+    "mp3": {
+     "peak": 0.259,
+     "ms": 210,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0.05,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "steam",
+   "description": "Steam escaping",
+   "icons": 5,
+   "stateSoundFor": [],
+   "examples": [
+    "clothes-iron",
+    "cooling-tower",
+    "pressure-gauge",
+    "industrial-boiler",
+    "kettle"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.273,
+     "ms": 327,
+     "rmsDb": -27.9,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 12
+    },
+    "mp3": {
+     "peak": 0.268,
+     "ms": 330,
+     "rmsDb": -27.9,
+     "startMs": 0,
+     "silent": 0.03,
+     "tailMs": 14
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "steps",
+   "description": "Two footsteps",
+   "icons": 36,
+   "stateSoundFor": [],
+   "examples": [
+    "route",
+    "stairs",
+    "footprints",
+    "paw",
+    "ladder"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.236,
+     "ms": 268,
+     "rmsDb": -27.8,
+     "startMs": 0,
+     "silent": 0.33,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.235,
+     "ms": 271,
+     "rmsDb": -28.2,
+     "startMs": 0,
+     "silent": 0.39,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "stone",
+   "description": "A stone set down",
+   "icons": 38,
+   "stateSoundFor": [],
+   "examples": [
+    "landmark",
+    "pyramids",
+    "pickaxe",
+    "arch",
+    "column"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.221,
+     "ms": 114,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.209,
+     "ms": 117,
+     "rmsDb": -26.4,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "stop",
+   "description": "A click and a falling tone",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "stop"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.245,
+     "ms": 117,
+     "rmsDb": -25.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.235,
+     "ms": 120,
+     "rmsDb": -26.2,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "stopwatch",
+   "description": "A stopwatch starting",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "stopwatch"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.504,
+     "ms": 277,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.43,
+     "tailMs": 13
+    },
+    "mp3": {
+     "peak": 0.475,
+     "ms": 280,
+     "rmsDb": -30.2,
+     "startMs": 0,
+     "silent": 0.5,
+     "tailMs": 19
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "success",
+   "description": "Three rising notes",
+   "icons": 243,
+   "stateSoundFor": [
+    "download",
+    "upload"
+   ],
+   "examples": [
+    "check",
+    "circle-check",
+    "unit-test",
+    "thumbs-up",
+    "checklist"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.169,
+     "ms": 722,
+     "rmsDb": -28.3,
+     "startMs": 0,
+     "silent": 0.12,
+     "tailMs": 88
+    },
+    "mp3": {
+     "peak": 0.167,
+     "ms": 725,
+     "rmsDb": -28.8,
+     "startMs": 0,
+     "silent": 0.12,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sun",
+   "description": "A slow warm chord",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "sun",
+    "cloud-sun",
+    "sunrise",
+    "file-sun",
+    "folder-sun"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.17,
+     "ms": 856,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 53
+    },
+    "mp3": {
+     "peak": 0.163,
+     "ms": 859,
+     "rmsDb": -29.4,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 65
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "swap",
+   "description": "Two crossing swishes",
+   "icons": 8,
+   "stateSoundFor": [],
+   "examples": [
+    "swap",
+    "sort",
+    "flip-horizontal",
+    "flip-vertical",
+    "replace"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.251,
+     "ms": 192,
+     "rmsDb": -25,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.249,
+     "ms": 195,
+     "rmsDb": -25,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sweep",
+   "description": "Two strokes of a broom",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "broom"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.301,
+     "ms": 297,
+     "rmsDb": -26.3,
+     "startMs": 2,
+     "silent": 0.07,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.285,
+     "ms": 300,
+     "rmsDb": -26.2,
+     "startMs": 2,
+     "silent": 0.03,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sweep-tone",
+   "description": "A smooth rising tone",
+   "icons": 5,
+   "stateSoundFor": [],
+   "examples": [
+    "bezier",
+    "gradient",
+    "color-wheel",
+    "golden-ratio",
+    "infinity"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.148,
+     "ms": 507,
+     "rmsDb": -27.1,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.139,
+     "ms": 510,
+     "rmsDb": -27.6,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "swipe",
+   "description": "A swish forward",
+   "icons": 60,
+   "stateSoundFor": [],
+   "examples": [
+    "move",
+    "arrow-right",
+    "corner-down-right",
+    "circle-arrow-right",
+    "corner-up-right"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.267,
+     "ms": 137,
+     "rmsDb": -25.8,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.254,
+     "ms": 140,
+     "rmsDb": -25.8,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "swipe-back",
+   "description": "A swish backward",
+   "icons": 57,
+   "stateSoundFor": [],
+   "examples": [
+    "arrow-left",
+    "corner-up-left",
+    "arrow-up-left",
+    "circle-arrow-left",
+    "browser-left"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.247,
+     "ms": 137,
+     "rmsDb": -25.1,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.262,
+     "ms": 140,
+     "rmsDb": -25.3,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 4
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "switch-off",
+   "description": "A switch flipped off",
+   "icons": 0,
+   "stateSoundFor": [
+    "toggle",
+    "lightbulb",
+    "lamp",
+    "flashlight",
+    "desk-lamp",
+    "smart-bulb",
+    "smart-plug"
+   ],
+   "examples": [],
+   "measured": {
+    "ogg": {
+     "peak": 0.232,
+     "ms": 112,
+     "rmsDb": -25.9,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.223,
+     "ms": 115,
+     "rmsDb": -26.4,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "switch-on",
+   "description": "A switch flipped on",
+   "icons": 12,
+   "stateSoundFor": [
+    "toggle",
+    "lightbulb",
+    "lamp",
+    "flashlight",
+    "desk-lamp",
+    "smart-bulb",
+    "smart-plug"
+   ],
+   "examples": [
+    "toggle",
+    "plug",
+    "lightbulb",
+    "lamp",
+    "flashlight"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.399,
+     "ms": 41,
+     "rmsDb": -21.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.408,
+     "ms": 44,
+     "rmsDb": -22.4,
+     "startMs": 0,
+     "silent": 0.2,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "sword",
+   "description": "A sword being drawn",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "sword"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.24,
+     "ms": 642,
+     "rmsDb": -30.6,
+     "startMs": 2,
+     "silent": 0.17,
+     "tailMs": 107
+    },
+    "mp3": {
+     "peak": 0.231,
+     "ms": 645,
+     "rmsDb": -31.1,
+     "startMs": 2,
+     "silent": 0.17,
+     "tailMs": 110
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "syringe",
+   "description": "A plunger pressed",
+   "icons": 40,
+   "stateSoundFor": [],
+   "examples": [
+    "syringe",
+    "file-syringe",
+    "folder-syringe",
+    "calendar-syringe",
+    "map-pin-syringe"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.356,
+     "ms": 147,
+     "rmsDb": -26.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.331,
+     "ms": 150,
+     "rmsDb": -27,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tag",
+   "description": "A price tag snapping",
+   "icons": 115,
+   "stateSoundFor": [],
+   "examples": [
+    "percent",
+    "tag",
+    "discount-seal",
+    "file-percent",
+    "file-tag"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.461,
+     "ms": 82,
+     "rmsDb": -24.4,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.475,
+     "ms": 85,
+     "rmsDb": -24.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tap",
+   "description": "A soft tap",
+   "icons": 9,
+   "stateSoundFor": [],
+   "examples": [
+    "more",
+    "drag-handle",
+    "more-vertical",
+    "chevron-right",
+    "chevron-left"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.253,
+     "ms": 69,
+     "rmsDb": -24,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.244,
+     "ms": 72,
+     "rmsDb": -24.5,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tape",
+   "description": "Packing tape pulled",
+   "icons": 41,
+   "stateSoundFor": [],
+   "examples": [
+    "voicemail",
+    "package",
+    "cassette",
+    "file-box",
+    "folder-box"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.353,
+     "ms": 222,
+     "rmsDb": -24.7,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.343,
+     "ms": 225,
+     "rmsDb": -24.7,
+     "startMs": 3,
+     "silent": 0.04,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tape-pull",
+   "description": "A tape measure pulled out",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "tape-measure"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.335,
+     "ms": 228,
+     "rmsDb": -24.3,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.302,
+     "ms": 231,
+     "rmsDb": -24.8,
+     "startMs": 3,
+     "silent": 0.04,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "target",
+   "description": "A lock on beep",
+   "icons": 32,
+   "stateSoundFor": [],
+   "examples": [
+    "crosshair",
+    "file-target",
+    "folder-target",
+    "map-pin-target",
+    "message-target"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.154,
+     "ms": 377,
+     "rmsDb": -28.7,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.146,
+     "ms": 380,
+     "rmsDb": -29.2,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tear",
+   "description": "Paper tearing",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "coupon",
+    "split-bill"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.33,
+     "ms": 173,
+     "rmsDb": -26,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 3
+    },
+    "mp3": {
+     "peak": 0.352,
+     "ms": 175,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "thunder",
+   "description": "A thunderclap",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "cloud-lightning"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.206,
+     "ms": 597,
+     "rmsDb": -30.5,
+     "startMs": 0,
+     "silent": 0.12,
+     "tailMs": 71
+    },
+    "mp3": {
+     "peak": 0.207,
+     "ms": 600,
+     "rmsDb": -30.9,
+     "startMs": 0,
+     "silent": 0.12,
+     "tailMs": 74
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tick",
+   "description": "A clock ticking",
+   "icons": 229,
+   "stateSoundFor": [],
+   "examples": [
+    "loader",
+    "punch-clock",
+    "watch",
+    "barometer",
+    "clock"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.491,
+     "ms": 267,
+     "rmsDb": -30.6,
+     "startMs": 0,
+     "silent": 0.7,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.47,
+     "ms": 270,
+     "rmsDb": -31.1,
+     "startMs": 0,
+     "silent": 0.74,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tire",
+   "description": "A tire rolling to a stop",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "tire"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.267,
+     "ms": 262,
+     "rmsDb": -29.4,
+     "startMs": 9,
+     "silent": 0.04,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.26,
+     "ms": 265,
+     "rmsDb": -29.8,
+     "startMs": 9,
+     "silent": 0.04,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "toaster",
+   "description": "Toast popping up",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "oven",
+    "toaster"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.254,
+     "ms": 147,
+     "rmsDb": -26.5,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.252,
+     "ms": 150,
+     "rmsDb": -27,
+     "startMs": 0,
+     "silent": 0.07,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "train",
+   "description": "Wheels over a rail joint",
+   "icons": 35,
+   "stateSoundFor": [],
+   "examples": [
+    "train",
+    "file-train",
+    "folder-train",
+    "calendar-train",
+    "map-pin-train"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.276,
+     "ms": 359,
+     "rmsDb": -25.8,
+     "startMs": 0,
+     "silent": 0.11,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.259,
+     "ms": 362,
+     "rmsDb": -26.3,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tram",
+   "description": "Two tram bells",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "tram"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.215,
+     "ms": 682,
+     "rmsDb": -29.5,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 108
+    },
+    "mp3": {
+     "peak": 0.197,
+     "ms": 685,
+     "rmsDb": -29.9,
+     "startMs": 0,
+     "silent": 0.16,
+     "tailMs": 111
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "trash",
+   "description": "Rubbish dropped in a bin",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "trash"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.251,
+     "ms": 270,
+     "rmsDb": -28.7,
+     "startMs": 7,
+     "silent": 0.04,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.24,
+     "ms": 273,
+     "rmsDb": -29.1,
+     "startMs": 7,
+     "silent": 0.04,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "tuning",
+   "description": "A tuning fork",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "tuning-fork"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.126,
+     "ms": 617,
+     "rmsDb": -28.4,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 4
+    },
+    "mp3": {
+     "peak": 0.12,
+     "ms": 620,
+     "rmsDb": -28.9,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "typing",
+   "description": "Three soft typing taps",
+   "icons": 103,
+   "stateSoundFor": [
+    "message"
+   ],
+   "examples": [
+    "message-circle",
+    "at-sign",
+    "terminal",
+    "regex",
+    "password"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.261,
+     "ms": 259,
+     "rmsDb": -24.9,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.246,
+     "ms": 262,
+     "rmsDb": -25.4,
+     "startMs": 0,
+     "silent": 0.15,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "ufo",
+   "description": "A wobbling flying saucer",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "ufo",
+    "alien"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.116,
+     "ms": 417,
+     "rmsDb": -25.5,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.102,
+     "ms": 420,
+     "rmsDb": -25.9,
+     "startMs": 3,
+     "silent": 0,
+     "tailMs": 7
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "undo",
+   "description": "A falling sweep",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "history",
+    "undo"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.166,
+     "ms": 297,
+     "rmsDb": -26.7,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.159,
+     "ms": 300,
+     "rmsDb": -27.2,
+     "startMs": 1,
+     "silent": 0.03,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "unlock",
+   "description": "A bolt sliding open",
+   "icons": 1,
+   "stateSoundFor": [
+    "lock",
+    "unlock",
+    "smart-lock"
+   ],
+   "examples": [
+    "unlock"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.335,
+     "ms": 118,
+     "rmsDb": -24.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 5
+    },
+    "mp3": {
+     "peak": 0.323,
+     "ms": 121,
+     "rmsDb": -24.6,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "upload",
+   "description": "A click and a rising tone",
+   "icons": 154,
+   "stateSoundFor": [
+    "upload"
+   ],
+   "examples": [
+    "upload",
+    "folder-up",
+    "file-up",
+    "cloud-up",
+    "database-up"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.117,
+     "ms": 232,
+     "rmsDb": -26.1,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.106,
+     "ms": 235,
+     "rmsDb": -26.6,
+     "startMs": 0,
+     "silent": 0.04,
+     "tailMs": 6
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "vacuum",
+   "description": "A vacuum cleaner",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "robot-vacuum"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.17,
+     "ms": 377,
+     "rmsDb": -23.7,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.168,
+     "ms": 380,
+     "rmsDb": -24.1,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "valve",
+   "description": "A valve turning and hissing",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "valve"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.239,
+     "ms": 367,
+     "rmsDb": -25.7,
+     "startMs": 2,
+     "silent": 0.03,
+     "tailMs": 12
+    },
+    "mp3": {
+     "peak": 0.244,
+     "ms": 370,
+     "rmsDb": -26.1,
+     "startMs": 2,
+     "silent": 0.05,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "vault",
+   "description": "A heavy vault door",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "bank",
+    "safe",
+    "vault-door"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.172,
+     "ms": 532,
+     "rmsDb": -31.1,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 11
+    },
+    "mp3": {
+     "peak": 0.167,
+     "ms": 535,
+     "rmsDb": -31.6,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 13
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "velcro",
+   "description": "Velcro pulled apart",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "safety-vest"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.369,
+     "ms": 249,
+     "rmsDb": -26.1,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 7
+    },
+    "mp3": {
+     "peak": 0.345,
+     "ms": 230,
+     "rmsDb": -25.3,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "vend",
+   "description": "A can dropping in a machine",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "vending-machine"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.233,
+     "ms": 380,
+     "rmsDb": -27.4,
+     "startMs": 4,
+     "silent": 0.03,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.223,
+     "ms": 383,
+     "rmsDb": -27.8,
+     "startMs": 4,
+     "silent": 0.08,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "vibrate",
+   "description": "A phone vibrating twice",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "smartphone"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.134,
+     "ms": 267,
+     "rmsDb": -24.4,
+     "startMs": 1,
+     "silent": 0.15,
+     "tailMs": 2
+    },
+    "mp3": {
+     "peak": 0.131,
+     "ms": 270,
+     "rmsDb": -24.9,
+     "startMs": 1,
+     "silent": 0.19,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "vinyl",
+   "description": "Record crackle",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "vinyl-record",
+    "turntable"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.286,
+     "ms": 347,
+     "rmsDb": -26,
+     "startMs": 5,
+     "silent": 0.06,
+     "tailMs": 18
+    },
+    "mp3": {
+     "peak": 0.289,
+     "ms": 350,
+     "rmsDb": -26.3,
+     "startMs": 9,
+     "silent": 0.08,
+     "tailMs": 21
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "voice",
+   "description": "A short spoken murmur",
+   "icons": 35,
+   "stateSoundFor": [],
+   "examples": [
+    "quote",
+    "screen-reader",
+    "voice-wave",
+    "file-quote",
+    "folder-quote"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.159,
+     "ms": 311,
+     "rmsDb": -24.2,
+     "startMs": 1,
+     "silent": 0.06,
+     "tailMs": 13
+    },
+    "mp3": {
+     "peak": 0.157,
+     "ms": 290,
+     "rmsDb": -24.3,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 5
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "warning",
+   "description": "Two equal alert notes",
+   "icons": 238,
+   "stateSoundFor": [],
+   "examples": [
+    "alert-triangle",
+    "shield-alert",
+    "folder-alert",
+    "file-alert",
+    "calendar-alert"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.172,
+     "ms": 522,
+     "rmsDb": -28.5,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 69
+    },
+    "mp3": {
+     "peak": 0.16,
+     "ms": 525,
+     "rmsDb": -29,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 70
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "washer",
+   "description": "A drum of washing turning",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "washing-machine",
+    "blender"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.295,
+     "ms": 337,
+     "rmsDb": -24.1,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.272,
+     "ms": 340,
+     "rmsDb": -24.3,
+     "startMs": 2,
+     "silent": 0,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wave",
+   "description": "A wave pulling back",
+   "icons": 3,
+   "stateSoundFor": [],
+   "examples": [
+    "seashell",
+    "surfboard",
+    "starfish"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.239,
+     "ms": 477,
+     "rmsDb": -26.2,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.233,
+     "ms": 480,
+     "rmsDb": -26.3,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wave-hand",
+   "description": "Two sweeps of a hand",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "hand",
+    "sign-language"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.239,
+     "ms": 197,
+     "rmsDb": -24.9,
+     "startMs": 1,
+     "silent": 0.05,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.222,
+     "ms": 200,
+     "rmsDb": -25.1,
+     "startMs": 1,
+     "silent": 0.1,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "weld",
+   "description": "Welding sparks",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "welding-mask",
+    "robot-welder"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.379,
+     "ms": 337,
+     "rmsDb": -25.6,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.399,
+     "ms": 340,
+     "rmsDb": -25.7,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 0
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wheel",
+   "description": "Wheels rolling",
+   "icons": 49,
+   "stateSoundFor": [],
+   "examples": [
+    "hospital-bed",
+    "suitcase",
+    "wheelchair",
+    "ramp",
+    "hand-truck"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.224,
+     "ms": 311,
+     "rmsDb": -25.2,
+     "startMs": 0,
+     "silent": 0.09,
+     "tailMs": 28
+    },
+    "mp3": {
+     "peak": 0.215,
+     "ms": 290,
+     "rmsDb": -25.1,
+     "startMs": 0,
+     "silent": 0,
+     "tailMs": 8
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "whistle",
+   "description": "A referee's whistle",
+   "icons": 1,
+   "stateSoundFor": [],
+   "examples": [
+    "whistle"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.122,
+     "ms": 257,
+     "rmsDb": -23.2,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 0
+    },
+    "mp3": {
+     "peak": 0.12,
+     "ms": 260,
+     "rmsDb": -23.6,
+     "startMs": 1,
+     "silent": 0,
+     "tailMs": 3
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wifi-off",
+   "description": "Three falling notes",
+   "icons": 0,
+   "stateSoundFor": [
+    "wifi",
+    "router"
+   ],
+   "examples": [],
+   "measured": {
+    "ogg": {
+     "peak": 0.149,
+     "ms": 622,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 77
+    },
+    "mp3": {
+     "peak": 0.145,
+     "ms": 625,
+     "rmsDb": -29.2,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 80
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wifi-on",
+   "description": "Three rising notes",
+   "icons": 97,
+   "stateSoundFor": [
+    "wifi",
+    "router"
+   ],
+   "examples": [
+    "wifi",
+    "router",
+    "wifi-hotspot",
+    "file-wifi",
+    "folder-wifi"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.156,
+     "ms": 667,
+     "rmsDb": -28.7,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 87
+    },
+    "mp3": {
+     "peak": 0.145,
+     "ms": 670,
+     "rmsDb": -29.3,
+     "startMs": 0,
+     "silent": 0.13,
+     "tailMs": 90
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wind",
+   "description": "Wind rising and falling",
+   "icons": 88,
+   "stateSoundFor": [],
+   "examples": [
+    "wind",
+    "tornado",
+    "fog",
+    "hurricane",
+    "windsock"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.217,
+     "ms": 447,
+     "rmsDb": -26.5,
+     "startMs": 9,
+     "silent": 0,
+     "tailMs": 6
+    },
+    "mp3": {
+     "peak": 0.216,
+     "ms": 450,
+     "rmsDb": -26.7,
+     "startMs": 10,
+     "silent": 0,
+     "tailMs": 9
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wood",
+   "description": "A knock on wood",
+   "icons": 42,
+   "stateSoundFor": [],
+   "examples": [
+    "ruler-diagonal",
+    "ruler",
+    "protractor",
+    "set-square",
+    "signpost"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.266,
+     "ms": 120,
+     "rmsDb": -25.9,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.25,
+     "ms": 123,
+     "rmsDb": -26.4,
+     "startMs": 0,
+     "silent": 0.08,
+     "tailMs": 11
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "wood-chop",
+   "description": "An axe splitting wood",
+   "icons": 2,
+   "stateSoundFor": [],
+   "examples": [
+    "axe",
+    "cutting-board"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.214,
+     "ms": 230,
+     "rmsDb": -28.7,
+     "startMs": 14,
+     "silent": 0.04,
+     "tailMs": 8
+    },
+    "mp3": {
+     "peak": 0.204,
+     "ms": 233,
+     "rmsDb": -29.2,
+     "startMs": 14,
+     "silent": 0.04,
+     "tailMs": 10
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "zap",
+   "description": "An electric spark",
+   "icons": 112,
+   "stateSoundFor": [],
+   "examples": [
+    "bolt",
+    "serverless",
+    "file-bolt",
+    "folder-bolt",
+    "calendar-bolt"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.356,
+     "ms": 167,
+     "rmsDb": -27.5,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 9
+    },
+    "mp3": {
+     "peak": 0.376,
+     "ms": 170,
+     "rmsDb": -27.2,
+     "startMs": 0,
+     "silent": 0.06,
+     "tailMs": 16
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  },
+  {
+   "id": "zipper",
+   "description": "A zipper",
+   "icons": 37,
+   "stateSoundFor": [],
+   "examples": [
+    "backpack",
+    "tent",
+    "needle-thread",
+    "jacket",
+    "handbag"
+   ],
+   "measured": {
+    "ogg": {
+     "peak": 0.224,
+     "ms": 231,
+     "rmsDb": -25.8,
+     "startMs": 4,
+     "silent": 0.04,
+     "tailMs": 10
+    },
+    "mp3": {
+     "peak": 0.207,
+     "ms": 210,
+     "rmsDb": -25.7,
+     "startMs": 4,
+     "silent": 0,
+     "tailMs": 1
+    }
+   },
+   "technical": "passed",
+   "problems": [],
+   "humanListening": "pending"
+  }
+ ]
+}

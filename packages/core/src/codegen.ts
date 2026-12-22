@@ -59,7 +59,8 @@ export function validateSvg(svg: string): string[] {
   if (!/^<svg [^>]*viewBox="[-\d. ]+"/.test(svg)) bad.push('missing viewBox');
   if (new Set(ids).size !== ids.length) bad.push(`duplicate ids: ${ids.filter((x, i) => ids.indexOf(x) !== i)}`);
   for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g)) if (!ids.includes(ref)) bad.push(`dangling ref ${ref}`);
-  if (/NaN|undefined|null|Infinity/.test(svg)) bad.push('invalid value');
+  // Layer names are words, and one icon is called Infinity, so only look at values.
+  if (/NaN|undefined|null|Infinity/.test(svg.replace(/(id="|#)[^"\s{)]*/g, ''))) bad.push('invalid value');
   if (/<script|\son\w+=|javascript:/i.test(svg)) bad.push('active content');
   const stack: string[] = [];
   for (const m of svg.matchAll(/<(\/?)([a-zA-Z]+)[^>]*?(\/?)>/g)) { if (m[3]) continue; if (m[1]) { if (stack.pop() !== m[2]) { bad.push(`unbalanced </${m[2]}>`); break; } } else stack.push(m[2]); }

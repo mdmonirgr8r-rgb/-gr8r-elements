@@ -1,31 +1,31 @@
 {
  "target": 10000,
  "uniqueIcons": {
-  "inLibrary": 10508,
-  "validated": 10508,
+  "inLibrary": 10451,
+  "validated": 10451,
   "remaining": 0,
-  "originalDrawings": 846,
-  "symbolInFrame": 5521,
-  "statusVersions": 4141
+  "originalDrawings": 943,
+  "symbolInFrame": 5461,
+  "statusVersions": 4047
  },
  "styleVariants": 13,
  "svgAssets": {
-  "validated": 136604,
+  "validated": 135863,
   "identical": 0
  },
- "codeExports": 157620,
- "motionComplete": 10508,
- "soundComplete": 10508,
- "metadataComplete": 10508,
- "rejectedAsTooSimilar": 267,
- "batchesDone": 43,
- "batchesTotal": 43,
+ "codeExports": 156765,
+ "motionComplete": 10451,
+ "soundComplete": 10451,
+ "metadataComplete": 10451,
+ "rejectedAsTooSimilar": 314,
+ "batchesDone": 42,
+ "batchesTotal": 42,
  "errors": 0,
  "batches": [
   {
    "batch": 1,
    "from": "home",
-   "to": "dna",
+   "to": "lock",
    "icons": 250,
    "originals": 250,
    "combinations": 0,
@@ -36,12 +36,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "e6510aca4f197ae3"
+   "key": "1697a3b24b1856fb"
   },
   {
    "batch": 2,
-   "from": "activity",
-   "to": "safety-goggles",
+   "from": "unlock",
+   "to": "garage",
    "icons": 250,
    "originals": 250,
    "combinations": 0,
@@ -52,12 +52,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "359bd8b0eeda4840"
+   "key": "a3691cd4b199ec1e"
   },
   {
    "batch": 3,
-   "from": "palette",
-   "to": "hair-dryer",
+   "from": "window-frame",
+   "to": "blueprint",
    "icons": 250,
    "originals": 250,
    "combinations": 0,
@@ -68,44 +68,44 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "de9b5c5277bf1bd9"
+   "key": "673ec6ffc2a0f2e4"
   },
   {
    "batch": 4,
-   "from": "needle-thread",
-   "to": "file-mic",
+   "from": "caliper",
+   "to": "image-up",
    "icons": 250,
-   "originals": 96,
-   "combinations": 5,
-   "status": 149,
+   "originals": 193,
+   "combinations": 0,
+   "status": 57,
    "svg": 3250,
    "code": 3750,
    "motion": 250,
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "ee51277c948498d0"
+   "key": "50a4eb9317bc972c"
   },
   {
    "batch": 5,
-   "from": "file-headphones",
-   "to": "calendar-ice-cream",
+   "from": "image-down",
+   "to": "folder-wind",
    "icons": 250,
    "originals": 0,
-   "combinations": 250,
-   "status": 0,
+   "combinations": 158,
+   "status": 92,
    "svg": 3250,
    "code": 3750,
    "motion": 250,
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "caad4e8a1f33057d"
+   "key": "b686b752dbd7580a"
   },
   {
    "batch": 6,
-   "from": "calendar-car",
-   "to": "message-pill",
+   "from": "folder-coffee",
+   "to": "map-pin-bitcoin",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -116,12 +116,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "aa0eee06dd92e4e1"
+   "key": "5b31676f34a3ef5f"
   },
   {
    "batch": 7,
-   "from": "message-syringe",
-   "to": "browser-bandage",
+   "from": "map-pin-percent",
+   "to": "message-plug",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -132,12 +132,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "ee6ef635e06caa13"
+   "key": "a924093a5c647ee0"
   },
   {
    "batch": 8,
-   "from": "browser-wheelchair",
-   "to": "laptop-meal",
+   "from": "message-printer",
+   "to": "browser-wrench",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -148,12 +148,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "53bb9c3b150deae9"
+   "key": "408856193a4733d2"
   },
   {
    "batch": 9,
-   "from": "laptop-wine",
-   "to": "smartwatch-alert",
+   "from": "browser-hammer",
+   "to": "laptop-truck",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -164,12 +164,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "2fa2c70a4ab4044a"
+   "key": "7976780ff4e8d51a"
   },
   {
    "batch": 10,
-   "from": "smartwatch-question",
-   "to": "notebook-mic",
+   "from": "laptop-home",
+   "to": "monitor-burger",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -180,12 +180,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "d707982b3d81d37e"
+   "key": "eb16e51d9fcefbd4"
   },
   {
    "batch": 11,
-   "from": "notebook-headphones",
-   "to": "book-list",
+   "from": "monitor-carrot",
+   "to": "clipboard-bolt",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -196,12 +196,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "f877c46265cf5c7a"
+   "key": "aca0f587b7ea9267"
   },
   {
    "batch": 12,
-   "from": "book-table",
-   "to": "delivery-bag-dna",
+   "from": "clipboard-key",
+   "to": "book-compass",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -212,12 +212,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "b2aee1c47ce4f378"
+   "key": "6d0887fe21da53d8"
   },
   {
    "batch": 13,
-   "from": "delivery-bag-wheelchair",
-   "to": "hand-pin",
+   "from": "book-tent",
+   "to": "box-cloud",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -228,12 +228,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "3ef631bc5dc8135d"
+   "key": "5db9f24e94cdccd6"
   },
   {
    "batch": 14,
-   "from": "hand-globe",
-   "to": "square-coffee",
+   "from": "box-snow",
+   "to": "van-trophy",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -244,12 +244,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "5d8c0bfc0b5d43c6"
+   "key": "4a5457f3f8d7adf1"
   },
   {
    "batch": 15,
-   "from": "square-meal",
-   "to": "seal-music",
+   "from": "van-crown",
+   "to": "hand-battery",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -260,12 +260,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "9d1ea323d3165578"
+   "key": "0e7638cb0c60ab00"
   },
   {
    "batch": 16,
-   "from": "seal-camera",
-   "to": "cup-branch",
+   "from": "hand-rain",
+   "to": "square-bell",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -276,12 +276,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "1f7a42a80f737ae2"
+   "key": "8e86a589be5cab80"
   },
   {
    "batch": 17,
-   "from": "cup-sparkle",
-   "to": "banner-euro",
+   "from": "square-at",
+   "to": "road-sign-cake",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -292,12 +292,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "92358ca76fdb8450"
+   "key": "32e35fecabe21a3a"
   },
   {
    "batch": 18,
-   "from": "banner-pound",
-   "to": "cog-users",
+   "from": "road-sign-ice-cream",
+   "to": "banner-fuel",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -308,12 +308,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "295e9a8765f287f7"
+   "key": "f7f35a7667b5532f"
   },
   {
    "batch": 19,
-   "from": "cog-baby",
-   "to": "bottle-coffee",
+   "from": "banner-anchor",
+   "to": "cog-bell",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -324,12 +324,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "7e707b258c7baa23"
+   "key": "5dbe6bc04e8e44b9"
   },
   {
    "batch": 20,
-   "from": "bottle-meal",
-   "to": "storefront-users",
+   "from": "cog-hash",
+   "to": "love-dumbbell",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -340,12 +340,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "3f86b37c67112c1b"
+   "key": "afe894ae1d61c2c3"
   },
   {
    "batch": 21,
-   "from": "storefront-baby",
-   "to": "room-door-bluetooth",
+   "from": "love-puzzle",
+   "to": "storefront-chat",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -356,12 +356,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "c5d956b0852290e0"
+   "key": "6c5befdc4a64a7fe"
   },
   {
    "batch": 22,
-   "from": "room-door-database",
-   "to": "mind-tag",
+   "from": "storefront-gear",
+   "to": "room-door-pill",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -372,12 +372,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "f6094fe553fadaad"
+   "key": "4b97f25d088ad5f2"
   },
   {
    "batch": 23,
-   "from": "mind-gift",
-   "to": "capture-cart",
+   "from": "room-door-pulse",
+   "to": "mind-bus",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -388,12 +388,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "8690d045ac475825"
+   "key": "538f123c85068861"
   },
   {
    "batch": 24,
-   "from": "capture-gift",
-   "to": "tv-user",
+   "from": "mind-train",
+   "to": "find-bird",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -404,12 +404,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "755fd519a3b37a6e"
+   "key": "ad74a4673e1e20dc"
   },
   {
    "batch": 25,
-   "from": "tv-users",
-   "to": "thought-user",
+   "from": "find-microscope",
+   "to": "tablet-brush",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -420,12 +420,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "82f848bcabbd33ce"
+   "key": "60c514c68e689180"
   },
   {
    "batch": 26,
-   "from": "thought-users",
-   "to": "octagon-bell",
+   "from": "tablet-palette",
+   "to": "case-bluetooth",
    "icons": 250,
    "originals": 0,
    "combinations": 250,
@@ -436,28 +436,28 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "78321f0ca628f027"
+   "key": "bc03f01890e2e3f0"
   },
   {
    "batch": 27,
-   "from": "octagon-at",
-   "to": "rubber-stamp-clock",
+   "from": "case-database",
+   "to": "id-badge-gear",
    "icons": 250,
    "originals": 0,
-   "combinations": 16,
-   "status": 234,
+   "combinations": 53,
+   "status": 197,
    "svg": 3250,
    "code": 3750,
    "motion": 250,
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "25e1081bdf110b86"
+   "key": "7f6ee7e63af6415a"
   },
   {
    "batch": 28,
-   "from": "rubber-stamp-question",
-   "to": "key-lock",
+   "from": "id-badge-dollar",
+   "to": "gift-card-lock",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -468,12 +468,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "2b2c4e2c7af9b8be"
+   "key": "3bd04fd0d056c155"
   },
   {
    "batch": 29,
-   "from": "key-up",
-   "to": "agenda-refresh",
+   "from": "gift-card-up",
+   "to": "palette-edit",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -484,12 +484,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "00bb3a60b830c0eb"
+   "key": "15aa85b4f9459fa2"
   },
   {
    "batch": 30,
-   "from": "agenda-search",
-   "to": "file-edit",
+   "from": "palette-link",
+   "to": "files-plus",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -500,12 +500,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "6cb7d49196352eac"
+   "key": "7722789a35b8d2fb"
   },
   {
    "batch": 31,
-   "from": "file-link",
-   "to": "package-play",
+   "from": "files-minus",
+   "to": "terminal-user",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -516,12 +516,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "06c29151d73da16f"
+   "key": "ab3e10e0f994b1a6"
   },
   {
    "batch": 32,
-   "from": "package-pause",
-   "to": "video-pause",
+   "from": "terminal-dollar",
+   "to": "table-x",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -532,12 +532,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "860878f744fbdb6f"
+   "key": "6c5e6dc1c8b2eae2"
   },
   {
    "batch": 33,
-   "from": "video-code",
-   "to": "memory-card-search",
+   "from": "table-alert",
+   "to": "walkie-talkie-heart",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -548,12 +548,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "90307c80f550045b"
+   "key": "4c3a080051e55563"
   },
   {
    "batch": 34,
-   "from": "memory-card-edit",
-   "to": "printer-3d-down",
+   "from": "walkie-talkie-clock",
+   "to": "watch-plus",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -564,12 +564,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "ef3ce6121e2a037e"
+   "key": "57eda73a09c3f369"
   },
   {
    "batch": 35,
-   "from": "tablet-plus",
-   "to": "power-bank-pause",
+   "from": "watch-minus",
+   "to": "cctv-gear",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -580,12 +580,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "5fcf6449d9bc4b8f"
+   "key": "090e1cf987d1f5fa"
   },
   {
    "batch": 36,
-   "from": "power-bank-play",
-   "to": "smart-lock-link",
+   "from": "cctv-question",
+   "to": "video-doorbell-refresh",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -596,12 +596,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "8f9a369860a0fc9f"
+   "key": "7ea78b9fad5c4e33"
   },
   {
    "batch": 37,
-   "from": "smart-lock-pause",
-   "to": "battery-pack-bolt",
+   "from": "video-doorbell-search",
+   "to": "amplifier-alert",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -612,12 +612,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "91f3feb80ac5309a"
+   "key": "5df19f6f3f501295"
   },
   {
    "batch": 38,
-   "from": "battery-pack-wifi",
-   "to": "building-heart",
+   "from": "amplifier-lock",
+   "to": "hospital-clock",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -628,12 +628,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "74940b6237c387ba"
+   "key": "ff9172dfc7b7acfe"
   },
   {
    "batch": 39,
-   "from": "building-clock",
-   "to": "cart-question",
+   "from": "hospital-question",
+   "to": "pill-alert",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -644,12 +644,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "dbb6d4e6a0d0fa41"
+   "key": "8f4433b3b2203105"
   },
   {
    "batch": 40,
-   "from": "cart-alert",
-   "to": "sofa-clock",
+   "from": "pill-clock",
+   "to": "hammer-percent",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -660,12 +660,12 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "fdf18e8489064afb"
+   "key": "6068695fb8d8e26e"
   },
   {
    "batch": 41,
-   "from": "bed-plus",
-   "to": "hot-air-balloon-question",
+   "from": "hammer-question",
+   "to": "train-clock",
    "icons": 250,
    "originals": 0,
    "combinations": 0,
@@ -676,39 +676,23 @@
    "sound": 250,
    "search": 250,
    "errors": [],
-   "key": "6dd8ac27d3f8ba45"
+   "key": "a73f226a0ec64400"
   },
   {
    "batch": 42,
-   "from": "hot-air-balloon-gear",
-   "to": "bulldozer-search",
-   "icons": 250,
-   "originals": 0,
-   "combinations": 0,
-   "status": 250,
-   "svg": 3250,
-   "code": 3750,
-   "motion": 250,
-   "sound": 250,
-   "search": 250,
-   "errors": [],
-   "key": "1f38508961cdb5c0"
-  },
-  {
-   "batch": 43,
-   "from": "bulldozer-refresh",
+   "from": "train-search",
    "to": "bulldozer-user",
-   "icons": 8,
+   "icons": 201,
    "originals": 0,
    "combinations": 0,
-   "status": 8,
-   "svg": 104,
-   "code": 120,
-   "motion": 8,
-   "sound": 8,
-   "search": 8,
+   "status": 201,
+   "svg": 2613,
+   "code": 3015,
+   "motion": 201,
+   "sound": 201,
+   "search": 201,
    "errors": [],
-   "key": "46db86c0da163202"
+   "key": "03de37848748e2af"
   }
  ]
 }

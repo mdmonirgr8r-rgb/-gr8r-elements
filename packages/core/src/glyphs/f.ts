@@ -25,7 +25,7 @@ export const F: Record<string, Authored[]> = {
     ['wheelbarrow', 'garden cart construction haul', { b: 'M5.500 7H20l-3 8H9Z', o: 'M2 4.500h2.500L9 15M16 15l1.500 5', g: c(9, 18.500, 2.500) }, 'roll-r', 'wheel'],
   ],
   Photography: [
-    ['camera-lens', 'zoom objective optics glass', { b: r(5, 3, 14, 18, 2.500), d: 'M5 7.500h14M5 11h14M5 16.500h14M8 12.700v2M11 12.700v2M14 12.700v2' }, 'slide:d1:1', 'ratchet'],
+    ['camera-lens', 'zoom objective optics glass', { b: r(5, 3, 14, 18, 2.500), d: 'M5 7.500h14M5 11h14M5 16.500h14M8 12.700v2M11 12.700v2M14 12.700v2' }, 'slide:d3-5:2', 'ratchet'],
     ['polaroid', 'instant photo picture memory', { b: r(4, 3, 16, 18, 1.500), s: r(6.500, 5.500, 11, 10, .800), d: 'M7 14l3-3.500 2.500 2.500 1.500-1.500 3 3', f: c(14.500, 8.500, 1) }, 'eject:s', 'shutter'],
     ['film-roll', 'analog 35mm negative cartridge', { b: r(3, 6, 9, 14, 1.800), s: 'M12 9h9.500v8H12Z', o: 'M5.500 6V3.500h4V6', d: 'M14.500 11v0M17 11v0M19.500 11v0M14.500 15v0M17 15v0M19.500 15v0M3 10h9' }, 'slide:s:1.5', 'projector'],
     ['camera-flash', 'speedlight strobe light', { b: r(6, 3, 12, 8.500, 1.800), s: r(8.500, 11.500, 7, 7, 1.200), o: 'M10 18.500V21h4v-2.500', d: 'M8.500 7.200h7M11 14.500h2' }, 'flash:d0', 'shutter'],

@@ -140,7 +140,7 @@ export const E: Record<string, Authored[]> = {
     ['eco-plug', 'green energy sustainable electricity', { b: 'M7 8h10v3.500a5 5 0 0 1-10 0Z', o: 'M9.500 8V3.500M14.500 8V3.500M12 16.500V21.500', s: 'M12 20c0-3.500 2.500-5.500 7.500-5.500 0 4-2.500 6-7.500 5.500Z' }, 'sway:s', 'charge'],
     ['power-meter', 'electric usage consumption reading', { b: c(12, 10, 7.500), s: r(7.500, 16.500, 9, 5, 1.200), d: 'M12 11.500 14.500 7.500M7.500 10.500a4.500 4.500 0 0 1 9 0', x: 1 }, 'needle:d0', 'hum'],
     ['oil-pump', 'derrick drilling jack field', { b: 'M4 6.500 19 3.500l1.500 4.500-3 .600-.300-1.500L5 9.500Z', o: 'M11 8 7.500 21M11 8l4.500 13M9 15.500h4.500M18.700 8.500V17M4 21.500h16' }, 'rock:b', 'pump'],
-    ['compost-bin', 'organic waste garden soil', { b: 'M5 9h14l-1.300 12h-11.400Z', o: 'M3.500 9h17', s: 'M12 7.500C12 4 14.500 2.500 18.500 2.500c0 4-2.500 5.500-6.500 5Z', d: 'M9 13l.5 4.500M12 13v4.500M15 13l-.5 4.500' }, 'sway:s', 'leaf'],
+    ['compost-bin', 'organic waste garden soil', { b: 'M5 9h14l-1.300 12h-11.400Z', o: 'M3.500 9h17', s: 'M12 7.500C12 4 14.500 2.500 18.500 2.500c0 4-2.500 5.500-6.500 5Z', d: 'M9 13l.5 4.500M12 13v4.500M15 13l-.5 4.500' }, 'lid:o+s', 'leaf'],
   ],
   Engineering: [
     ['blueprint', 'plan technical drawing layout', { b: 'M6 4h13a2.500 2.500 0 0 1 2.500 2.500V20H6Z', s: 'M6 4a2 2 0 0 0-3.500 1.300V18A2 2 0 0 0 6 19.300Z', d: 'M9 8h5v4h4.500M9 8v8.500h9.500V12' }, 'draw:d', 'paper'],

@@ -2,7 +2,7 @@ import type { Glyph } from './types';
 import { splitSubs, toCubics } from './path';
 import { HEX } from './color';
 import { originOf, resolveTracks, valueAt, type Motion, type Part, type Prop } from './motion';
-import type { StyleId } from './render';
+import { layerName, type StyleId } from './render';
 const FR = 60;
 const rgba = (h: string) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4)).concat(1);
 export const LOTTIE_STYLES: StyleId[] = ['line', 'outline', 'outline-duo', 'fill', 'fill-duo', 'duotone', 'color'];
@@ -53,7 +53,7 @@ export function toLottie(g: Glyph, motion: Motion, o: { style: StyleId; color: s
   const layers: { nm: string; part: string; shapes: unknown[] }[] = [];
   /** Pieces that move alone get their own layer, so the player can animate them separately. */
   const push = (nm: string, part: Part, d: string | undefined, paint: unknown[], trim = false) => {
-    if (!d) return; const k = (['b', 's', 'd', 'o', 'f', 'g'] as const).find((x) => q[x] === d), put = (n: string, at: string, x: string) => layers.push({ nm: n, part: at, shapes: [{ ty: 'gr', nm: n, it: [...sh(x), ...(trim && draw(at) ? [tm(at)] : []), ...paint, tr] }] });
+    if (!d) return; const k = (['b', 's', 'd', 'o', 'f', 'g'] as const).find((x) => q[x] === d), put = (n: string, at: string, x: string) => layers.push({ nm: layerName(g.id, n, !!g.base), part: at, shapes: [{ ty: 'gr', nm: n, it: [...sh(x), ...(trim && draw(at) ? [tm(at)] : []), ...paint, tr] }] });
     if (k && tracks.some((t) => t.part[0] === k && /^\w\d+$/.test(t.part))) splitSubs(d).forEach((x, n) => put(`${nm}-${n + 1}`, tracks.some((t) => t.part === `${k}${n}`) ? `${k}${n}` : part, x)); else put(nm, part, d);
   };
   const w = o.stroke, line = ['line', 'outline', 'outline-duo', 'duotone'].includes(o.style), two = c2 === c1 ? 42 : 100, only = !q.b;

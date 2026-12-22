@@ -38,6 +38,8 @@ const check = (name: string, b: Buf) => {
 };
 /** Matches loudness by energy, not by peak, so a click and a hum feel equally loud. */
 const level = (b: Buf) => { const w = Math.round(SR * .05); let best = 0; for (let i = 0; i < b.length; i += w >> 1) { let e = 0; for (let k = i; k < Math.min(b.length, i + w); k++) e += b[k] * b[k]; best = Math.max(best, Math.sqrt(e / w)); } const pk = b.reduce((a, x) => Math.max(a, Math.abs(x)), 1e-9); return Math.min(.5, (.075 / (best || 1e-9)) * pk); };
+/** Drops an inaudible tail so a sound ends when it seems to end. */
+const trim = (b: Buf) => { let n = b.length; while (n > 1 && Math.abs(b[n - 1]) < .001) n--; return b.length - n > SR * .3 ? b.slice(0, Math.min(b.length, n + Math.round(SR * .06))) : b; };
 const finish = (b: Buf, peak: number) => { const m = b.reduce((a, x) => Math.max(a, Math.abs(x)), 1e-9), n = b.length, fade = Math.min(n, SR * .012); return b.map((x, i) => (i >= n - 240 ? 0 : (x / m) * peak * Math.min(1, (n - 240 - i) / fade))); };
 const semi = (f: number, n: number) => f * 2 ** (n / 12);
 
@@ -152,7 +154,7 @@ const save = (name: string, b: Buf) => {
 const manifest: { hover: Record<string, number>; packs: Record<string, Record<string, [number, number]>> } = { hover: {}, packs: {} };
 const used = new Set([...GLYPHS.map((g) => g.sound), ...Object.values(SOUND_STATES).flatMap((x) => Object.values(x))]);
 const missing = [...used].filter((k) => !profiles[k]), idle = Object.keys(profiles).filter((k) => !used.has(k)); if (missing.length || idle.length) throw new Error(`Sounds without a model: ${missing}. Models nobody uses: ${idle}`);
-for (const [k, fn] of Object.entries({ ...Object.fromEntries(Object.entries(hover).filter(([n]) => ['glass-chime', 'pixel-tick', 'layered-tap', 'line-tick', 'object-spatial', 'motion-swish', 'soft-hover'].includes(n)).map(([n, b]) => [n, () => b])), ...profiles })) { const b = small(fn()); check(k, b); save(`hover/${k}`, finish(b, level(b))); manifest.hover[k] = Math.round((b.length / SR) * 1000); if (jobs.length % 12 === 0) await Promise.all(jobs); }
+for (const [k, fn] of Object.entries({ ...Object.fromEntries(Object.entries(hover).filter(([n]) => ['glass-chime', 'pixel-tick', 'layered-tap', 'line-tick', 'object-spatial', 'motion-swish', 'soft-hover'].includes(n)).map(([n, b]) => [n, () => b])), ...profiles })) { const b = small(fn()); check(k, b); const out = trim(finish(b, level(b))); save(`hover/${k}`, out); manifest.hover[k] = Math.round((out.length / SR) * 1000); if (jobs.length % 12 === 0) await Promise.all(jobs); }
 for (const [name, p] of Object.entries(packs)) {
   let at = 60; const parts: [Buf, number, number][] = []; manifest.packs[name] = {};
   for (const [ev, fn] of Object.entries(events)) { const b = finish(p.tail(fn(p.v, p.root)), p.gain * (ev === 'hover' ? .5 : 1)), ms = Math.ceil((b.length / SR) * 1000); parts.push([b, 1, at]); manifest.packs[name][ev] = [at, ms]; at += ms + 90; }

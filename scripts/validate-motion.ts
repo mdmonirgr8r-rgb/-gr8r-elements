@@ -1,0 +1,14 @@
+/** Checks the animation of every icon and writes ICON_MOTION_VALIDATION.json. Run: npm run validate:motion */
+import { writeFileSync } from 'node:fs';
+import { ambient, buildLayers, GLYPHS, motionOf, renderIcon, validateSvg, type Prop } from '../packages/core/src/index';
+const REST: Partial<Record<Prop, number>> = { opacity: 1, scale: 1, scaleX: 1, scaleY: 1, x: 0, y: 0, rotate: 0 }, problems: string[] = [], sets = new Set<string>(), use: Record<string, number> = {}; let loops = 0;
+const icons = GLYPHS.map((g) => {
+  const m = motionOf(g), loop = ambient(m), verb = g.anim.split(':')[0], bad = (s: string) => problems.push(`${g.id}: ${s}`); use[verb] = (use[verb] ?? 0) + 1; sets.add(JSON.stringify([m.tracks, m.duration, m.easing])); if (loop) loops++;
+  if (!m.tracks.length) bad('nothing moves'); if (!(m.duration >= 200 && m.duration <= 6000)) bad(`duration ${m.duration}`); if (!m.easing) bad('no easing');
+  for (const t of m.tracks) { const [a, z] = [t.keys[0], t.keys[t.keys.length - 1]]; if (a[0] !== 0 || z[0] !== 1) bad(`${t.prop} has no start or end`); if (new Set(t.keys.map((k) => k[1])).size < 2) bad(`${t.prop} never changes`); if (t.keys.some((k, i) => i && k[0] < t.keys[i - 1][0])) bad(`${t.prop} keys out of order`); const rest = REST[t.prop]; if (rest !== undefined && z[1] !== rest && !(t.prop === 'rotate' && (loop?.rest === 0 || z[1] % 360 === 0))) bad(`${t.prop} ends at ${z[1]}, not at rest`); }
+  const svg = renderIcon(g, { style: 'line', uid: 'u', motion: m }); if (validateSvg(svg).length) bad('invalid SVG'); if (!/@media[^{]*prefers-reduced-motion:\s*reduce/.test(svg)) bad('no reduced motion rule'); if (/@keyframes|animation/.test(renderIcon(g, { style: 'line', uid: 'u' }))) bad('static artwork still moves');
+  const props = [...new Set(m.tracks.map((t) => t.prop))];
+  return { id: g.id, motion: m.name, verb, trigger: 'hover, or on screen while Motion is on', moves: m.tracks.length, start: Object.fromEntries(props.map((p) => [p, m.tracks.find((t) => t.prop === p)!.keys[0][1]])), end: Object.fromEntries(props.map((p) => [p, m.tracks.find((t) => t.prop === p)!.keys.at(-1)![1]])), ms: m.duration, easing: m.easing, loop: loop ? `every ${loop.duration} ms` : 'plays once', reducedMotion: 'static artwork' };
+});
+const summary = { icons: icons.length, valid: icons.length - new Set(problems.map((p) => p.split(':')[0])).size, movements: Object.keys(use).length, distinctKeyframeSets: sets.size, loopWhileMotionOn: loops, playOnce: icons.length - loops, mostUsedMovements: Object.entries(use).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ${v}`), problems: problems.length };
+writeFileSync('ICON_MOTION_VALIDATION.json', `{\n"summary": ${JSON.stringify(summary, null, 1)},\n"problems": ${JSON.stringify(problems)},\n"icons": [\n${icons.map((i) => JSON.stringify(i)).join(',\n')}\n]}\n`); console.log(summary, problems.slice(0, 20)); process.exit(problems.length ? 1 : 0);

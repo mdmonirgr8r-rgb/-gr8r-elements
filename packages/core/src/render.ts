@@ -45,8 +45,14 @@ const contains = (q: Shape) => {
   const b = box('b'), s = box('s');
   return s[0] > b[0] + .8 && s[1] > b[1] + .8 && s[2] < b[2] - .8 && s[3] <= b[3];
 };
+const object = (id: string) => id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('').replace(/^\d/, (n) => `N${n}`);
+/** Layers are named after the thing drawn: Bell-Body, Bell-Highlight, FolderLock-Status. */
+export const layerName = (id: string, role: string, badge = false) => `${object(id)}-${badge && role === 'Accent' ? 'Status' : badge && role === 'Marks' ? 'Status-Fill' : role === 'Main-Shape' ? 'Body' : role}`;
+/** The role behind a layer name, so edits saved under either name keep working. */
+const roleOf = (id: string, name: string) => { const p = `${object(id)}-`; if (!name.startsWith(p)) return name; const r = name.slice(p.length); return r === 'Body' ? 'Main-Shape' : r === 'Status' ? 'Accent' : r === 'Status-Fill' ? 'Marks' : r; };
 /** Build the named layers of an icon in one style, plus the defs they rely on. */
-export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'base'>, o: RenderOptions = {}): { layers: Layer[]; defs: string; c1: string; c2: string } {
+export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'base'>, given: RenderOptions = {}): { layers: Layer[]; defs: string; c1: string; c2: string } {
+  const o = given.layers ? { ...given, layers: Object.fromEntries(Object.entries(given.layers).map(([k, v]) => [roleOf(glyph.id, k), v])) } : given;
   const style = o.style ?? 'line', q = clean(glyph.shape), uid = o.uid ?? 'lm', info = STYLE_INFO[style];
   const auto = autoColors(glyph.id, glyph.category, glyph.base), rich = isRich(style);
   let c1 = safeColor(o.color, rich ? auto[0] : 'currentColor'), c2 = safeColor(o.color2, rich ? (o.color && HEX.test(c1) ? light(c1, .5) : auto[1]) : c1);
@@ -252,6 +258,7 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       if (q.k) add('Accent', 'detail', accent);
     }
   }
+  for (const l of layers) l.name = layerName(glyph.id, l.name, !!glyph.base);
   return { layers, defs, c1, c2 };
 }
 export const partsOf = (layers: Layer[]) => new Set<Part>(layers.map((l) => l.part));
@@ -261,20 +268,21 @@ function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<
   const want = new Set(mo.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))); if (!want.size) return layers;
   const map = new Map<string, string>(); for (const k of ['g', 'f', 'o', 'd', 's', 'b'] as const) if (q[k]) splitSubs(q[k]!).forEach((x, i) => map.set(x, `${k}${i}`));
   // Glass clips its front plate to a fixed outline, so moving the fill inside it would show nothing.
-  return layers.map((l) => (/^(Glass-Plate|Highlight)$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; return l2.map((x, i) => { const n = names[i]!, p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }) }));
+  return layers.map((l) => (/(Glass-Plate|Highlight)$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; return l2.map((x, i) => { const n = names[i]!, p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }) }));
 }
 const dashed = (mk: string, v: number) => mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - v)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(v)}" stroke-opacity="${f(v)}"`);
 /** Render a complete SVG document string. */
 export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shape' | 'base'>, o: RenderOptions = {}): string {
   const uid = (o.uid ?? `lm-${glyph.id}`).replace(/[^\w-]/g, ''), built = buildLayers(glyph, { ...o, uid });
   let { layers, defs } = built;
-  if (o.order?.length) layers = [...layers].sort((a, b) => { const i = o.order!.indexOf(a.name), j = o.order!.indexOf(b.name); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+  if (o.order?.length) { const rank = o.order.map((n) => roleOf(glyph.id, n)); layers = [...layers].sort((a, b) => { const i = rank.indexOf(roleOf(glyph.id, a.name)), j = rank.indexOf(roleOf(glyph.id, b.name)); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }); }
+  const edit = (n: string) => o.layers?.[n] ?? o.layers?.[roleOf(glyph.id, n)];
   const has = new Set<string>(partsOf(layers)), mo = o.motion ?? null; if (mo) layers = isolate(layers, clean(glyph.shape), mo, uid, has);
   const live = mo ? resolveTracks(mo, has) : [], pose: Pose | null = mo && o.time !== undefined ? poseAt(mo, has, o.time) : null;
   const css = mo && !pose ? motionCss(mo, has, uid, { trigger: o.trigger }) : '';
   const drawn = pose?.all?.draw;
-  let body = layers.filter((l) => !o.layers?.[l.name]?.hidden).map((l) => {
-    const op = o.layers?.[l.name]?.opacity;
+  let body = layers.filter((l) => !edit(l.name)?.hidden).map((l) => {
+    const op = edit(l.name)?.opacity;
     let mk = l.markup;
     if (drawn !== undefined) mk = dashed(mk, drawn);
     if (pose) mk = mk.replace(new RegExp(`<g class="${uid}-([bsdofg]\\d+)">(<path[^>]*/>)</g>`, 'g'), (_, n: string, p: string) => `<g${poseAttrs(pose[n], originOf(live, n, mo!))}>${pose[n]?.draw !== undefined ? dashed(p, pose[n]!.draw!) : p}</g>`);

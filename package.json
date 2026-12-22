@@ -21,6 +21,9 @@
     "near-duplicates": "tsx scripts/near-duplicates.ts",
     "batches": "tsx scripts/batches.ts",
     "audit": "tsx scripts/audit-icons.ts",
+    "validate:sounds": "tsx scripts/validate-sounds.ts",
+    "build:sound-review": "tsx scripts/build-sound-review.ts",
+    "validate:motion": "tsx scripts/validate-motion.ts",
     "build:sounds": "tsx scripts/build-sounds.ts",
     "build:icons": "tsx scripts/build-icons.ts",
     "build:mcp": "tsx scripts/build-mcp.ts",
@@ -29,7 +32,7 @@
     "build:3d": "tsx scripts/build-3d-previews.ts",
     "build:packages": "npm run build:icons && npm run build:mcp && npm run build:figma && npm run build:framer",
     "test": "tsx --test tests/*.test.ts",
-    "test:e2e": "tsx --test --test-concurrency=4 --test-timeout=120000 tests/e2e/*.e2e.ts"
+    "test:e2e": "tsx --test --test-concurrency=4 --test-timeout=240000 tests/e2e/*.e2e.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

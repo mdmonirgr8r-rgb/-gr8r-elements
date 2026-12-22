@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Icon sound review</title>
+<meta name="claude:search" content="A listening page for the Gr8r Elements icon sounds. One sound plays at a time beside its icon and a plain description, and the listener approves it or rejects it with a note. White page with one large orange red player and a list of sounds. Also known as a sound audition or audio QA page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#191919,#f4f4f4);--mute:light-dark(#636363,#a8a8a8);--line:light-dark(#e6e6e6,#333);--soft:light-dark(#fff0ec,#33170f);--red:#d92d0a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:20px 16px 0}h1{margin:0;font-size:32px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
+header p{margin:10px 0 0;color:var(--mute);max-width:64ch}h2{margin:0;font-size:34px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:16px;display:flex}.bar i{display:block;background:var(--red)}.bar i+i{background:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding-bottom:48px}@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#player{background:var(--red);color:#fff;border-radius:20px;padding:24px;align-self:start}#face{display:flex;align-items:center;justify-content:center;height:clamp(130px,24vh,210px)}#face svg{width:clamp(110px,20vh,170px);height:auto}
+#player p{margin:8px 0 0;font-size:18px}#player .small{font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#player :focus-visible{outline-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}#player button{border-color:#fff;background:transparent;color:#fff}#player button.solid,#player button[aria-pressed=true]{background:#fff;color:#a82005}
+#play{flex:1 1 100%;min-height:56px;font-size:18px}#yes,#no{flex:1}
+#note{width:100%;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;padding:10px 12px;resize:vertical}label{display:block;margin-top:16px;font-size:15px}
+#icons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#icons button{display:grid;justify-items:center;gap:4px;padding:10px;font-size:13px;width:96px;line-height:1.25}#icons svg{width:32px;height:32px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}input,select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;width:100%}
+#list{margin-top:12px;max-height:min(68vh,760px);overflow-y:auto;border-top:1px solid var(--line)}@media(max-width:820px){#list{max-height:none}}
+#list button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px;text-align:start;font-weight:400}#list button[aria-current=true]{background:var(--soft)}
+#list svg{width:28px;height:28px}#list b{font-weight:500;display:block}#list span{color:var(--mute);font-size:14px}#msg{margin:12px 0 0;color:var(--ink);font-weight:500}#msg:empty{display:none}kbd{font:inherit;font-weight:600}
+</style></head><body>
+<header><h1>Icon sound review</h1><p>Listen to each sound and say whether it fits. Nothing plays until you press play, and a sound can be approved only after it has played. Your answers save as you go.</p>
+<div class="bar" aria-hidden="true"><i id="b1"></i><i id="b2"></i></div><p id="tally" role="status">Loading the sounds.</p><p id="msg" role="alert"></p></header>
+<main><section id="player" aria-label="Current sound"><div id="face"></div><h2 id="name">Loading</h2><p id="desc"></p><p id="used" class="small"></p>
+<div class="row"><button id="play" class="solid" disabled>Play</button><button id="yes" disabled>Approve</button><button id="no" disabled>Reject</button></div>
+<div class="row"><button id="prev">Previous</button><button id="next">Next</button></div>
+<label for="note">What is wrong with it, or what it should be</label><textarea id="note" rows="1"></textarea>
+<p class="small">Hear it on these icons, at the pitch each one uses</p><div id="icons"></div>
+<p class="small">Compare with the sounds closest to it</p><div id="near" class="row" style="margin-top:8px"></div></section>
+<section aria-label="All sounds"><div class="find"><input id="q" type="search" placeholder="Find an icon or a sound" aria-label="Find an icon or a sound"><select id="show" aria-label="Show"><option value="">All</option><option value="open">Waiting</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+<div class="row"><label for="vol" style="margin:0">Volume</label><input id="vol" type="range" min="0" max="100" value="70" style="flex:1;padding:0;accent-color:var(--red);border:0"><button id="copy">Copy results</button></div>
+<div id="list"></div><p style="color:var(--mute);font-size:15px">Keys: <kbd>space</kbd> plays, <kbd>A</kbd> approves, <kbd>R</kbd> rejects, <kbd>arrows</kbd> move.</p></section></main>
+<script>{
+const $=i=>document.getElementById(i),title=s=>s[0].toUpperCase()+s.slice(1).replace(/-/g,' '),raw={},ready={},heard=new Set();let S=[],I=[],V={},at=0,list=[],db=null,ctx,gain,node,token=0;
+const say=t=>{$('msg').textContent=t};
+const node_=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+const art=svg=>{const t=document.createElement('template');t.innerHTML=svg;return t.content.firstElementChild};// Drawn by the build script, not by people.
+async function play(id,rate=1){const mine=++token;try{ctx??=new AudioContext();if(!gain){gain=ctx.createGain();gain.connect(ctx.destination)}gain.gain.value=($('vol').value/100)**2;await ctx.resume();
+ ready[id]??=await ctx.decodeAudioData(Uint8Array.from(atob(raw[id]),c=>c.charCodeAt(0)).buffer);if(mine!==token)return;try{node?.stop()}catch{}node=ctx.createBufferSource();node.buffer=ready[id];node.playbackRate.value=rate;node.connect(gain);node.start();heard.add(id);say('');if(cur()?.id===id)$('yes').disabled=false}catch{say('This browser did not play the sound. Press play again, and check that the device is not muted.')}}
+const cur=()=>S.find(s=>s.id===list[at])||null;
+function filter(keep){const q=$('q').value.trim().toLowerCase(),f=$('show').value,hit=q?new Set(I.filter(x=>x[0].toLowerCase().includes(q)).map(x=>x[1])):null,was=keep??list[at];
+ list=S.filter(s=>(!q||s.id.includes(q.replace(/ /g,'-'))||s.note.toLowerCase().includes(q)||hit.has(s.id))&&(!f||(f==='open'?!V[s.id]?.verdict:V[s.id]?.verdict===f))).map(s=>s.id);at=Math.max(0,list.indexOf(was));draw();show()}
+function draw(){$('list').replaceChildren(...list.map((id,i)=>{const s=S.find(x=>x.id===id),b=node_('button'),t=node_('div');t.append(node_('b',title(id)),node_('span',s.note));b.dataset.id=id;b.append(art(s.icons[0].svg),t,node_('span',label(id)));b.onclick=()=>{at=i;show();play(id)};return b}));if(!list.length)$('list').append(node_('p','No sound matches.'))}
+const label=id=>({approved:'Approved',rejected:'Rejected'})[V[id]?.verdict]||'';
+function tally(){const a=S.filter(s=>V[s.id]?.verdict==='approved').length,r=S.filter(s=>V[s.id]?.verdict==='rejected').length;$('tally').textContent=`${a} approved, ${r} rejected, ${S.length-a-r} waiting, of ${S.length} sounds`;$('b1').style.width=a/S.length*100+'%';$('b2').style.width=r/S.length*100+'%'}
+function show(){const s=cur();for(const b of ['play','yes','no'])$(b).disabled=!s||!raw[s.id];if(s&&!heard.has(s.id))$('yes').disabled=true;// Approval needs a listen.
+ $('prev').disabled=at<1;$('next').disabled=at>=list.length-1;for(const b of $('list').querySelectorAll('button')){const on=b.dataset.id===s?.id;b.setAttribute('aria-current',on);if(on&&innerWidth>820)b.scrollIntoView({block:'nearest'})}if(!s)return;
+ $('face').replaceChildren(art(s.icons[0].svg));$('name').textContent=title(s.id);$('desc').textContent=s.note+'.';$('used').textContent=`Used by ${s.count.toLocaleString('en')} ${s.count===1?'icon':'icons'}${s.state.length?`. State sound for ${s.state.join('; ')}`:''}.`;
+ $('yes').setAttribute('aria-pressed',V[s.id]?.verdict==='approved');$('no').setAttribute('aria-pressed',V[s.id]?.verdict==='rejected');if(document.activeElement!==$('note'))$('note').value=V[s.id]?.note||'';
+ $('icons').replaceChildren(...s.icons.map(i=>{const b=node_('button');b.append(art(i.svg),node_('span',i.name));b.onclick=()=>play(s.id,i.rate);return b}));$('near').replaceChildren(...s.near.map(n=>{const b=node_('button',title(n));b.onclick=()=>play(n);return b}));tally()}
+const chain={};
+function save(id,part){const v=V[id]={...V[id],...part,at:new Date().toISOString()};try{localStorage.setItem('gr8r-sounds',JSON.stringify(V))}catch{}
+ if(!db){say('Answers are kept in this browser only for now. Use Copy results before you close the page.');return}
+ chain[id]=(chain[id]||Promise.resolve()).then(()=>db.doc('verdicts/'+id).set({verdict:v.verdict||null,note:v.note||'',at:v.at})).then(()=>say(''),()=>say('That answer did not save. Check your connection and press it again.'))}
+function mark(v){const s=cur();if(!s||!raw[s.id]||(v==='approved'&&!heard.has(s.id)))return;const same=V[s.id]?.verdict===v;save(s.id,{verdict:same?null:v});const l=[...$('list').children].find(b=>b.dataset.id===s.id);if(l)l.lastChild.textContent=label(s.id);if(same||v==='rejected'||at>=list.length-1){show();if(!same&&v==='rejected')$('note').focus()}else go(1)}
+function go(d){const n=at+d;if(n<0||n>=list.length)return;at=n;show();play(list[at])}
+$('play').onclick=()=>cur()&&play(cur().id);$('yes').onclick=()=>mark('approved');$('no').onclick=()=>mark('rejected');$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('q').oninput=()=>filter();$('show').onchange=()=>filter();$('vol').oninput=()=>{if(gain)gain.gain.value=($('vol').value/100)**2};
+let wait,pend;const flush=()=>{clearTimeout(wait);if(pend){save(pend.id,{note:pend.note});pend=null}};$('note').oninput=()=>{const id=cur()?.id;if(!id)return;pend={id,note:$('note').value};clearTimeout(wait);wait=setTimeout(flush,600)};$('note').onblur=flush;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(Object.fromEntries(S.filter(s=>V[s.id]?.verdict).map(s=>[s.id,V[s.id]])),null,1));say('Results copied.')}catch{say('This browser did not allow copying.')}};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),f={a:()=>mark('approved'),r:()=>mark('rejected'),arrowright:()=>go(1),arrowdown:()=>go(1),arrowleft:()=>go(-1),arrowup:()=>go(-1)};if(k===' '&&e.target.tagName!=='BUTTON')f[' ']=()=>$('play').click();if(f[k]){e.preventDefault();f[k]()}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',S.map(s=>({Sound:title(s.id),Description:s.note,Icons:s.count,Verdict:label(s.id)||'Waiting',Note:V[s.id]?.note||''}))));
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+(async()=>{try{[S,I]=await Promise.all([get('sounds.json'),get('icons.json')]);try{V=JSON.parse(localStorage.getItem('gr8r-sounds'))||{}}catch{}filter();for(const[i,b]of await get('audio.json'))raw[i]=b;show()}catch{say('The sounds did not load. Reload the page to try again.');return}
+ db=await window.claude?.use?.('db').catch(()=>null)??null;if(!db)return say('Answers are kept in this browser only. Use Copy results before you close the page.');
+ let first=true;db.collection('verdicts').limit(1000).onSnapshot(s=>{for(const d of s.docs){const v=d.data();if(!V[d.id]||(V[d.id].at||'')<=(v.at||''))V[d.id]={...v}}if(first&&!s.metadata?.fromCache){first=false;const has=new Set(s.docs.map(d=>d.id));for(const id of Object.keys(V))if(!has.has(id)&&S.some(x=>x.id===id))save(id,{});filter()}else{for(const b of $('list').querySelectorAll('button'))b.lastChild.textContent=label(b.dataset.id);show()}},()=>say('Saved answers could not be read. Reload the page to try again.'))})();
+}</script></body></html>

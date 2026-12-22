@@ -10,7 +10,6 @@ const WANT: Record<string, string> = {
   place: 'home building store bank hospital school hotel factory warehouse garage map-pin landmark castle tent barn cottage skyscraper parking bridge greenhouse dome pagoda silo door',
   vehicle: 'car taxi bus train tram truck plane ship bicycle scooter sailboat submarine tractor camper-van ambulance excavator bulldozer cargo-ship rocket hot-air-balloon shipping-container',
   product: 'cart bag basket gift coffee pizza burger cake wine beer apple bread ice-cream donut egg tshirt sneaker dress jacket cap handbag ring sofa bed desk-lamp plant-pot umbrella suitcase backpack pill medicine-bottle syringe trophy medal dice soccer-ball basketball guitar wrench hammer toolbox paint-bucket candle frying-pan cooking-pot',
-  living: 'paw cat fish tree leaf flower sprout bird cow pig heart',
 };
 const N = 48, out: Record<string, string[]> = {}, skipped: string[] = [];
 const want = new Map(Object.entries(WANT).flatMap(([k, l]) => l.split(' ').map((id) => [id, k])));

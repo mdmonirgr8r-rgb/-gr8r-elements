@@ -1,6 +1,6 @@
 # @gr8rstudio/icons
 
-10,508 icons in 13 styles as React components. Typed, tree-shakeable, server-safe, with optional motion.
+10,451 icons in 13 styles as React components. Typed, tree-shakeable, server-safe, with optional motion.
 
 ```tsx
 import { Folder } from '@gr8rstudio/icons';

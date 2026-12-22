@@ -40,6 +40,7 @@ export async function ingest(db: Db, force = false) {
     await q(`delete from icons where not (id = any($1))`, [GLYPHS.map((g) => g.id)]);
     await q(`insert into meta values ('icons_hash',$1) on conflict (key) do update set value = excluded.value`, [hash]);
   });
+  await db.exec('analyze icons'); // The planner still remembers an empty table after a bulk load.
   return { changed: true, count: GLYPHS.length };
 }
 const g = globalThis as unknown as { __lumoraDb?: Promise<Db> };

@@ -157,6 +157,8 @@ export const MOVES: Record<string, Move> = {
   'blink-p': { label: 'blinks', category: 'Hover', ms: 700, rest: .6, make: (c) => at(who(c), 'scaleY', [[0, 1], [.4, .35], [.75, 1.050], [1, 1]], mid(c.box)), fallback: SETTLE },
   'turn-s': { label: 'unlocks', category: 'Transform', ms: 950, rest: .45, make: (c) => at(who(c), 'rotate', [[0, 0], [.4, 38], [.6, 38], [1, 0]], mid(c.box)), fallback: SETTLE },
   'lift-p': { label: 'lifts', category: 'Transform', ms: 1300, rest: .3, make: (c) => at(who(c), 'y', [[0, 0], [.35, -1.900], [.55, -1.900], [.85, .3], [1, 0]]), fallback: SETTLE },
+  'float-p': { label: 'floats', category: 'Loop', ms: 2600, rest: 0, make: (c) => at(who(c), 'y', [[0, 0], [.5, -1.400], [1, 0]]), fallback: SETTLE },
+  'fill-p': { label: 'charges', category: 'Loading', ms: 1400, rest: .3, make: (c) => at(c.t.slice(-1), 'scaleX', [[0, 1], [.05, .1], [.75, 1], [1, 1]], [r2(c.t[c.t.length - 1].box.x0), r2(c.box.cy)]), fallback: SETTLE },
   half: { label: 'turns over', category: 'Rotate', ms: 1600, ease: IO, rest: .35, make: (c) => at(who(c), 'rotate', [[0, 0], [.35, 180], [.6, 180], [1, 360]], mid(c.box)), fallback: SETTLE },
   fly: { label: 'flies', category: 'Transform', ms: 1000, rest: .4, make: () => [...at('all', 'x', [[0, 0], [.45, 7], [.46, -7], [1, 0]]), ...at('all', 'y', [[0, 0], [.45, -7], [.46, 7], [1, 0]]), ...at('all', 'opacity', [[0, 1], [.4, 0], [.55, 0], [.85, 1], [1, 1]])] },
 };

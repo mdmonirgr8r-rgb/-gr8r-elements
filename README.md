@@ -8,7 +8,7 @@ An icon library, editor and set of creative assets in one workspace. Next.js, Re
 
 | Area | What works |
 | --- | --- |
-| Icons | 10,508 icons in 70 categories and 13 styles, 136,604 SVG assets. 846 are original drawings, 5,521 set a symbol inside an object, such as a tooth in a calendar, and 4,141 add a status to a drawing, such as a locked folder. |
+| Icons | 10,451 icons in 77 categories and 13 styles, 135,863 SVG assets. 943 are original drawings, 5,461 set a symbol inside an object, such as a tooth in a calendar, and 4,047 add a status to a drawing, such as a locked folder. |
 | Search | Names, meanings, typos and a sketch pad |
 | Studio | Layers, color, gradient, stroke, effects, presets, undo and redo |
 | Motion | Every icon has its own motion. 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
@@ -44,7 +44,9 @@ npm run qa
 
 This starts the app and opens `/qa`, a review page for every icon. Each one shows the artwork at rest and in motion, four sizes, all 13 styles, its sound, its layers and its SVG checks. Space plays, arrows move, P passes, 1 to 3 flag artwork, sound or motion. "One icon per sound" shortens the listening pass to about 300 steps. Export saves the results as JSON. The page is not served by `npm run dev`, `npm start` or a deployment.
 
-`npm run batches` validates the library in batches of 250 and saves `docs/library-progress.json` after each one, so it resumes if stopped. `npm run near-duplicates` compares every icon with every other. `npm run audit` writes the counts to `docs/icon-audit.md`. Earlier findings are in `docs/qa-report.md`.
+`npm run batches` validates the library in batches of 250 and saves `ICON_BUILD_MANIFEST.json` after each one, so it resumes if stopped. `npm run near-duplicates` compares every icon with every other. `npm run audit` writes the counts to `ICON_AUDIT_REPORT.md`. Earlier findings are in `docs/qa-report.md`.
+
+`npm run validate:sounds` measures every sound file and `npm run validate:motion` checks every animation. Both write a JSON report beside this file. `npm run build:sound-review` builds a page where a person hears each sound and approves or rejects it. Save its results as `docs/sound-approvals.json` and run `npm run validate:sounds` again to record them.
 
 ## Deploy a demo to Vercel
 
