@@ -22,6 +22,7 @@
     "batches": "tsx scripts/batches.ts",
     "audit": "tsx scripts/audit-icons.ts",
     "validate:sounds": "tsx scripts/validate-sounds.ts",
+    "release:check": "tsx scripts/release-check.ts",
     "build:sound-review": "tsx scripts/build-sound-review.ts",
     "validate:motion": "tsx scripts/validate-motion.ts",
     "build:sounds": "tsx scripts/build-sounds.ts",

@@ -1,11 +1,29 @@
+# Dependencies and builds
 node_modules
 .next
-.data
+out
 *.tsbuildinfo
-.env
-.env.local
 next-env.d.ts
-test-results
 packages/*/dist
 plugins/figma/dist
+
+# Local data and test output
+.data
+coverage
+test-results
+playwright-report
 .tmp-test-*
+*.log
+
+# Secrets. Only the empty example is tracked
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tools and system files
+.vercel
+.DS_Store
+.idea
+.vscode

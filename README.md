@@ -48,13 +48,9 @@ This starts the app and opens `/qa`, a review page for every icon. Each one show
 
 `npm run validate:sounds` measures every sound file and `npm run validate:motion` checks every animation. Both write a JSON report beside this file. `npm run build:sound-review` builds a page where a person hears each sound and approves or rejects it. Save its results as `docs/sound-approvals.json` and run `npm run validate:sounds` again to record them.
 
-## Deploy a demo to Vercel
+## Deployment
 
-```bash
-npx vercel --prod
-```
-
-Give the project a new name when asked. Without `DATABASE_URL` the demo keeps accounts and collections in temporary storage, so they reset. Everything that runs in the browser works normally.
+Nothing deploys from this repository yet. `vercel.json` turns off automatic deployments, and the Vercel build runs `npm run release:check` first, which fails until a person has approved every sound. GitHub runs the checks in `.github/workflows/ci.yml` on each push and publishes nothing. The steps to go live are in `DEPLOYMENT_REPORT.md`.
 
 ## Go live
 

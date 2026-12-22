@@ -5,7 +5,7 @@ Status on 22 December 2026: **not deployed. There is no live address.**
 ## What stops it
 
 1. **Sound approval.** The brief allows deployment only after a person has approved the sounds. 0 of 309 are approved.
-2. **No GitHub repository.** This project has no Git remote, no GitHub workflow and no Vercel configuration. None of the repositories or Vercel projects in the account is named for Gr8r Elements, and pushing into another product's repository would overwrite it.
+2. **No Vercel project.** The project is not connected to Vercel yet. Use a new project so no other product is overwritten.
 
 ## What the live site also needs
 
@@ -23,12 +23,18 @@ Status on 22 December 2026: **not deployed. There is no live address.**
 | Automated tests | 74 of 74 pass |
 | Production build | Passes |
 | Icons, sounds and motion in the build | Yes |
-| Repository and branch confirmed | No, see above |
-| Pushed, deployed, checked live | No |
+| Repository and branch | `gr8r-elements`, branch `main`, private |
+| Deployed and checked live | No |
 
-## Steps once both are cleared
+## Set up and waiting
 
-1. Create the repository `gr8r-elements` and push `main`. No force push.
-2. Import it in Vercel as a new project named `gr8r-elements`. Do not reuse `gr8r-studio` or `gr8rstudio`.
+- `.github/workflows/ci.yml` runs type checks, tests, the build and the icon validators on each push. It publishes nothing.
+- `vercel.json` turns off automatic deployments. The Vercel build also runs `npm run release:check`, so a manual deployment fails too while any sound is waiting.
+
+## Steps to go live
+
+1. Finish the sound review. Save the results as `docs/sound-approvals.json` and run `npm run release:check`. It must pass.
+2. Import `gr8r-elements` in Vercel as a new project. Do not reuse `gr8r-studio` or `gr8rstudio`.
 3. Set `DATABASE_URL` and `APP_URL`, then run `npm run ingest` once.
-4. Check on the live address: icon count 10,451, categories, sound files, the Motion switch, copy, export, console errors and failed requests.
+4. Remove the `git` block from `vercel.json` and push to `main`.
+5. Check on the live address: icon count 10,451, categories, sound files, the Motion switch, copy, export, console errors and failed requests.
