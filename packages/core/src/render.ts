@@ -203,7 +203,9 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Glass-Plate', 'secondary', G(`${hasS ? `<g transform="translate(0 .7)"${blur('drop', .7)}>${P(front, dark(c1, .4), ' opacity=".28"')}</g>` : ''}<g${cl}><path d="${front}" fill="#fff" fill-rule="evenodd" data-ink=""/><g${bl}>${behind}</g><path d="${front}" fill="${ink('Glass-Plate', wash)}" fill-rule="evenodd" data-ink=""/></g>`, cutTop()));
       add('Highlight', 'secondary', G(`<g${cl}>${S(front, ink('Highlight', rim), 1.3)}</g>`, cutTop()));
       add('Secondary-Shape', 'secondary', nested && G(F(q.s!, ink('Secondary-Shape', lin('inset', '#ffffff', '#ffffff', 45, 1, .72)), .4), cutTop()));
-      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', q.x ? dark(c1, .25) : '#ffffff')) : '') + (q.f ? P(q.f, ink('Details', q.x ? dark(c1, .25) : '#ffffff')) : ''), cutTop()));
+      // White marks belong on the plate. The plate has no outline to cover round line ends, so keep them inside it.
+      const marks = (q.d ? S(q.d, ink('Details', q.x ? dark(c1, .25) : '#ffffff')) : '') + (q.f ? P(q.f, ink('Details', q.x ? dark(c1, .25) : '#ffffff')) : '');
+      add('Details', 'detail', (q.d || q.f) && G(q.x ? marks : `<g${clip('marks', q.b!, q.s ? `<path d="${q.s}"/>` : '')}>${marks}</g>`, cutTop()));
       if (q.k && q.o) { layers[0].markup = layers[0].markup.replace(S(q.o, ink('Accent', hasS ? dark(c1, .1) : c1), sw * 1.35), ''); add('Accent', 'detail', S(q.o, ink('Accent', dark(c1, .1)), sw * 1.35)); }
     }
   } else if (style === 'soft') {
