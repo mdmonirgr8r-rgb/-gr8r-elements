@@ -1,0 +1,1 @@
+{ "name": "@lumora/mcp-server", "version": "1.0.0", "description": "Model Context Protocol server for the LUMORA icon library", "type": "module", "bin": { "lumora-mcp": "./dist/stdio.js" }, "files": ["dist", "README.md"], "engines": { "node": ">=20" } }

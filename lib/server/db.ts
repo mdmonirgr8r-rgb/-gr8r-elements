@@ -1,0 +1,56 @@
+import { readFile } from 'node:fs/promises';
+import { mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { GLYPHS, type Glyph } from '@lumora/core';
+
+type Row = Record<string, unknown>;
+export interface Db { q<T = Row>(sql: string, params?: unknown[]): Promise<T[]>; tx<T>(fn: (q: Db['q']) => Promise<T>): Promise<T>; exec(sql: string): Promise<void> }
+
+async function connect(): Promise<Db> {
+  if (process.env.DATABASE_URL) {
+    const { Pool } = (await import('pg')).default;
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+    return {
+      q: async <T,>(s: string, p: unknown[] = []) => (await pool.query(s, p)).rows as T[],
+      exec: async (s) => { await pool.query(s); },
+      tx: async (fn) => { const c = await pool.connect(); try { await c.query('begin'); const r = await fn(async <T,>(s: string, p: unknown[] = []) => (await c.query(s, p)).rows as T[]); await c.query('commit'); return r; } catch (e) { await c.query('rollback'); throw e; } finally { c.release(); } },
+    };
+  }
+  const { PGlite } = await import('@electric-sql/pglite');
+  const dir = process.env.LUMORA_DATA ?? join(process.cwd(), '.data');
+  mkdirSync(dir, { recursive: true });
+  const pg = await PGlite.create(join(dir, 'pg'));
+  return {
+    q: async <T,>(s: string, p: unknown[] = []) => (await pg.query<T>(s, p as never[])).rows,
+    exec: async (s) => { await pg.exec(s); },
+    tx: (fn) => pg.transaction((t) => fn(async <T,>(s: string, p: unknown[] = []) => (await t.query<T>(s, p as never[])).rows)) as Promise<never>,
+  };
+}
+const fingerprint = () => createHash('sha256').update(JSON.stringify(GLYPHS)).digest('hex');
+/** Load the authored library into Postgres. Runs only when the source geometry changed. */
+export async function ingest(db: Db, force = false) {
+  const hash = fingerprint(), [m] = await db.q<{ value: string }>(`select value from meta where key = 'icons_hash'`);
+  if (!force && m?.value === hash) return { changed: false, count: GLYPHS.length };
+  await db.tx(async (q) => {
+    for (const g of GLYPHS) await q(`insert into icons (id,name,category,tags,keywords,description,shape,anim,sound,version,kind,base) values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12)
+      on conflict (id) do update set name=excluded.name,category=excluded.category,tags=excluded.tags,keywords=excluded.keywords,description=excluded.description,shape=excluded.shape,anim=excluded.anim,sound=excluded.sound,version=excluded.version,kind=excluded.kind,base=excluded.base`,
+      [g.id, g.name, g.category, g.tags, g.keywords, g.description, JSON.stringify(g.shape), g.anim, g.sound, g.version, g.kind, g.base ?? null]);
+    await q(`delete from icons where not (id = any($1))`, [GLYPHS.map((g) => g.id)]);
+    await q(`insert into meta values ('icons_hash',$1) on conflict (key) do update set value = excluded.value`, [hash]);
+  });
+  return { changed: true, count: GLYPHS.length };
+}
+const g = globalThis as unknown as { __lumoraDb?: Promise<Db> };
+export function getDb(): Promise<Db> {
+  return (g.__lumoraDb ??= (async () => { const db = await connect(); await db.exec(await readFile(join(process.cwd(), 'db/schema.sql'), 'utf8')); await ingest(db); return db; })().catch((e) => { g.__lumoraDb = undefined; throw e; }));
+}
+export const q = async <T = Row,>(sql: string, params: unknown[] = []) => (await getDb()).q<T>(sql, params);
+let cache: { at: number; list: Glyph[] } | null = null;
+/** Icons as stored in the database, cached for a minute. */
+export async function dbIcons(): Promise<Glyph[]> {
+  if (cache && Date.now() - cache.at < 60_000) return cache.list;
+  const rows = await q<Glyph>(`select id,name,category,tags,keywords,description,shape,anim,sound,version,kind,base from icons order by kind desc, category, id`);
+  cache = { at: Date.now(), list: rows.map((r) => ({ ...r, base: r.base ?? undefined })) };
+  return cache.list;
+}

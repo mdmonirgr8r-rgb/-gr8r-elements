@@ -1,0 +1,57 @@
+{
+  "name": "lumora",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "ingest": "tsx scripts/ingest.ts",
+    "plan": "tsx scripts/set-plan.ts",
+    "build:sounds": "tsx scripts/build-sounds.ts",
+    "build:icons": "tsx scripts/build-icons.ts",
+    "build:mcp": "tsx scripts/build-mcp.ts",
+    "build:figma": "tsx scripts/build-figma.ts",
+    "build:framer": "tsx scripts/build-framer.ts",
+    "build:3d": "tsx scripts/build-3d-previews.ts",
+    "build:packages": "npm run build:icons && npm run build:mcp && npm run build:figma && npm run build:framer",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "tsx --test --test-concurrency=1 tests/e2e/*.e2e.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "fflate": "^0.8.4",
+    "geist": "^1.10.0",
+    "gifenc": "^1.0.3",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.143.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "lottie-web": "^5.13.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

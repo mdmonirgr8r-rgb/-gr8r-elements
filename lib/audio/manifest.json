@@ -1,0 +1,229 @@
+{
+ "hover": {
+  "glass-chime": 540,
+  "pixel-tick": 44,
+  "layered-tap": 190,
+  "line-tick": 70,
+  "object-spatial": 440,
+  "motion-swish": 190,
+  "soft-hover": 110,
+  "bell-ring": 710,
+  "heart-beat": 340,
+  "camera-shutter": 102,
+  "lock-click": 128,
+  "paper-slide": 170,
+  "water-drop": 240
+ },
+ "packs": {
+  "soft": {
+   "hover": [
+    60,
+    182
+   ],
+   "click": [
+    332,
+    199
+   ],
+   "select": [
+    621,
+    271
+   ],
+   "deselect": [
+    982,
+    254
+   ],
+   "copy": [
+    1326,
+    320
+   ],
+   "favorite": [
+    1736,
+    404
+   ],
+   "collection": [
+    2230,
+    318
+   ],
+   "animation": [
+    2638,
+    272
+   ],
+   "download": [
+    3000,
+    407
+   ],
+   "export": [
+    3497,
+    575
+   ]
+  },
+  "minimal": {
+   "hover": [
+    60,
+    36
+   ],
+   "click": [
+    186,
+    42
+   ],
+   "select": [
+    318,
+    103
+   ],
+   "deselect": [
+    511,
+    97
+   ],
+   "copy": [
+    698,
+    130
+   ],
+   "favorite": [
+    918,
+    192
+   ],
+   "collection": [
+    1200,
+    139
+   ],
+   "animation": [
+    1429,
+    150
+   ],
+   "download": [
+    1669,
+    206
+   ],
+   "export": [
+    1965,
+    330
+   ]
+  },
+  "digital": {
+   "hover": [
+    60,
+    42
+   ],
+   "click": [
+    192,
+    49
+   ],
+   "select": [
+    331,
+    111
+   ],
+   "deselect": [
+    532,
+    104
+   ],
+   "copy": [
+    726,
+    140
+   ],
+   "favorite": [
+    956,
+    204
+   ],
+   "collection": [
+    1250,
+    148
+   ],
+   "animation": [
+    1488,
+    150
+   ],
+   "download": [
+    1728,
+    217
+   ],
+   "export": [
+    2035,
+    345
+   ]
+  },
+  "glass": {
+   "hover": [
+    60,
+    348
+   ],
+   "click": [
+    498,
+    381
+   ],
+   "select": [
+    969,
+    469
+   ],
+   "deselect": [
+    1528,
+    436
+   ],
+   "copy": [
+    2054,
+    550
+   ],
+   "favorite": [
+    2694,
+    666
+   ],
+   "collection": [
+    3450,
+    532
+   ],
+   "animation": [
+    4072,
+    438
+   ],
+   "download": [
+    4600,
+    653
+   ],
+   "export": [
+    5343,
+    885
+   ]
+  },
+  "studio": {
+   "hover": [
+    60,
+    204
+   ],
+   "click": [
+    354,
+    223
+   ],
+   "select": [
+    667,
+    297
+   ],
+   "deselect": [
+    1054,
+    278
+   ],
+   "copy": [
+    1422,
+    350
+   ],
+   "favorite": [
+    1862,
+    438
+   ],
+   "collection": [
+    2390,
+    346
+   ],
+   "animation": [
+    2826,
+    294
+   ],
+   "download": [
+    3210,
+    439
+   ],
+   "export": [
+    3739,
+    615
+   ]
+  }
+ }
+}
