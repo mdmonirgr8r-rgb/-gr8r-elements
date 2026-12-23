@@ -5,7 +5,7 @@ export function setup(extra?: () => Promise<Record<string, string>>) {
   const x = { base: '', browser: null as any, errors: [] as string[], page: async (o: object = {}) => {
     const ctx = await x.browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...o }); ctx.setDefaultTimeout(8000);
     await ctx.addInitScript(() => { const w = window as any; w.__ctx = 0; w.__plays = 0; const A = window.AudioContext; window.AudioContext = class extends A { constructor(o?: AudioContextOptions) { super(o); w.__ctx++; } }; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a: any) { w.__plays++; return s.apply(this, a); }; });
-    const p = await ctx.newPage(); p.on('pageerror', (e: Error) => x.errors.push(`${p.url()} ${e.message}`)); p.on('console', (m: any) => { if (m.type() === 'error' && !/status of (4|503)/.test(m.text())) x.errors.push(`${p.url()} ${m.text()}`); });
+    await ctx.addInitScript('globalThis.__name = (f) => f'); const p = await ctx.newPage(); p.on('pageerror', (e: Error) => x.errors.push(`${p.url()} ${e.message}`)); p.on('console', (m: any) => { if (m.type() === 'error' && !/status of (4|503)/.test(m.text())) x.errors.push(`${p.url()} ${m.text()}`); });
     const go = p.goto.bind(p); p.goto = (u: string, q?: object) => go(x.base + u, { waitUntil: 'networkidle', ...q }); return p;
   } };
   let s: Awaited<ReturnType<typeof serve>>;

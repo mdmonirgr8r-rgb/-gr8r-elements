@@ -1,6 +1,6 @@
 # Email Studio
 
-Email Studio lives inside Marketing. It designs emails, checks them, exports them, and hands them to a sending platform that the person has connected. It never delivers email itself.
+Email Studio designs emails, checks them, exports them, and hands campaigns to a sending platform that the person has connected. The only email it can send itself is a test to the confirmed address of the signed in person.
 
 ## Map
 
@@ -14,10 +14,12 @@ Email Studio lives inside Marketing. It designs emails, checks them, exports the
 | Document | `lib/email/schema.ts` (Zod), `ops.ts` (every change), `look.ts` (defaults, measurements, dark mode) |
 | Output | `mjml.ts` to `render.ts` to HTML, `text.ts`, `export.ts`, `handoff.ts` (Figma, tokens, Framer), `countdown.ts` |
 | Merge tags | `tags.ts`, one dialect per platform |
-| Checks | `validate.ts` |
+| Checks | `validate.ts` (in the browser), `check.ts` (adds size and sample texts), `claims.ts` (numbers an AI added) |
+| Storage | `lib/server/db.ts` (database and migrations), `files.ts` (images), `lib/client/recovery.ts` (copy in the browser) |
+| Own test emails | `lib/server/mail.ts`, domain check in `domain.ts`, link check in `links.ts` |
 | Templates | `lib/email/templates/a.ts` to `e.ts`, catalog in `meta.ts` |
 | Server | `lib/server/email.ts`, `connections.ts`, `campaigns.ts`, `send/`, `ai/`, `mcp/email.ts`, `mcp-client.ts`, `oauth.ts`, `secrets.ts`, `net.ts` |
-| Tables | The second half of `db/schema.sql` |
+| Tables | The second half of `db/schema.sql`, later changes in `db/migrations` |
 
 ## The document
 
@@ -33,7 +35,17 @@ Any Google font can be used as `g:Font Name:sans`, `serif` or `mono`. The last p
 
 ## The workspace
 
-`components/email/nav.tsx` frames every page of Marketing except the editor. All, Recent and Drafts are one screen, `pages/designs.tsx`. A draft is an email without a sent, sending or scheduled campaign. A collection is a name on an email, so it exists as long as an email is in it.
+`components/email/nav.tsx` frames the nine pages: Overview, Emails, Templates, Collections, Brand kit, Saved blocks, Assets, Campaigns and Connections. AI Studio joins them once an AI is connected. Social graphics is a page of its own at `/graphics`. `next.config.ts` redirects every older address.
+
+Emails is one list with filters. A draft is an email without a sent, sending or scheduled campaign. Deleted emails stay in the trash for 30 days. A collection is a row of its own with an optional brand kit, so it can be empty. Its name is also kept on its emails and images.
+
+A saved block is added as a linked copy by default. The section then carries `link: { id, rev, at }`. Nothing changes in other emails until a person chooses Update everywhere. That writes the block and every linked email in one transaction, and each email keeps its old state as a version.
+
+## Saving
+
+A save is a database transaction that writes the email and its version, and it counts only when `rev` matches. The editor says Saved after the server has confirmed that. Until then a copy of the work is in IndexedDB. When a save fails, a banner stays until it works, with Try again and Save as new email. When the page is opened again and the copy is newer than the server, the person chooses between the two.
+
+On a host without `DATABASE_URL` every route that would write answers 503 with the code `storage`. Nothing falls back to the disk of the server, which hosts empty at any time.
 
 ## The editor
 
@@ -97,13 +109,15 @@ People connect their own key. Supported are OpenAI (Responses API), Anthropic (o
 
 ## MCP, both directions
 
-**Our server** is `/api/mcp/email`, Streamable HTTP, 22 tools. It accepts an API key or OAuth 2.1 with PKCE and dynamic client registration, which Claude and ChatGPT on the web use. It needs Pro. No tool can send email. Campaigns can only be read. `delete_block` answers with what it would delete until it is called again with `confirm: true`. Single tools can be turned off under Integrations, and an app then does not see them. Every call is written to the activity list.
+**Our server** is `/api/mcp/email`, Streamable HTTP, 22 tools. It accepts an API key or OAuth 2.1 with PKCE and dynamic client registration, which Claude and ChatGPT on the web use. It needs Pro. No tool can send email. Campaigns can only be read. `delete_block` answers with what it would delete until it is called again with `confirm: true`. Single tools can be turned off under Connections, and an app then does not see them. Every call is written to the activity list.
 
-**Outside servers** are added under Integrations with no sign in, a token, a header or OAuth. Tools are discovered on connect. Read only tools start switched on, others off. A tool that can change something asks for permission on every call, and the answer is only accepted from the signed in owner.
+**Outside servers** are added under Connections with no sign in, a token, a header or OAuth. Tools are discovered on connect. Read only tools start switched on, others off. A tool that can change something asks for permission on every call, and the answer is only accepted from the signed in owner.
 
 ## Test emails
 
-A test is filled in, reviewed and then sent through the person's own platform. Free accounts can test to their own address only, Pro to five addresses. When `MAIL_RESEND_KEY` and `MAIL_FROM` are set, the account address has to be confirmed with a six digit code first.
+A test is filled in, reviewed and then sent through the person's own platform. Free accounts can test to their own address only, Pro to five addresses.
+
+With `MAIL_KEY` and `MAIL_FROM` set, Preview also has Send test, which needs no platform. It goes only to the address of the signed in account, after a six digit code confirmed it. The subject starts with [Test], merge tags show sample values, and the limit is 5 a day, 25 with Pro. The dialog shows what the provider reports: accepted, delivered, bounced or marked as spam. Without the two settings, or when the provider has not verified the sender, it says so and sends nothing.
 
 ## Sending platforms
 
@@ -144,8 +158,11 @@ Only a signed in browser session can reach these routes. API keys, MCP clients a
 | --- | --- | --- |
 | `CREDENTIALS_KEY` | In production | Seals connection keys. Without it connections are off. Keep it safe: if it changes, everyone has to connect again |
 | `APP_URL` | In production | Image addresses in sent emails, OAuth and share links |
-| `DATABASE_URL` | In production | PostgreSQL |
-| `MAIL_RESEND_KEY`, `MAIL_FROM` | Optional | Send the code that confirms an account address |
+| `DATABASE_URL` | On every host | PostgreSQL. Use two different databases for Preview and Production |
+| `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | One of the two is recommended | Uploaded images in any S3 compatible storage |
+| `BLOB_READ_WRITE_TOKEN` | | Uploaded images in Vercel Blob |
+| `ASSET_BASE_URL` | Optional | Public address of the built in images, when a CDN serves them. Default is `APP_URL` |
+| `MAIL_PROVIDER`, `MAIL_KEY`, `MAIL_FROM` | Optional | Test emails from Gr8r and the code that confirms an address. `resend` or `brevo`. The older `MAIL_RESEND_KEY` still works |
 | `OWNER_EMAIL`, `DEMO_PRO_EMAIL`, `DEMO_PRO_PASSWORD` | Testing only | Pro without a payment, see below |
 | `GR8R_STAGE` | Private staging only | `staging` turns the line above on outside local development |
 | `ALLOW_PRIVATE_HOSTS` | Never in production | Lets tests reach local stand-ins |
@@ -162,9 +179,27 @@ The Figma export is a layout tree with images. The plugin in `plugins/figma-emai
 
 The Framer export writes one section as a code component with property controls.
 
+## Backup
+
+`pg_dump` holds everything except images in S3 or Blob. Turn on versioning for the bucket.
+
+```bash
+pg_dump --no-owner --no-privileges "$DATABASE_URL" > gr8r.sql
+```
+
+```bash
+psql -v ON_ERROR_STOP=1 "$EMPTY_DATABASE_URL" < gr8r.sql
+```
+
+A test restores such a dump and reads every kind of record back.
+
+## Migrations
+
+Files in `db/migrations` run in order, once, each in a transaction, under a lock. A file that ran is never edited, because its hash is checked. Add a new number instead.
+
 ## Tests
 
-`tests/email.test.ts` covers documents, templates, rendering, tags, dark mode, exports and security helpers. `tests/e2e/email-api.e2e.ts` runs the API, all providers, all platforms, both MCP directions and OAuth against `tests/fakes.ts`. `tests/e2e/email-ui.e2e.ts` and `email-editor.e2e.ts` drive the pages, the editor and the campaign flow in Chromium and scan them with axe.
+`tests/email.test.ts` covers documents, templates, rendering, tags, dark mode, exports and security helpers. `tests/e2e/email-api.e2e.ts` runs the API, all providers, all platforms, both MCP directions and OAuth against `tests/fakes.ts`. `tests/email-export.test.ts` checks every template in every format. `tests/e2e/email-ui.e2e.ts`, `email-editor.e2e.ts`, `nine-pages.e2e.ts`, `responsive.e2e.ts` and `qa-report.e2e.ts` drive the pages, the editor and the campaign flow in Chromium and scan them with axe. `persistence.e2e.ts` needs PostgreSQL on the computer and is skipped without it. `npm run test:persistence` takes about 12 minutes: two servers, ten minutes of work, then a new build that has to find everything.
 
 ## Company marks
 
@@ -173,7 +208,8 @@ The marks in `public/email/logos` identify services that can be connected. They 
 ## Limits to know
 
 * Rate limits are counted per process. Use a shared store when running several.
-* Images are stored in the database. Move them to object storage when they grow past a few gigabytes.
+* Without S3 or Blob, images are stored in the database.
+* The domain check looks for DKIM under the names that common platforms use. A key with another name is not found, and the page says so.
 * Web fonts show in Apple Mail and some others. Gmail and Outlook use the fallback in each font stack.
 * The countdown GIF covers the first minute after opening, then stops at its last frame.
 
