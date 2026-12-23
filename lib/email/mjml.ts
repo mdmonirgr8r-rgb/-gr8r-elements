@@ -1,6 +1,6 @@
 import { fontOf, fontUrl } from './fonts';
 import { buttonOf, colWidth, fontIdOf, gutter, outerPad, gradCss, round, secBg, secPad, shades, SHADOWS, sidesOf, typeOf, type Type } from './look';
-import { paint, type Block, type Color, type EmailDoc, type Section } from './schema';
+import { paint, type Block, type Color, type EmailDoc, type Section, visible } from './schema';
 import { sanitize } from './sanitize';
 import { absMjml, cleanMjml } from './custom-mjml';
 /** Turns the document into MJML. Every value here has already passed the schema, and text is sanitized again on the way out. */
@@ -9,7 +9,7 @@ const at = (o: Record<string, string | number | undefined | false>) => Object.en
 export const esc = (s: string) => s.replace(/&(?!\w+;|#\d+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const absolute = (src: string, origin: string) => (src.startsWith('/') ? origin + src : src);
 const pads = (p: readonly number[]) => p.map((v) => `${v}px`).join(' ');
-export function toMjml(doc: EmailDoc, o: MjmlOptions): string {
+export function toMjml(doc: EmailDoc, o: MjmlOptions): string { doc = visible(doc);
   const t = doc.theme, fonts = new Set([t.body]), text = new Set<string>(), back = new Set<string>(), cell = new Set<string>(), rules = new Set<string>(), fills = new Set<string>(), outs = new Set<string>(), sizes = new Map<number, number>(), gaps = new Set<number>(), hex = (c?: Color) => paint(t, c);
   /* Classes carry the dark color itself, so one rule serves every element that ends up in it. */
   const k0 = shades(t, true, 'canvas'); let k = k0; const tag = (p: string, set: Set<string>, c: Color, d: string) => { if (!c || d === hex(c)) return ''; set.add(d); return `${p}-${d.slice(1)}`; };

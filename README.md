@@ -29,6 +29,8 @@ npm install
 npm run dev
 ```
 
+To test every Pro feature on your computer, run `npm run setup:testing -- you@example.com`, or sign in and choose Test as Pro on the account page. Production ignores both. See `docs/email-studio.md`.
+
 Open http://localhost:3000. Without `DATABASE_URL` the app uses an embedded Postgres stored in `.data`, so nothing else needs installing. Copy `.env.example` to `.env.local` to change settings.
 
 To try Pro features locally, create an account in the app, stop the server and run:

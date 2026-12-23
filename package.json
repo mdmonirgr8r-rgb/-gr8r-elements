@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "ingest": "tsx scripts/ingest.ts",
     "plan": "tsx scripts/set-plan.ts",
+    "setup:testing": "tsx scripts/setup-testing.ts",
     "qa": "tsx scripts/qa.ts",
     "hosts": "tsx scripts/pick-hosts.ts",
     "near-duplicates": "tsx scripts/near-duplicates.ts",

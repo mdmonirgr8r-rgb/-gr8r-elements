@@ -6,7 +6,7 @@ import { sound } from '@/lib/audio/manager';
 import type { Plan } from '@/lib/plans';
 export type Kind = 'icon' | 'illustration' | 'motion' | '3d' | 'avatar' | 'component' | 'palette' | 'template';
 export interface Ref { kind: Kind; id: string }
-export interface Account { id: string; email: string; name: string; plan: Plan; createdAt: string; planUntil: string | null; billing: boolean }
+export interface Account { id: string; email: string; name: string; plan: Plan; createdAt: string; planUntil: string | null; billing: boolean; testing?: boolean; canTest?: boolean }
 export interface Collection { id: string; name: string; folder: string; shareToken: string | null; items: Ref[]; updatedAt: string }
 export interface Preset { id: string; name: string; data: RenderOptions }
 export interface Toast { id: number; text: string; tone: 'ok' | 'bad' | 'plain'; action?: { label: string; href?: string; run?: () => void } }
@@ -15,7 +15,7 @@ export interface Toast { id: number; text: string; tone: 'ok' | 'bad' | 'plain';
 export const look = createStore({ style: 'line' as StyleId, size: 32, color: '', color2: '', stroke: 0, animated: false, density: 'comfortable' as 'compact' | 'comfortable' | 'spacious', pixels: 24 as 16 | 24 | 32 }, { key: 'lumora.look', keys: ['style', 'size', 'color', 'color2', 'stroke', 'animated', 'density', 'pixels'], check: (v) => (v.style && !STYLES.includes(v.style) ? {} : v) });
 export const lookOptions = (l: ReturnType<typeof look.get>): RenderOptions => ({ style: l.style, size: l.size, color: l.color || undefined, color2: l.color2 || undefined, stroke: l.stroke || undefined, pixels: l.pixels });
 export const app = createStore({ ready: false, user: null as Account | null, favorites: [] as Ref[], collections: [] as Collection[], presets: [] as Preset[], toasts: [] as Toast[], drawer: false });
-export const local = createStore({ recent: [] as string[], favorites: [] as Ref[], sidebar: true }, { key: 'lumora.local', keys: ['recent', 'favorites', 'sidebar'] });
+export const local = createStore({ recent: [] as string[], favorites: [] as Ref[], sidebar: true, emailRows: false }, { key: 'lumora.local', keys: ['recent', 'favorites', 'sidebar', 'emailRows'] });
 
 let n = 0;
 export function toast(text: string, tone: Toast['tone'] = 'ok', action?: Toast['action']) { const id = ++n; app.set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone, action }] })); setTimeout(() => dismiss(id), action || tone === 'bad' ? 7000 : 2800); }

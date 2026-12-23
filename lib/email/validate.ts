@@ -1,11 +1,11 @@
-import { contrast, darkOf, luma, paint, safeUrl, type EmailDoc } from './schema';
+import { contrast, darkOf, luma, paint, safeUrl, type EmailDoc, visible } from './schema';
 import { colWidth, secBg, typeOf } from './look';
 import { words } from './sanitize';
 import { KNOWN_TAGS, PLATFORM_NAMES, TAG, translate, type Platform } from './tags';
 export interface Issue { level: 'error' | 'warn' | 'tip'; text: string; fix?: string; id?: string }
 const known = new Set<string>(KNOWN_TAGS.map((t) => t.id)), blank = (u: string) => !u || u === '#' || /^https?:\/\/$/.test(u), sample = (u: string) => /^https?:\/\/(www\.)?example\.(com|org)/i.test(u);
 /** Checks that can be made without sending anything. Errors block a campaign, warnings do not. */
-export function validate(d: EmailDoc, o: { bytes?: number; platform?: Platform; origin?: string } = {}): Issue[] {
+export function validate(d: EmailDoc, o: { bytes?: number; platform?: Platform; origin?: string } = {}): Issue[] { d = visible(d);
   const out: Issue[] = [], add = (level: Issue['level'], text: string, fix?: string, id?: string) => out.push({ level, text, fix, id }), marketing = d.kind === 'marketing'; let unsub = false, cta = 0, samples = 0; const tags = new Set<string>(); let photos = 0, chars = 0, h1 = 0;
   if (!d.sections.length) add('error', 'The email is empty.', 'Add a section or start from a template.');
   if (!d.subject.trim()) add('error', 'The subject line is empty.', 'Write it under Email, Inbox.'); else if (d.subject.length > 70) add('tip', `The subject is ${d.subject.length} characters. Phones cut it off near 40.`);

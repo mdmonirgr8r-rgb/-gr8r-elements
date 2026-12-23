@@ -10,7 +10,7 @@ Email Studio lives inside Marketing. It designs emails, checks them, exports the
 | Editor | `components/email/editor.tsx`, `canvas.tsx`, `inspector.tsx`, `panels.tsx`, `picker.tsx`, `color.tsx`, `images.tsx`, `comments.tsx`, `dialogs.tsx`, `ai.tsx` |
 | Design system of the editor | `components/email/email.css`, light and dark through `data-ed` |
 | Presets | `lib/email/presets.ts` (71 blocks, 16 layouts), `looks.ts` (looks, buttons, text styles), `variants.ts` (Change design) |
-| Editor state | `lib/client/email.ts` (document, history, autosave, dragging), `lib/client/email-data.ts` (lists), `lib/client/ai.ts` (chat), `lib/client/email-library.ts` (saved colors, text styles, favorites) |
+| Editor state | `lib/client/email.ts` (document, history, autosave, dragging), `lib/client/email-data.ts` (lists), `lib/client/ai.ts` (chat), `lib/client/email-library.ts` (saved colors, text styles, favorites, saved pictures, recent templates) |
 | Document | `lib/email/schema.ts` (Zod), `ops.ts` (every change), `look.ts` (defaults, measurements, dark mode) |
 | Output | `mjml.ts` to `render.ts` to HTML, `text.ts`, `export.ts`, `handoff.ts` (Figma, tokens, Framer), `countdown.ts` |
 | Merge tags | `tags.ts`, one dialect per platform |
@@ -31,11 +31,21 @@ Margins, opacity, gradients, shadows, strokes and single corners are part of the
 
 Any Google font can be used as `g:Font Name:sans`, `serif` or `mono`. The last part picks the fallback stack.
 
+## The workspace
+
+`components/email/nav.tsx` frames every page of Marketing except the editor. All, Recent and Drafts are one screen, `pages/designs.tsx`. A draft is an email without a sent, sending or scheduled campaign. A collection is a name on an email, so it exists as long as an email is in it.
+
 ## The editor
 
-The workspace has five parts. The global sidebar becomes a 56 px icon rail while an email is open, through the path check in `components/layout/sidebar.tsx`. Next to it a 48 px tool rail opens Templates, Blocks, Layers, Assets, Brand kit and the AI Assistant in one panel (`tools.tsx`). The canvas takes the rest. The inspector is on the right and closes too. The header is 48 px high. Text tools and view controls float over the canvas, so they take no height from it.
+The email editor has four parts. The global sidebar is a 56 px icon rail everywhere in Marketing, through the path check in `components/layout/sidebar.tsx`. The left panel holds Templates, Blocks, Layers and Assets as tabs (`tools.tsx`), and the Brand kit opens there from the menu. The canvas takes the rest, and the inspector is on the right. Both panels resize and close.
 
-From 1024 px up the panels sit beside the canvas. Below that they lie over it, and under 768 px they are drawers from the bottom with the tools in a bar.
+From 1024 px up the panels sit beside the canvas. Below that they lie over it, and under 768 px they are drawers from the bottom with the tabs in a bar.
+
+The editor theme is Light, Dark or System and only changes CSS variables. It never touches the document. A new email starts white, page and background, at 600 px.
+
+Hiding a layer sets `hide: 'all'`. It stays in the design, is faint on the canvas, and `visible()` in `schema.ts` removes it before every check, preview and export. The JSON design file keeps it.
+
+Icons come from `packages/core`, the same 10,451 as the rest of the product, in all 13 styles. Motion plays in the picker only. The email gets a transparent PNG at three times its size.
 
 A template chosen in the editor replaces the email in one undo step. A version called "Before" and the template name is saved first.
 
@@ -134,6 +144,8 @@ Only a signed in browser session can reach these routes. API keys, MCP clients a
 | `APP_URL` | In production | Image addresses in sent emails, OAuth and share links |
 | `DATABASE_URL` | In production | PostgreSQL |
 | `MAIL_RESEND_KEY`, `MAIL_FROM` | Optional | Send the code that confirms an account address |
+| `OWNER_EMAIL`, `DEMO_PRO_EMAIL`, `DEMO_PRO_PASSWORD` | Testing only | Pro without a payment, see below |
+| `GR8R_STAGE` | Private staging only | `staging` turns the line above on outside local development |
 | `ALLOW_PRIVATE_HOSTS` | Never in production | Lets tests reach local stand-ins |
 
 Create a key:
@@ -162,3 +174,15 @@ The marks in `public/email/logos` identify services that can be connected. They 
 * Images are stored in the database. Move them to object storage when they grow past a few gigabytes.
 * Web fonts show in Apple Mail and some others. Gmail and Outlook use the fallback in each font stack.
 * The countdown GIF covers the first minute after opening, then stops at its last frame.
+
+## Pro for testing
+
+`lib/server/testing.ts` decides who gets Pro without a subscription. `entitle()` in `auth.ts` applies it wherever a person is loaded, so sessions, API keys and MCP follow the same rule and every limit is still checked on the server.
+
+```bash
+npm run setup:testing -- you@example.com
+```
+
+This writes `.env.local`, which git ignores, and shows the password of a demo account once. The account is made when it first signs in. Without the command, a signed in person can choose Test as Pro on the account page of a local server.
+
+It works on a local development server, and on a server with `GR8R_STAGE=staging`. Use that only on a site that is itself behind a login, because account addresses are not confirmed there. It never works when `VERCEL_ENV` is `production` or a live Stripe key is set. The temporary password is refused there too, until it has been changed in the test environment. Stripe events remain the only thing that changes a real plan.

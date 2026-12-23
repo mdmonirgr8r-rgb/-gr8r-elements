@@ -1,6 +1,7 @@
 'use client';
 import { createStore } from './store';
 import { api, ApiError, app, fail, toast } from './app';
+import { usedTemplate } from './email-library';
 import * as ops from '@/lib/email/ops';
 import type { Block, EmailDoc, Section, Theme } from '@/lib/email/schema';
 import type { Place } from '@/lib/email/ops';
@@ -11,7 +12,7 @@ export type Payload = { ids?: string[]; make?: () => Block[] | Section[]; label:
 /** The picker that adds things. `at` is where a small menu opens first, `tab` is the open dialog. */
 export interface Picker { place: Place; at?: { x: number; y: number }; tab?: 'layouts' | 'designs' | 'blocks' | 'saved'; swap?: string }
 /** How this person likes the editor. Kept in the browser. */
-export const ui = createStore({ mode: 'advanced' as 'quick' | 'advanced', theme: 'dark' as 'dark' | 'light', leftW: 264, rightW: 296, leftOpen: true, rightOpen: true }, { key: 'gr8r.email.workspace', keys: ['mode', 'theme', 'leftW', 'rightW', 'leftOpen', 'rightOpen'] });
+export const ui = createStore({ mode: 'advanced' as 'quick' | 'advanced', theme: 'system' as 'light' | 'dark' | 'system', leftW: 272, rightW: 296, leftOpen: true, rightOpen: true }, { key: 'gr8r.email.workspace', keys: ['mode', 'theme', 'leftW', 'rightW', 'leftOpen', 'rightOpen'] });
 export const setView = (view: 'd' | 't' | 'm') => ed.set({ view, mobile: view === 'm' });
 /** A locked layer, or anything inside a locked section, cannot be moved, edited or deleted on the canvas. */
 export const locked = (d: EmailDoc, id: string) => { const f = ops.find(d, id); return !!f && !!(f.section.lock || f.col?.lock || f.block?.lock); };
@@ -20,7 +21,7 @@ interface Shot { doc: EmailDoc; sel: string[] }
 /** Everything the editor needs. Only the panels read from it, so typing never re-renders the page around the editor. */
 export const ed = createStore({
   design: null as Design | null, doc: null as EmailDoc | null, sel: [] as string[], fresh: [] as string[], past: [] as Shot[], future: [] as Shot[], status: 'saved' as 'saved' | 'dirty' | 'saving' | 'error' | 'local',
-  view: 'd' as 'd' | 't' | 'm', mobile: false, dark: false, zoom: 1, left: 'blocks' as 'templates' | 'blocks' | 'layers' | 'assets' | 'brand' | 'ai', right: 'design' as 'design' | 'ai' | 'comments', hover: '', picker: null as Picker | null, small: 'canvas' as 'canvas' | 'left' | 'right', drag: null as Payload | null, drop: null as Drop, menu: null as { x: number; y: number; id: string } | null,
+  view: 'd' as 'd' | 't' | 'm', mobile: false, dark: false, hand: false, zoom: 1, left: 'blocks' as 'templates' | 'blocks' | 'layers' | 'assets' | 'brand', right: 'design' as 'design' | 'ai' | 'comments', hover: '', picker: null as Picker | null, small: 'canvas' as 'canvas' | 'left' | 'right', drag: null as Payload | null, drop: null as Drop, menu: null as { x: number; y: number; id: string } | null,
 });
 let key = '', at = 0;
 /** One change. Edits with the same key inside 900 ms become one undo step, so undo walks back by thought and not by letter. */
@@ -65,10 +66,10 @@ export async function saveNow(label?: string): Promise<boolean> {
 }
 async function copyDesign() { const s = ed.get(); if (!s.design || !s.doc) return; try { const { design } = await api<{ design: Design }>('email/designs', 'POST', { name: `${s.design.name} copy`, doc: s.doc }); location.href = `/marketing/editor/${design.id}`; } catch (e) { fail(e); } }
 export const rename = (name: string) => { ed.set((s) => ({ design: s.design && { ...s.design, name }, status: 'dirty' })); later(); };
-export function openDesign(d: Design) { key = ''; clearTimeout(timer); ed.set({ design: d, doc: d.doc, sel: [], fresh: [], past: [], future: [], hover: '', picker: null, ...(d.doc.sections.length ? {} : { left: 'templates' as const }), status: d.local ? 'local' : 'saved', drag: null, drop: null, menu: null }); }
+export function openDesign(d: Design) { key = ''; clearTimeout(timer); ed.set({ design: d, doc: d.doc, sel: [], fresh: [], past: [], future: [], hover: '', hand: false, picker: null, ...(d.doc.sections.length ? {} : { left: 'templates' as const }), status: d.local ? 'local' : 'saved', drag: null, drop: null, menu: null }); }
 /** Creates a design and returns its address. Signed out visitors get a local draft. */
 export async function create(o: { name?: string; doc?: EmailDoc; template?: string }): Promise<string> {
-  if (app.get().user) { const { design } = await api<{ design: Design }>('email/designs', 'POST', o); return design.id; }
+  if (o.template) usedTemplate(o.template); if (app.get().user) { const { design } = await api<{ design: Design }>('email/designs', 'POST', o); return design.id; }
   let { doc, name } = o; if (o.template) { const t = await api<{ doc: EmailDoc; name: string }>(`email/templates/${o.template}`); doc = t.doc; name ??= t.name; }
   const now = new Date().toISOString(), d: Design = { id: `local-${Math.random().toString(36).slice(2, 10)}`, name: name ?? 'Untitled email', kind: 'design', collection: '', templateId: o.template ?? null, shareToken: null, subject: '', createdAt: now, updatedAt: now, rev: 1, local: true, doc: ops.freshDoc(doc ?? ops.blankDoc()) };
   if (!putDraft(d)) throw new Error('This browser is blocking storage. Sign in to start a design.'); return d.id;

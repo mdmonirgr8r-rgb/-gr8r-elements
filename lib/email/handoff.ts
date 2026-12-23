@@ -1,14 +1,14 @@
 import { fontOf } from './fonts';
 import { buttonOf, colWidth, gutter, outerPad, secBg, secPad, typeOf } from './look';
 import { words } from './sanitize';
-import { darkOf, paint, TOKENS, type Block, type EmailDoc, type Section } from './schema';
+import { darkOf, paint, TOKENS, type Block, type EmailDoc, type Section, visible } from './schema';
 import { absolute, esc } from './mjml';
 /** Design tokens in the W3C community format, which Tokens Studio and Style Dictionary read. */
 export const toTokens = (d: EmailDoc) => { const t = d.theme, c = (p: Record<string, string>) => Object.fromEntries(TOKENS.map((k) => [k, { $type: 'color', $value: p[k] }])), f = (id: string) => ({ $type: 'fontFamily', $value: fontOf(id).stack.split(',').map((x) => x.trim().replace(/'/g, '')) }), px = (v: number) => ({ $type: 'dimension', $value: { value: v, unit: 'px' } });
   return { email: { color: { light: c(t.colors), dark: c(darkOf(t)) }, font: { heading: f(t.heading), body: f(t.body) }, size: { body: px(t.size), width: px(t.width) }, radius: { button: px(t.radius) } } }; };
 export interface FigNode { kind: 'section' | 'column' | 'text' | 'image' | 'button' | 'rule' | 'space' | 'bar'; name: string; w?: number; h?: number; fill?: string; pad?: number[]; radius?: number[]; stroke?: { color: string; w: number; sides: string }; gap?: number; row?: boolean; align?: string; valign?: string; text?: string; font?: { family: string; weight: number; size: number; lh: number; ls: number; color: string; italic?: boolean; caps?: boolean; underline?: boolean }; src?: string; ratio?: number; value?: number; children?: FigNode[] }
 /** A resolved layout tree for the Figma plugin, which rebuilds it as auto layout frames, live text and image fills. */
-export function toFigma(d: EmailDoc, name: string, origin: string) {
+export function toFigma(d: EmailDoc, name: string, origin: string) { d = visible(d);
   const t = d.theme, c = (x?: string) => paint(t, x as never) || undefined, fam = (s: string) => s.split(',')[0].replace(/'/g, '').trim();
   const block = (b: Block, pad: number[], w: number): FigNode[] => {
     const y = typeOf(t, b), font = { family: fam(y.family), weight: y.weight, size: y.size, lh: y.lh, ls: y.ls, color: c(y.color)!, italic: y.italic, caps: y.caps, underline: y.deco === 'underline' }, base = { pad, w: w + pad[1] + pad[3], fill: c(b.bg), align: b.align ?? 'left' }, text = (s: string, n: string): FigNode => ({ kind: 'text', name: n, text: s, font, ...base, align: y.align });

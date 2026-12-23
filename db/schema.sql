@@ -10,6 +10,9 @@ create table if not exists users (
   id uuid primary key default gen_random_uuid(), email text not null unique, name text not null, pass text not null,
   plan text not null default 'free' check (plan in ('free','pro')), stripe_customer text unique, plan_until timestamptz, created_at timestamptz not null default now()
 );
+-- Testing only, see lib/server/testing.ts. A production server ignores both.
+alter table users add column if not exists temp_pass boolean not null default false;
+create table if not exists test_access (user_id uuid primary key references users on delete cascade, created_at timestamptz not null default now());
 create table if not exists sessions (token_hash text primary key, user_id uuid not null references users on delete cascade, expires_at timestamptz not null);
 create index if not exists sessions_user on sessions (user_id);
 create table if not exists favorites (user_id uuid not null references users on delete cascade, kind text not null, item_id text not null, created_at timestamptz not null default now(), primary key (user_id, kind, item_id));

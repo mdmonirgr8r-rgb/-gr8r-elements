@@ -1,8 +1,8 @@
-import type { EmailDoc } from './schema';
+import { visible, type EmailDoc } from './schema';
 import { plain } from './sanitize';
 import { NET_NAMES } from './mjml';
 /** The plain text part. Some people only read this one, and spam filters look for it. */
-export function toText(d: EmailDoc): string {
+export function toText(d: EmailDoc): string { d = visible(d);
   const out: string[] = [];
   for (const s of d.sections) { const part: string[] = []; for (const c of s.cols) for (const b of c.blocks) switch (b.type) {
     case 'heading': { const t = plain(b.html).replace(/\n/g, ' '); if (t) part.push((b.level ?? 1) < 3 ? `${t}\n${'-'.repeat(Math.min(60, t.length))}` : t); break; } case 'text': part.push(plain(b.html)); break; case 'html': part.push(plain(b.html)); break; case 'button': part.push(`${b.label}: ${b.href}`); break;

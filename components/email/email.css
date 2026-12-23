@@ -37,8 +37,8 @@
 .em-alpha::-webkit-slider-runnable-track { height: 10px !important; background: linear-gradient(to right, transparent, var(--c)), repeating-conic-gradient(#bbb 0 25%, #fff 0 50%) 0 0 / 8px 8px !important; } .em-alpha::-moz-range-track { height: 10px; background: linear-gradient(to right, transparent, var(--c)); }
 .em-hue::-webkit-slider-thumb, .em-alpha::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -2px; } .em-hue, .em-alpha { height: 24px; }
 /* Wide screens: panels sit beside the canvas and slide by width. Tablets: they lie over it. Phones: they are drawers from the bottom. */
-.em-side { display: none; } @media (min-width: 1024px) { .em-side { display: flex; transition: width 200ms cubic-bezier(.32, .72, 0, 1); overflow: hidden; } .em-left { width: var(--lw); } .em-right { width: var(--rw); } .em-side > * { min-width: 240px; } .em-side[data-open='false'] { width: 0; visibility: hidden; transition: width 200ms cubic-bezier(.32, .72, 0, 1), visibility 0s 200ms; } .em-app:has(.em-grip:active) .em-side, .em-app[data-still-panels] .em-side { transition: none; } }
-@media (max-width: 1023px) { .em-side[data-small] { display: flex; position: absolute; z-index: 40; top: 0; bottom: 0; width: 300px; box-shadow: 0 0 40px rgb(0 0 0 / .35); animation: em-over 220ms cubic-bezier(.32, .72, 0, 1); } .em-left[data-small] { left: 48px; } .em-right[data-small] { right: 0; } }
+.em-side { display: none; } @media (min-width: 1024px) { .em-side { display: flex; transition: width 200ms cubic-bezier(.32, .72, 0, 1); overflow: hidden; } .em-left { width: max(256px, var(--lw)); } .em-right { width: var(--rw); } .em-side > * { min-width: 256px; } .em-side[data-open='false'] { width: 0; visibility: hidden; transition: width 200ms cubic-bezier(.32, .72, 0, 1), visibility 0s 200ms; } .em-app:has(.em-grip:active) .em-side, .em-app[data-still-panels] .em-side { transition: none; } }
+@media (max-width: 1023px) { .em-side[data-small] { display: flex; position: absolute; z-index: 40; top: 0; bottom: 0; width: 300px; box-shadow: 0 0 40px rgb(0 0 0 / .35); animation: em-over 220ms cubic-bezier(.32, .72, 0, 1); } .em-left[data-small] { left: 0; } .em-right[data-small] { right: 0; } }
 @media (max-width: 767px) { .em-side[data-small] { inset: auto 0 0 0; width: auto; height: 62%; border-radius: 16px 16px 0 0; overflow: hidden; border-top: 1px solid var(--color-line-strong); animation-name: em-rise; } }
 @keyframes em-over { from { opacity: 0; } } @keyframes em-rise { from { transform: translateY(100%); } }
 /* Room around the email on every side, so it can be moved and stays in the middle. */
@@ -80,6 +80,6 @@
 /* The global rail follows the theme of the editor while the editor is open. */
 [data-rail='dark'] .g-rail { color: var(--color-ink); } [data-rail='dark'] .g-rail .nav[aria-current='page'] { background: #40201a; } [data-rail='dark'] .g-rail .g-dim svg { filter: invert(.85) hue-rotate(180deg); }
 /* Actions on a template card, above the caption. */
-.em-acts { bottom: 60px; } @media (hover: hover) { .em-acts { opacity: 0; transform: translateY(4px); transition: opacity 140ms, transform 180ms var(--ease-out); } .group:hover > .em-acts, .group:focus-within > .em-acts { opacity: 1; transform: none; } }
+.em-acts { bottom: 60px; } @media (hover: hover) { .em-acts { opacity: 0; transform: translateY(4px); transition: opacity 140ms, transform 180ms var(--ease-out); } .group:hover .em-acts, .group:focus-within .em-acts { opacity: 1; transform: none; } }
 .em-props label.text-sm { font-size: 12px; color: var(--color-muted); min-height: 28px; }
 .em-sec:has(> .em-node > .em-bar) > .em-plus:not([data-end]) { opacity: 0; pointer-events: none; }

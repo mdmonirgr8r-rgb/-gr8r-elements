@@ -14,7 +14,7 @@ function Links({ wide }: { wide: boolean }) {
       {user?.plan !== 'pro' && <Link href="/pro" aria-label={wide ? undefined : 'Get Pro'} className="btn btn-dark mt-2 px-0" onClick={() => app.set({ drawer: false })}><I n="ai-sparkle" style="fill" size={15} />{wide && 'Get Pro'}</Link>}</div></>;
 }
 export function Sidebar() {
-  const slim = usePathname().startsWith('/marketing/editor/'), wide = local.use((s) => s.sidebar) && !slim, [tip, setTip] = useState<{ t: string; y: number } | null>(null), drawer = app.use((s) => s.drawer), panel = useRef<HTMLDialogElement>(null);
+  const slim = usePathname().startsWith('/marketing'), wide = local.use((s) => s.sidebar) && !slim, [tip, setTip] = useState<{ t: string; y: number } | null>(null), drawer = app.use((s) => s.drawer), panel = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = panel.current!; if (drawer && !d.open) d.showModal(); if (!drawer && d.open) d.close(); }, [drawer]);
   useEffect(() => { const m = matchMedia('(min-width:1024px)'), f = () => m.matches && app.set({ drawer: false }); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const show = (e: React.SyntheticEvent) => { const a = (e.target as HTMLElement).closest?.('[aria-label]'); if (!slim || !a || a.tagName === 'NAV') { setTip(null); return; } const r = a.getBoundingClientRect(); setTip({ t: a.getAttribute('aria-label')!, y: r.top + r.height / 2 }); };

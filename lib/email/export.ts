@@ -9,7 +9,7 @@ import { toFigma, toFramer, toTokens } from './handoff';
 import { allBlocks } from './ops';
 import { PRO_BLOCKS } from './presets';
 import { renderEmail } from './render';
-import type { EmailDoc } from './schema';
+import { visible, type EmailDoc } from './schema';
 import { DIALECTS, fillSamples, translate, type Platform } from './tags';
 import { toText } from './text';
 export const FORMATS = ['html', 'text', 'json', 'mjml', 'zip', 'figma', 'tokens', 'framer'] as const;
@@ -17,7 +17,7 @@ export type ExportFormat = (typeof FORMATS)[number];
 export interface OutFile { name: string; type: string; data: string | Uint8Array; missing?: string[]; bytes: number }
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'email';
 /** Plan checks for a document that is about to leave the app. */
-export function allow(d: EmailDoc, plan: Plan, format?: ExportFormat) {
+export function allow(d: EmailDoc, plan: Plan, format?: ExportFormat) { d = visible(d);
   const l = EMAIL_LIMITS[plan]; if (format && !(l.formats as readonly string[]).includes(format)) throw needPro(`${format === 'zip' ? 'ZIP' : format === 'mjml' ? 'MJML' : format[0].toUpperCase() + format.slice(1)} export`);
   if (!l.advanced && allBlocks(d).some((b) => PRO_BLOCKS.includes(b.type))) throw needPro('An email with a Countdown or Custom HTML block');
 }
@@ -36,7 +36,7 @@ export async function imageBytes(src: string): Promise<{ data: Uint8Array; ext: 
   const a = /^\/api\/email\/assets\/([\w-]{36})/.exec(src); if (a) { const [r] = await q<{ bytes: Uint8Array; mime: string }>('select bytes, mime from email_assets where id = $1', [a[1]]); return r ? { data: new Uint8Array(r.bytes), ext: r.mime.split('/')[1].replace('jpeg', 'jpg') } : null; }
   if (!src.startsWith('/email/')) return null; const f = normalize(join(PUB, src.split('?')[0])); if (!f.startsWith(join(PUB, 'email'))) return null; try { return { data: new Uint8Array(await readFile(f)), ext: f.split('.').pop()! }; } catch { return null; }
 }
-export async function exportEmail(d: EmailDoc, o: { name: string; format: ExportFormat; platform?: Platform; origin: string; section?: string }): Promise<OutFile> {
+export async function exportEmail(d: EmailDoc, o: { name: string; format: ExportFormat; platform?: Platform; origin: string; section?: string }): Promise<OutFile> { if (o.format !== 'json') d = visible(d);
   const n = slug(o.name), p = o.platform ?? 'html', file = (name: string, type: string, data: string | Uint8Array, missing?: string[]): OutFile => ({ name, type, data, missing, bytes: typeof data === 'string' ? Buffer.byteLength(data) : data.length });
   switch (o.format) {
     case 'html': { const r = await htmlFor(d, o.origin, p); return file(`${n}${p === 'html' ? '' : `-${p}`}.html`, 'text/html', r.html, r.missing); }

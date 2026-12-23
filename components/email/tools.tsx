@@ -3,43 +3,47 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, app, fail, toast } from '@/lib/client/app';
 import { commit, ed, edit, endStep, rename, saveNow, set, setTheme, ui, undo } from '@/lib/client/email';
-import { library, toggleFavorite } from '@/lib/client/email-library';
+import { library, toggleFavorite, usedTemplate } from '@/lib/client/email-library';
 import { BUTTONS } from '@/lib/email/looks';
 import { allBlocks, freshDoc } from '@/lib/email/ops';
 import { TOKEN_NAMES, TOKENS, type BlockOf, type EmailDoc } from '@/lib/email/schema';
 import { facets, FEATURED } from '@/lib/email/templates/facets';
 import { CATEGORIES, preview, TEMPLATE_META, type TemplateMeta } from '@/lib/email/templates/meta';
 import { I, Segmented } from '../ui';
-import { AiPanel } from './ai';
 import { BrandApply } from './brand-apply';
 import { HexRow } from './color';
 import { FontRow, Group, Num } from './fields';
 import { ImagePicker } from './images';
 import { Looks, Weight } from './inspector';
+import { TemplateSheet } from './pages/templates';
 import { AssetsPanel, BlocksPanel, LayersPanel } from './panels';
-export const TOOLS = [['templates', 'Templates', 'template'], ['blocks', 'Blocks', 'plus'], ['layers', 'Layers', 'layers'], ['assets', 'Assets', 'image'], ['brand', 'Brand kit', 'palette'], ['ai', 'AI Assistant', 'ai-sparkle']] as const;
-export type ToolId = (typeof TOOLS)[number][0];
-/** Opens a tool, or closes it when it is already open. The assistant lives on one side at a time. */
-export function openTool(v: ToolId) { const s = ed.get(), wide = matchMedia('(min-width:1024px)').matches, shown = s.left === v && (wide ? ui.get().leftOpen : s.small === 'left'); ed.set({ left: v, small: wide ? s.small : shown ? 'canvas' : 'left', ...(v === 'ai' && s.right === 'ai' ? { right: 'design' as const } : {}) }); if (wide) ui.set({ leftOpen: !shown }); }
-export function ToolPanel({ onClose }: { onClose: () => void }) {
-  const v = ed.use((s) => s.left), name = TOOLS.find((t) => t[0] === v)![1];
-  return <><div className="flex h-10 shrink-0 items-center justify-between border-b border-line pr-1.5 pl-3"><h2 className="text-xs font-semibold">{name}</h2><button className="btn btn-ghost btn-icon !h-7 !w-7" aria-label={`Close ${name}`} title="Close panel" onClick={onClose}><I n="close" size={12} /></button></div>{v === 'ai' ? <AiPanel /> : <div key={v} className="em-pane min-h-0 flex-1 overflow-y-auto">{v === 'templates' ? <TemplatesPanel /> : v === 'blocks' ? <BlocksPanel /> : v === 'layers' ? <LayersPanel /> : v === 'assets' ? <AssetsPanel /> : <BrandPanel />}</div>}</>;
+export const TOOLS = [['templates', 'Templates', 'template'], ['blocks', 'Blocks', 'plus'], ['layers', 'Layers', 'layers'], ['assets', 'Assets', 'image']] as const;
+export type ToolId = (typeof TOOLS)[number][0] | 'brand';
+export const isWide = () => matchMedia('(min-width:1024px)').matches;
+/** Shows a tool in the left panel. On small screens the panel lies over the canvas. */
+export function openTool(v: ToolId) { ed.set({ left: v, small: isWide() ? ed.get().small : 'left' }); if (isWide()) ui.set({ leftOpen: true }); }
+export const closeLeft = () => { if (isWide()) ui.set({ leftOpen: false }); else ed.set({ small: 'canvas' }); };
+export function ToolPanel() {
+  const v = ed.use((s) => s.left);
+  return <><div className="flex h-10 shrink-0 items-center border-b border-line pr-1.5 pl-1.5"><nav aria-label="Email tools" className="mr-2 flex h-full min-w-0 flex-1 justify-between">{TOOLS.map(([k, l]) => <button key={k} aria-pressed={v === k} className={`relative h-full px-1 text-xs outline-offset-[-3px] transition-colors ${v === k ? 'font-semibold text-ink after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent' : 'font-medium text-muted hover:text-ink'}`} onClick={() => openTool(k)}>{l}</button>)}</nav><button className="btn btn-ghost btn-icon !h-7 !w-7" aria-label="Close left panel" title="Close panel (Ctrl \\ closes both)" onClick={closeLeft}><I n="sidebar" size={14} /></button></div><div key={v} className="em-pane min-h-0 flex-1 overflow-y-auto overscroll-contain">{v === 'templates' ? <TemplatesPanel /> : v === 'blocks' ? <BlocksPanel /> : v === 'layers' ? <LayersPanel /> : v === 'assets' ? <AssetsPanel /> : <BrandPanel />}</div></>;
 }
 /** The marketplace, inside the editor. A template replaces what is on the canvas in one undo step, and the email before it is kept as a version. */
 function TemplatesPanel() {
-  const pro = app.use((s) => s.user?.plan === 'pro'), favs = library.use((s) => s.favorites), [q, setQ] = useState(''), [cat, setCat] = useState(''), [tier, setTier] = useState<'all' | 'free' | 'pro' | 'saved'>('all'), [busy, setBusy] = useState('');
-  const list = useMemo(() => TEMPLATE_META.filter((t) => (!cat || t.category === cat) && (tier === 'all' || (tier === 'saved' ? favs.includes(t.id) : t.pro === (tier === 'pro'))) && (!q || q.toLowerCase().split(/\s+/).every((w) => `${t.name} ${t.category} ${t.tags.join(' ')} ${t.note} ${Object.values(facets(t)).join(' ')}`.toLowerCase().includes(w)))).sort((a, b) => +FEATURED.includes(b.id) - +FEATURED.includes(a.id)), [q, cat, tier, favs]);
+  const pro = app.use((s) => s.user?.plan === 'pro'), favs = library.use((s) => s.favorites), used = library.use((s) => s.used), [q, setQ] = useState(''), [cat, setCat] = useState(''), [tier, setTier] = useState<'all' | 'free' | 'pro' | 'saved' | 'recent'>('all'), [busy, setBusy] = useState(''), [sheet, setSheet] = useState<{ t: TemplateMeta; info: boolean } | null>(null);
+  const list = useMemo(() => { const l = TEMPLATE_META.filter((t) => (!cat || t.category === cat) && (tier === 'all' || (tier === 'saved' ? favs.includes(t.id) : tier === 'recent' ? used.includes(t.id) : t.pro === (tier === 'pro'))) && (!q || q.toLowerCase().split(/\s+/).every((w) => `${t.name} ${t.category} ${t.tags.join(' ')} ${t.note} ${Object.values(facets(t)).join(' ')}`.toLowerCase().includes(w)))); return tier === 'recent' ? l.sort((a, b) => used.indexOf(a.id) - used.indexOf(b.id)) : l.sort((a, b) => +FEATURED.includes(b.id) - +FEATURED.includes(a.id)); }, [q, cat, tier, favs, used]);
   const use = async (t: TemplateMeta) => {
     if (busy) return; setBusy(t.id); const id = ed.get().design!.id;
     try {
       const { doc } = await api<{ doc: EmailDoc }>(`email/templates/${t.id}`), d = ed.get().design!, had = ed.get().doc!.sections.length > 0; if (d.id !== id) return;
-      if (had && !d.local && !(await saveNow(`Before ${t.name}`))) return; const next = freshDoc(doc); endStep(); commit(next, { sel: next.sections[0] ? [next.sections[0].id] : [] }); if (d.name === 'Untitled email') rename(t.name);
+      if (had && !d.local && !(await saveNow(`Before ${t.name}`))) return; const next = freshDoc(doc); endStep(); commit(next, { sel: next.sections[0] ? [next.sections[0].id] : [] }); if (d.name === 'Untitled email') rename(t.name); usedTemplate(t.id); setSheet(null);
       ed.set({ right: 'design', small: 'canvas' }); document.getElementById('em-scroll')?.scrollTo({ top: 0 }); requestAnimationFrame(() => dispatchEvent(new Event('em-fit'))); toast(`${t.name} is on the canvas`, 'plain', had ? { label: 'Undo', run: undo } : undefined);
     } catch (e) { fail(e); } finally { setBusy(''); }
   };
-  return <div className="p-3"><input aria-label="Search templates" className="field !h-8" placeholder="Search 50 templates" value={q} onChange={(e) => setQ(e.target.value)} /><select aria-label="Category" className="field mt-2 !h-8 !px-2 !text-xs" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select><Segmented label="Plan" className="mt-2 [&_button]:!px-1" value={tier} options={[['all', 'All'], ['free', 'Free'], ['pro', 'Premium'], ['saved', 'Saved']]} onChange={setTier} />
-    <ul className="mt-3 grid grid-cols-2 gap-x-2.5 gap-y-4">{list.map((t) => { const locked = t.pro && !pro, fav = favs.includes(t.id); return <li key={t.id} className="group relative min-w-0"><div className="em-peek relative aspect-[4/5] overflow-hidden rounded-md" style={{ background: t.bg }}><img src={preview(t.id)} alt="" loading="lazy" className="block w-full" /></div><button className={`absolute top-1 right-1 grid h-6 w-6 place-items-center rounded bg-white text-[#191919] shadow ${fav ? '' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`} aria-pressed={fav} aria-label={`${fav ? 'Remove' : 'Save'} ${t.name}`} onClick={() => toggleFavorite(t.id)}><I n="heart" size={12} style={fav ? 'fill' : 'outline'} color={fav ? '#fe370b' : undefined} /></button>
-      <p className="mt-1.5 truncate text-xs font-medium" title={t.name}>{t.name}</p><div className="mt-1 flex items-center justify-between"><span className="text-2xs text-muted">{t.pro ? 'Premium' : 'Free'}</span>{locked ? <Link href="/pro" className="btn btn-line !h-6 !gap-1 !rounded !px-1.5 !text-2xs" aria-label={`Unlock ${t.name}`}><I n="lock" size={10} />Unlock</Link> : <button className="btn btn-line !h-6 !rounded !px-2 !text-2xs" disabled={!!busy} aria-label={`Use ${t.name}`} onClick={() => void use(t)}>{busy === t.id ? 'Loading' : 'Use'}</button>}</div></li>; })}</ul>{!list.length && <p className="mt-2 text-xs text-muted">{tier === 'saved' && !favs.length ? 'Nothing saved yet. Use the heart on a template.' : 'No template matches.'}</p>}</div>;
+  const mini = 'grid h-7 flex-1 place-items-center rounded bg-white text-[#191919] hover:bg-[#ececec]';
+  return <div className="p-3"><input aria-label="Search templates" className="field !h-8" placeholder="Search 50 templates" value={q} onChange={(e) => setQ(e.target.value)} /><select aria-label="Category" className="field mt-2 !h-8 !px-2 !text-xs" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select><Segmented label="Plan" className="mt-2 [&_button]:!px-0.5 [&_button]:!text-[11px]" value={tier} options={[['all', 'All'], ['free', 'Free'], ['pro', 'Premium'], ['saved', 'Saved'], ['recent', 'Recent']]} onChange={setTier} />
+    <ul className="mt-3 grid grid-cols-2 gap-x-2.5 gap-y-3.5">{list.map((t) => { const locked = t.pro && !pro, fav = favs.includes(t.id); return <li key={t.id} className="group relative min-w-0"><div className="relative"><div className="em-peek relative aspect-[4/5] overflow-hidden rounded-md ring-1 ring-black/10 ring-inset" style={{ background: t.bg }}><img src={preview(t.id)} alt="" loading="lazy" className="block w-full" /></div>
+      <div className="em-acts absolute inset-x-1.5 !bottom-1.5 grid gap-1">{locked ? <Link href="/pro" className="flex h-7 items-center justify-center gap-1 rounded bg-accent text-xs font-medium text-white" aria-label={`Unlock ${t.name}`}><I n="lock" size={11} />Unlock</Link> : <button className="h-7 rounded bg-accent text-xs font-medium text-white hover:bg-[#d92d0a]" disabled={!!busy} aria-label={`Use ${t.name}`} onClick={() => void use(t)}>{busy === t.id ? 'Loading' : 'Use'}</button>}<div className="flex gap-1"><button className={mini} aria-label={`Preview ${t.name}`} title="Preview" onClick={() => setSheet({ t, info: false })}><I n="eye" size={13} /></button><button className={mini} aria-pressed={fav} aria-label={`${fav ? 'Remove' : 'Save'} ${t.name}`} title={fav ? 'Saved' : 'Save'} onClick={() => toggleFavorite(t.id)}><I n="heart" size={13} style={fav ? 'fill' : 'outline'} color={fav ? '#fe370b' : undefined} /></button><button className={mini} aria-label={`Details of ${t.name}`} title="Details" onClick={() => setSheet({ t, info: true })}><I n="info" size={13} /></button></div></div></div>
+      <p className="mt-1.5 truncate text-xs font-medium" title={t.name}>{t.name}</p><p className="text-2xs text-muted">{t.pro ? 'Premium' : 'Free'}</p></li>; })}</ul>{!list.length && <p className="mt-2 text-xs text-muted">{tier === 'saved' && !favs.length ? 'Nothing saved yet. Use the heart on a template.' : tier === 'recent' && !used.length ? 'Templates you use show up here.' : 'No template matches.'}</p>}<TemplateSheet t={sheet?.t ?? null} info={sheet?.info} onClose={() => setSheet(null)} onUse={(t) => void use(t)} wait={!!busy} /></div>;
 }
 /** Brand and style of the whole email, in one place. */
 function BrandPanel() {
