@@ -1,0 +1,99 @@
+import type { InspectorEvent } from '@/components/gr8r/event-inspector';
+import type { Span } from '@/components/gr8r/execution-trace';
+import type { Citation } from '@/components/gr8r/citation-card';
+import type { WorkflowEdgeData, WorkflowNodeData } from '@/components/gr8r/agent-workflow';
+import type { LogEntry } from '@/components/gr8r/log-viewer';
+import type { Agent, AgentStatus, Step, ToolCall } from '@/lib/gr8r/types';
+
+/* Sample data. Every example in the documentation is cut out of the demos and this file, so it can be copied and run. */
+export const scout: Agent = { id: 'scout', name: 'Scout', role: 'Finds and reads sources', icon: 'compass', status: 'running', model: 'your-model', color: 1, description: 'Searches the web and your documents, reads what it finds, and keeps the passages that matter.', tools: ['web.search', 'web.fetch', 'files.read'] };
+export const writer: Agent = { id: 'writer', name: 'Quill', role: 'Writes the report', icon: 'edit', status: 'idle', model: 'your-model', color: 5 };
+export const checker: Agent = { id: 'checker', name: 'Verity', role: 'Checks every claim', icon: 'shield-check', status: 'waiting', model: 'your-model', color: 3 };
+export const planner: Agent = { id: 'planner', name: 'Atlas', role: 'Splits the work', icon: 'route', status: 'success', model: 'your-model', color: 4 };
+export const coder: Agent = { id: 'coder', name: 'Forge', role: 'Writes and tests code', icon: 'code', status: 'thinking', model: 'your-model', color: 2 };
+export const team: Agent[] = [planner, scout, checker, writer, coder];
+export const start = Date.UTC(2026, 2, 12, 9, 30);
+
+export const steps: Step[] = [
+  { id: 's1', title: 'Plan the research', status: 'success', agent: 'Atlas', detail: 'three questions to answer', at: start, duration: 2100 },
+  { id: 's2', title: 'Search for sources', status: 'success', agent: 'Scout', detail: '14 pages found, 6 kept', at: start + 2100, duration: 8400 },
+  { id: 's3', title: 'Read the sources', status: 'running', agent: 'Scout', detail: 'page 4 of 6', at: start + 10500 },
+  { id: 's4', title: 'Check the claims', status: 'idle', agent: 'Verity' },
+  { id: 's5', title: 'Write the report', status: 'idle', agent: 'Quill' },
+];
+export const failedSteps: Step[] = [
+  { id: 'f1', title: 'Plan the research', status: 'success', agent: 'Atlas', at: start, duration: 2100 },
+  { id: 'f2', title: 'Search for sources', status: 'warning', agent: 'Scout', detail: 'two pages did not load', at: start + 2100, duration: 8400 },
+  { id: 'f3', title: 'Read the sources', status: 'error', agent: 'Scout', detail: 'the site closed the connection after 30 s', at: start + 10500, duration: 30000 },
+  { id: 'f4', title: 'Check the claims', status: 'cancelled', agent: 'Verity' },
+];
+export const longSteps: Step[] = Array.from({ length: 24 }, (_, i) => ({ id: `l${i}`, title: `Read source ${i + 1}: Regional grid storage, capacity additions and the pipeline of announced projects`, status: i < 21 ? 'success' : i === 21 ? 'running' : 'idle', at: start + i * 4000, duration: i < 21 ? 1200 + i * 90 : undefined }));
+
+export const searchCall: ToolCall = { id: 'c1', name: 'search_sources', status: 'success', kind: 'function', source: 'research', input: { query: 'grid battery capacity 2025', limit: 20, languages: ['en', 'de'] }, output: { found: 14, kept: 6, pages: [{ title: 'Annual storage outlook', year: 2025 }, { title: 'Grid batteries in practice', year: 2024 }] }, duration: 1840, at: start };
+export const runningCall: ToolCall = { id: 'c2', name: 'read_page', status: 'running', kind: 'mcp', source: 'browser', input: { url: 'https://example.com/storage-outlook' }, at: start + 2000 };
+export const failedCall: ToolCall = { id: 'c3', name: 'save_report', status: 'error', kind: 'mcp', source: 'files', input: { path: 'reports/storage.md' }, error: { message: 'The folder "reports" is read only.\nAsk its owner for access, or choose another folder.', code: 'EACCES' }, duration: 312, at: start + 5000 };
+export const apiCall: ToolCall = { id: 'c4', name: 'list_projects', status: 'success', kind: 'api', method: 'GET', url: 'https://api.example.com/v1/projects?status=active', input: { status: 'active' }, output: { data: [{ id: 'prj_1', name: 'Storage report' }], next: null }, duration: 420, at: start + 3000 };
+export const calls: ToolCall[] = [searchCall, apiCall, runningCall];
+
+export const flowNodes: WorkflowNodeData[] = [
+  { id: 'brief', title: 'Read the brief', status: 'success', icon: 'file-text' },
+  { id: 'plan', title: 'Plan the work', status: 'success', agent: planner, detail: 'Atlas' },
+  { id: 'search', title: 'Search the web', status: 'success', agent: scout, detail: 'Scout' },
+  { id: 'docs', title: 'Read our documents', status: 'running', agent: scout, detail: 'Scout, 4 of 6' },
+  { id: 'check', title: 'Check the claims', status: 'idle', agent: checker, detail: 'Verity' },
+  { id: 'write', title: 'Write the report', status: 'idle', agent: writer, detail: 'Quill' },
+  { id: 'approve', title: 'You approve it', status: 'idle', icon: 'hand' },
+];
+export const flowEdges: WorkflowEdgeData[] = [{ from: 'brief', to: 'plan' }, { from: 'plan', to: 'search' }, { from: 'plan', to: 'docs' }, { from: 'search', to: 'check' }, { from: 'docs', to: 'check' }, { from: 'check', to: 'write' }, { from: 'write', to: 'approve' }];
+
+export const answer = `Grid batteries grew faster than any other storage type last year.
+
+## What the sources agree on
+- Most new capacity is **lithium iron phosphate**
+- Projects now last four hours or more
+- Prices fell for the third year in a row
+
+You can load the figures with \`loadStorage()\`:
+
+\`\`\`ts
+const rows = await loadStorage({ year: 2025 });
+console.log(rows.length); // 42
+\`\`\`
+
+Two sources disagree on the total. The difference comes from how they count [projects under construction](https://example.com/method).`;
+export const sources: Citation[] = [
+  { id: 'r1', title: 'Annual storage outlook', url: 'https://example.com/outlook', quote: 'Battery storage was the fastest growing source of flexible capacity, ahead of pumped hydro for the second year.', date: '2025' },
+  { id: 'r2', title: 'Grid batteries in practice', url: 'https://example.org/practice', quote: 'The median duration of new projects reached four hours.', date: '2024' },
+];
+export const json = { run: 'run_4821', agent: 'scout', status: 'running', usage: { input: 18240, output: 2210, cached: 9100 }, steps: [{ id: 's1', ok: true, ms: 2100 }, { id: 's2', ok: true, ms: 8400 }, { id: 's3', ok: null, ms: null }], tags: ['research', 'energy'], note: 'Two sources disagree on the total.' };
+export const bigJson = { rows: Array.from({ length: 1200 }, (_, i) => ({ id: i, name: `Project ${i}`, capacity: 20 + ((i * 37) % 400), active: i % 3 === 0 })), text: 'A very long value. '.repeat(60) };
+
+export const week = [{ label: 'Mon', runs: 42, failed: 3 }, { label: 'Tue', runs: 58, failed: 2 }, { label: 'Wed', runs: 51, failed: 6 }, { label: 'Thu', runs: 73, failed: 4 }, { label: 'Fri', runs: 69, failed: 1 }, { label: 'Sat', runs: 24, failed: 0 }, { label: 'Sun', runs: 31, failed: 2 }];
+export const tokens = [{ label: 'Mon', input: 182000, output: 31000, cached: 94000 }, { label: 'Tue', input: 240000, output: 45000, cached: 130000 }, { label: 'Wed', input: 205000, output: 38000, cached: 121000 }, { label: 'Thu', input: 312000, output: 61000, cached: 188000 }, { label: 'Fri', input: 281000, output: 52000, cached: 170000 }];
+export const hours = Array.from({ length: 24 }, (_, i) => `${i}h`);
+export const heat = Array.from({ length: 7 }, (_, d) => Array.from({ length: 24 }, (_, h) => (h < 6 || d > 4 ? (h * d) % 3 : Math.round(12 * Math.exp(-((h - 11 - (d % 2)) ** 2) / 18) + ((h * 7 + d * 3) % 4)))));
+
+export const logs: LogEntry[] = Array.from({ length: 400 }, (_, i) => ({ id: i, at: start + i * 700, level: i % 37 === 0 ? 'error' : i % 11 === 0 ? 'warn' : i % 5 === 0 ? 'debug' : 'info', source: ['router', 'scout', 'tools', 'verity'][i % 4], message: i % 37 === 0 ? 'Request failed after 3 tries: the site closed the connection' : i % 11 === 0 ? 'Slow answer from tool read_page, 4.2 s' : `Step ${i} finished`, data: i % 37 === 0 ? { tries: 3, status: 502 } : undefined }));
+export const events: InspectorEvent[] = [
+  { id: 'e1', type: 'run.started', at: start, status: 'success', summary: 'Research on grid batteries', payload: { run: 'run_4821', agent: 'atlas' } },
+  { id: 'e2', type: 'tool.finished', at: start + 1840, status: 'success', summary: 'search_sources kept 6 of 14 pages', payload: { tool: 'search_sources', ms: 1840, found: 14, kept: 6 } },
+  { id: 'e3', type: 'tool.failed', at: start + 5000, status: 'error', summary: 'save_report: the folder is read only', payload: { tool: 'save_report', code: 'EACCES' } },
+  { id: 'e4', type: 'agent.handoff', at: start + 9000, status: 'running', summary: 'Scout gives the work to Verity', payload: { from: 'scout', to: 'verity', items: 6 } },
+];
+export const spans: Span[] = [
+  { id: 't1', name: 'research.run', start: 0, duration: 12400, status: 'success', kind: 'run' }, { id: 't2', parent: 't1', name: 'atlas.plan', start: 0, duration: 2100, status: 'success', kind: 'agent' }, { id: 't3', parent: 't1', name: 'scout.search', start: 2100, duration: 6300, status: 'success', kind: 'agent' },
+  { id: 't4', parent: 't3', name: 'tool.search_sources', start: 2300, duration: 1840, status: 'success', kind: 'tool' }, { id: 't5', parent: 't3', name: 'tool.read_page', start: 4300, duration: 3900, status: 'warning', kind: 'tool' }, { id: 't6', parent: 't1', name: 'verity.check', start: 8400, duration: 4000, status: 'error', kind: 'agent' },
+];
+export const longText = 'Compare the storage capacity that was announced, financed, permitted, built and connected in each region, and explain every difference larger than five percent with a source that a reader can open without paying';
+export const code = `import { Agent } from './agent';
+
+// Ask before anything is sent
+export async function run(goal: string, limit = 5) {
+  const agent = new Agent({ tools: ['search', 'read'] });
+  for await (const step of agent.steps(goal)) {
+    if (step.index > limit) break;
+    console.log(\`\${step.index}: \${step.title}\`);
+  }
+}`;
+
+export const runs: { id: string; name: string; status: AgentStatus; cost: number }[] = [{ id: '1', name: 'Research grid batteries', status: 'success', cost: 0.08 }, { id: '2', name: 'Compare prices by region', status: 'error', cost: 0.03 }, { id: '3', name: 'Summarize the meeting', status: 'running', cost: 0.01 }];

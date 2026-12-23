@@ -1,0 +1,302 @@
+{
+  "$type": "color",
+  "bg": {
+    "$value": "#ffffff",
+    "$extensions": {
+      "mode": {
+        "dark": "#0f0f10"
+      }
+    },
+    "$description": "Page"
+  },
+  "surface": {
+    "$value": "#ffffff",
+    "$extensions": {
+      "mode": {
+        "dark": "#161617"
+      }
+    },
+    "$description": "Cards, fields, menus"
+  },
+  "raised": {
+    "$value": "#fafafa",
+    "$extensions": {
+      "mode": {
+        "dark": "#1c1c1e"
+      }
+    },
+    "$description": "Headers and quiet areas inside a card"
+  },
+  "sunken": {
+    "$value": "#f4f4f5",
+    "$extensions": {
+      "mode": {
+        "dark": "#0b0b0c"
+      }
+    },
+    "$description": "Code, logs, tracks"
+  },
+  "hover": {
+    "$value": "#f3f3f4",
+    "$extensions": {
+      "mode": {
+        "dark": "#232326"
+      }
+    }
+  },
+  "line": {
+    "$value": "#e9e9eb",
+    "$extensions": {
+      "mode": {
+        "dark": "#29292c"
+      }
+    }
+  },
+  "line-strong": {
+    "$value": "#cfcfd4",
+    "$extensions": {
+      "mode": {
+        "dark": "#404046"
+      }
+    },
+    "$description": "Borders of fields and buttons"
+  },
+  "ink": {
+    "$value": "#18181a",
+    "$extensions": {
+      "mode": {
+        "dark": "#f2f2f3"
+      }
+    },
+    "$description": "Text"
+  },
+  "muted": {
+    "$value": "#5f5f66",
+    "$extensions": {
+      "mode": {
+        "dark": "#a5a5ad"
+      }
+    },
+    "$description": "Second text"
+  },
+  "faint": {
+    "$value": "#6b6b73",
+    "$extensions": {
+      "mode": {
+        "dark": "#8c8c95"
+      }
+    },
+    "$description": "Third text, still 4.5 to 1"
+  },
+  "inverse": {
+    "$value": "#18181a",
+    "$extensions": {
+      "mode": {
+        "dark": "#f2f2f3"
+      }
+    },
+    "$description": "Primary buttons"
+  },
+  "on-inverse": {
+    "$value": "#ffffff",
+    "$extensions": {
+      "mode": {
+        "dark": "#141415"
+      }
+    }
+  },
+  "accent": {
+    "$value": "#d02b06",
+    "$extensions": {
+      "mode": {
+        "dark": "#ff6a42"
+      }
+    },
+    "$description": "Selection, focus, the running step"
+  },
+  "on-accent": {
+    "$value": "#ffffff",
+    "$extensions": {
+      "mode": {
+        "dark": "#1a0702"
+      }
+    }
+  },
+  "accent-soft": {
+    "$value": "#fff1ec",
+    "$extensions": {
+      "mode": {
+        "dark": "#33170f"
+      }
+    }
+  },
+  "focus": {
+    "$value": "#d02b06",
+    "$extensions": {
+      "mode": {
+        "dark": "#ff7a55"
+      }
+    }
+  },
+  "overlay": {
+    "$value": "#18181a66",
+    "$extensions": {
+      "mode": {
+        "dark": "#00000099"
+      }
+    }
+  },
+  "idle": {
+    "$value": "#66666d",
+    "$extensions": {
+      "mode": {
+        "dark": "#a0a0a8"
+      }
+    }
+  },
+  "idle-soft": {
+    "$value": "#f3f3f4",
+    "$extensions": {
+      "mode": {
+        "dark": "#242427"
+      }
+    }
+  },
+  "thinking": {
+    "$value": "#6a45d1",
+    "$extensions": {
+      "mode": {
+        "dark": "#b19cf5"
+      }
+    }
+  },
+  "thinking-soft": {
+    "$value": "#f3effd",
+    "$extensions": {
+      "mode": {
+        "dark": "#241d3a"
+      }
+    }
+  },
+  "running": {
+    "$value": "#1a5fc7",
+    "$extensions": {
+      "mode": {
+        "dark": "#7fb0f7"
+      }
+    }
+  },
+  "running-soft": {
+    "$value": "#edf4fe",
+    "$extensions": {
+      "mode": {
+        "dark": "#13243c"
+      }
+    }
+  },
+  "waiting": {
+    "$value": "#8d5200",
+    "$extensions": {
+      "mode": {
+        "dark": "#e9b04c"
+      }
+    }
+  },
+  "waiting-soft": {
+    "$value": "#fdf4e3",
+    "$extensions": {
+      "mode": {
+        "dark": "#32250d"
+      }
+    }
+  },
+  "success": {
+    "$value": "#0b7049",
+    "$extensions": {
+      "mode": {
+        "dark": "#55c79a"
+      }
+    }
+  },
+  "success-soft": {
+    "$value": "#e9f7f0",
+    "$extensions": {
+      "mode": {
+        "dark": "#0f2b20"
+      }
+    }
+  },
+  "error": {
+    "$value": "#b8271b",
+    "$extensions": {
+      "mode": {
+        "dark": "#f58b80"
+      }
+    }
+  },
+  "error-soft": {
+    "$value": "#fdefed",
+    "$extensions": {
+      "mode": {
+        "dark": "#391613"
+      }
+    }
+  },
+  "data-1": {
+    "$value": "#2a6fdb",
+    "$extensions": {
+      "mode": {
+        "dark": "#4f8ff0"
+      }
+    },
+    "$description": "Checked with the palette validator, in this order"
+  },
+  "data-2": {
+    "$value": "#d9480f",
+    "$extensions": {
+      "mode": {
+        "dark": "#e2622c"
+      }
+    }
+  },
+  "data-3": {
+    "$value": "#12866a",
+    "$extensions": {
+      "mode": {
+        "dark": "#1fa07f"
+      }
+    }
+  },
+  "data-4": {
+    "$value": "#b8860b",
+    "$extensions": {
+      "mode": {
+        "dark": "#b98a1e"
+      }
+    }
+  },
+  "data-5": {
+    "$value": "#7a4fd0",
+    "$extensions": {
+      "mode": {
+        "dark": "#9474e6"
+      }
+    }
+  },
+  "data-6": {
+    "$value": "#c2417c",
+    "$extensions": {
+      "mode": {
+        "dark": "#d85a93"
+      }
+    }
+  },
+  "grid": {
+    "$value": "#ececee",
+    "$extensions": {
+      "mode": {
+        "dark": "#2a2a2d"
+      }
+    }
+  }
+}

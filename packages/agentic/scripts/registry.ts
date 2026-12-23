@@ -1,0 +1,243 @@
+/** Reads the components and writes generated/registry.json: props, dependencies, states, example code and source.
+ *  npx tsx scripts/registry.ts           writes
+ *  npx tsx scripts/registry.ts --check   fails when the file is out of date */
+import './ts5';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { withDefaultConfig } from 'react-docgen-typescript';
+import ts from 'typescript-5';
+import { CATEGORIES, entries, NOTES, VERSION } from '../catalog/index';
+import { defaults, type Demo } from '../demos/kit';
+import { exampleCode, names, type Example } from '../lib/site/example';
+import { css } from './tokens';
+
+const read = (f: string) => readFileSync(f, 'utf8'),
+  pkg = JSON.parse(read('package.json')) as { dependencies: Record<string, string> };
+const uiFiles = readdirSync('components/gr8r')
+    .filter((f) => f.endsWith('.tsx'))
+    .sort(),
+  libFiles = readdirSync('lib/gr8r')
+    .filter((f) => f.endsWith('.ts'))
+    .sort();
+const files: Record<string, string> = Object.fromEntries(
+  [...uiFiles.map((f) => `components/gr8r/${f}`), ...libFiles.map((f) => `lib/gr8r/${f}`)].map((f) => [f, read(f)]),
+);
+
+/* Dependencies come from the import lines. */
+const npmOf = (m: string) => (m.startsWith('@') ? m.split('/').slice(0, 2).join('/') : m.split('/')[0]);
+const deps = (path: string) => {
+  const local = new Set<string>(),
+    npm = new Set<string>();
+  for (const m of files[path].matchAll(/(?:from|import)\s+'([^']+)'/g)) {
+    const f = /^@\/(components|lib)\/gr8r\/(.+)$/.exec(m[1]),
+      rel = /^\.\/(.+)$/.exec(m[1]);
+    if (f) local.add(f[1] === 'lib' ? `lib/gr8r/${f[2]}.ts` : `components/gr8r/${f[2]}.tsx`);
+    else if (rel) local.add(path.replace(/[^/]+$/, `${rel[1]}.ts`));
+    else if (!/^(react|react-dom)(\/|$)/.test(m[1])) npm.add(npmOf(m[1]));
+  }
+  for (const l of local) if (!files[l]) throw new Error(`${path} imports ${l}, which does not exist`);
+  for (const n of npm) if (!pkg.dependencies[n]) throw new Error(`${path} uses ${n}, which is not a dependency`);
+  return { local: [...local].sort(), npm: [...npm].sort() };
+};
+const unit = (path: string) => (path.startsWith('lib/') ? `lib-${path.slice(9, -3)}` : path.slice(16, -4));
+
+/* Props come from the TypeScript types. */
+const parser = withDefaultConfig({
+  shouldExtractLiteralValuesFromEnum: true,
+  shouldRemoveUndefinedFromOptional: true,
+  propFilter: (p) => !p.parent || !/node_modules/.test(p.parent.fileName),
+});
+export interface Prop {
+  name: string;
+  type: string;
+  required: boolean;
+  default?: string;
+  description?: string;
+}
+const docs = new Map<string, { props: Prop[]; description: string }>();
+for (const d of parser.parse(uiFiles.map((f) => `components/gr8r/${f}`)))
+  docs.set(d.displayName, {
+    description: d.description,
+    props: Object.values(d.props)
+      .map((p) => {
+        const v = p.type.value as { value: string }[] | undefined;
+        return {
+          name: p.name,
+          type:
+            p.type.name === 'enum' && v && v.length <= 14
+              ? v.map((x) => x.value).join(' | ')
+              : (p.type.raw ?? p.type.name),
+          required: p.required,
+          ...(p.defaultValue ? { default: String(p.defaultValue.value) } : {}),
+          ...(p.description ? { description: p.description.replace(/\s+/g, ' ').trim() } : {}),
+        };
+      })
+      .sort((a, b) => Number(b.required) - Number(a.required)),
+  });
+
+/* Examples are cut out of the demos, with the sample data that they use. */
+const parse = (f: string) =>
+  ts.createSourceFile(f, read(f), ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+const idents = names;
+const importsOf = (sf: ts.SourceFile) => {
+  const m = new Map<string, { from: string; type: boolean }>();
+  for (const s of sf.statements)
+    if (ts.isImportDeclaration(s) && s.importClause?.namedBindings && ts.isNamedImports(s.importClause.namedBindings))
+      for (const e of s.importClause.namedBindings.elements)
+        m.set(e.name.text, {
+          from: (s.moduleSpecifier as ts.StringLiteral).text,
+          type: s.importClause.isTypeOnly || e.isTypeOnly,
+        });
+  return m;
+};
+const data = parse('demos/data.ts'),
+  dataImports = importsOf(data),
+  consts = new Map<string, { text: string; uses: Set<string> }>();
+for (const s of data.statements)
+  if (ts.isVariableStatement(s))
+    for (const d of s.declarationList.declarations)
+      consts.set((d.name as ts.Identifier).text, { text: `const ${d.getText(data)};`, uses: idents(d) });
+const on = [...docs].flatMap(([c, d]) => d.props.filter((p) => p.default === 'true').map((p) => `${c}.${p.name}`));
+const examples = new Map<string, Example>();
+for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'kit.tsx')) {
+  const sf = parse(`demos/${f}`),
+    imp = importsOf(sf),
+    helpers = new Map<string, ts.FunctionDeclaration>();
+  let obj: ts.ObjectLiteralExpression | undefined;
+  for (const s of sf.statements) {
+    if (ts.isFunctionDeclaration(s) && s.name) helpers.set(s.name.text, s);
+    if (ts.isExportAssignment(s) && ts.isObjectLiteralExpression(s.expression)) obj = s.expression;
+  }
+  for (const p of obj!.properties) {
+    if (!ts.isPropertyAssignment(p) || !ts.isCallExpression(p.initializer)) continue;
+    const fn = p.initializer.arguments[1] as ts.ArrowFunction,
+      used = idents(fn),
+      need: Example['data'] = {},
+      imports: Example['imports'] = {};
+    const pull = (n: string) => {
+      const c = consts.get(n);
+      if (!c || need[n]) return;
+      for (const u of c.uses) {
+        if (u !== n) pull(u);
+        const t = dataImports.get(u);
+        if (t) imports[u] = t;
+      }
+      need[n] = { text: c.text, uses: [...c.uses] };
+    };
+    for (const u of used) {
+      const i = imp.get(u);
+      if (!i) continue;
+      if (i.from === '@/demos/data') pull(u);
+      else if (!i.from.startsWith('@/demos/')) imports[u] = i;
+    }
+    for (const u of used) if (helpers.has(u)) need[u] = { text: helpers.get(u)!.getText(sf), uses: [] };
+    const block = ts.isBlock(fn.body);
+    examples.set((p.name as ts.Identifier | ts.StringLiteral).text, {
+      body: block ? (fn.body as ts.Block).statements.map((s) => s.getText(sf)).join('\n') : fn.body.getText(sf),
+      block,
+      imports,
+      data: need,
+      on,
+    });
+  }
+}
+const list = (
+    await Promise.all(
+      Object.keys(CATEGORIES).map(async (c) =>
+        Object.entries((await import(`../demos/${c}.tsx`)).default as Record<string, Demo>),
+      ),
+    )
+  ).flat(),
+  demo = new Map(list);
+
+/* Everything has to fit together, or nothing is written. */
+const problems: string[] = [],
+  ids = new Set<string>();
+for (const e of entries) {
+  if (ids.has(e.id)) problems.push(`${e.id}: used twice`);
+  ids.add(e.id);
+  if (!files[`components/gr8r/${e.source}.tsx`]) problems.push(`${e.id}: no file ${e.source}.tsx`);
+  if (!NOTES[e.source]) problems.push(`${e.source}: no notes`);
+  for (const x of e.exports)
+    if (
+      !new RegExp(`export (?:const|function|class) ${x}\\b|export \\{[^}]*\\b${x}\\b[^}]*\\}`).test(
+        files[`components/gr8r/${e.source}.tsx`] ?? '',
+      )
+    )
+      problems.push(`${e.id}: ${e.source}.tsx does not export ${x}`);
+  if (!demo.has(e.id)) problems.push(`${e.id}: no demo`);
+  if (!examples.has(e.id)) problems.push(`${e.id}: no example`);
+}
+for (const d of demo.keys()) if (!ids.has(d)) problems.push(`demo ${d} is not in the catalog`);
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+
+const alias: Record<string, string> = {
+  JsonInputViewer: 'ToolInput',
+  JsonOutputViewer: 'ToolOutput',
+  SdkExamples: 'CodeTabs',
+  CommandPalette: 'CommandMenu',
+};
+const graph = Object.fromEntries(Object.keys(files).map((f) => [f, deps(f)]));
+const items = entries.map((e) => {
+  const path = `components/gr8r/${e.source}.tsx`,
+    d = graph[path];
+  return {
+    ...e,
+    version: VERSION,
+    framework: ['react'],
+    responsive: true,
+    themes: ['light', 'dark'],
+    states: ['Default', ...Object.keys(demo.get(e.id)!.states)],
+    stateValues: demo.get(e.id)!.states,
+    path,
+    dependencies: d.npm,
+    uses: d.local.map(unit),
+    usedBy: [] as string[],
+    notes: NOTES[e.source],
+    props: e.exports
+      .map((x) => ({ component: x, props: docs.get(x)?.props ?? docs.get(alias[x] ?? '')?.props ?? [] }))
+      .filter((x) => x.props.length),
+    example: examples.get(e.id)!,
+    code: {} as Record<string, string>,
+  };
+});
+await Promise.all(
+  items.map(async (i) => {
+    const d = demo.get(i.id)!,
+      base = defaults(d.controls);
+    for (const [k, x] of [['Default', {}] as const, ...Object.entries(d.states)])
+      i.code[k] = await exampleCode(i.example, { ...base, ...x });
+  }),
+);
+for (const i of items) for (const k of i.uses) items.filter((x) => x.source === k).forEach((x) => x.usedBy.push(i.id));
+const versions = Object.fromEntries(Object.entries(pkg.dependencies).map(([k, v]) => [k, v]));
+const base = {
+  version: VERSION,
+  hash: '',
+  categories: CATEGORIES,
+  versions,
+  items,
+  units: Object.keys(files).map((f) => ({ name: unit(f), path: f, npm: graph[f].npm, uses: graph[f].local.map(unit) })),
+  theme: css,
+  files,
+};
+base.hash = createHash('sha256').update(JSON.stringify(base)).digest('hex').slice(0, 16);
+export type Registry = typeof base;
+const out = JSON.stringify(base),
+  file = 'generated/registry.json';
+if (process.argv.includes('--check')) {
+  if (!existsSync(file) || read(file) !== out) {
+    console.error(`${file} is out of date. Run npm run registry.`);
+    process.exit(1);
+  }
+  console.log('registry is up to date');
+} else {
+  mkdirSync('generated', { recursive: true });
+  writeFileSync(file, out);
+  console.log(`${items.length} components, ${Object.keys(files).length} files, ${Math.round(out.length / 1024)} KB`);
+}
+const thin = items.filter((i) => !i.props.length).map((i) => i.id);
+if (thin.length) console.warn('no props found:', thin.join(', '));

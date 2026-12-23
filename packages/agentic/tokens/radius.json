@@ -1,0 +1,32 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "4px"
+    },
+    "sm": {
+      "$value": "6px"
+    },
+    "md": {
+      "$value": "8px"
+    },
+    "lg": {
+      "$value": "12px"
+    },
+    "xl": {
+      "$value": "16px"
+    },
+    "full": {
+      "$value": "999px"
+    }
+  },
+  "border": {
+    "$type": "dimension",
+    "hairline": {
+      "$value": "1px"
+    },
+    "strong": {
+      "$value": "2px"
+    }
+  }
+}

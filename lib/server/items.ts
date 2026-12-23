@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { GLYPH_MAP, MOTION_MAP } from '@gr8rstudio/core';
 import { ILLUSTRATION_MAP } from '@/lib/content/illustrations';
 import { MODEL_MAP } from '@/lib/content/models';
+import { AGENTIC } from '@/lib/content/agentic';
 import { SNIPPETS } from '@/lib/content/components';
 import { PALETTES } from '@/lib/content/palettes';
 import { TEMPLATES } from '@/lib/content/templates';
@@ -10,6 +11,6 @@ const has = (l: readonly { id: string }[]) => { const s = new Set(l.map((x) => x
 /** 3D extrusions of an icon are stored as "icon:<id>". Avatars encode their parts as numbers. */
 const EXISTS: Record<(typeof KINDS)[number], (id: string) => boolean> = {
   icon: (id) => GLYPH_MAP.has(id), motion: (id) => (MOTION_MAP as Map<string, unknown>).has(id), illustration: (id) => ILLUSTRATION_MAP.has(id), '3d': (id) => MODEL_MAP.has(id) || (id.startsWith('icon:') && GLYPH_MAP.has(id.slice(5))),
-  avatar: (id) => /^\d+(-\d+)+$/.test(id), component: has(SNIPPETS), palette: has(PALETTES), template: has(TEMPLATES),
+  avatar: (id) => /^\d+(-\d+)+$/.test(id), component: has([...SNIPPETS, ...AGENTIC]), palette: has(PALETTES), template: has(TEMPLATES),
 };
 export const item = z.object({ kind: z.enum(KINDS), id: z.string().max(120) }).refine((i) => EXISTS[i.kind](i.id), { error: 'That asset is not in the library' });

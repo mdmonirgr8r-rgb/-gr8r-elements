@@ -1,0 +1,341 @@
+/* Generated from tokens/*.json by npm run tokens. Do not edit. */
+@custom-variant dark (&:is(.dark *));
+:root {
+  --g-bg: #ffffff;
+  --g-surface: #ffffff;
+  --g-raised: #fafafa;
+  --g-sunken: #f4f4f5;
+  --g-hover: #f3f3f4;
+  --g-line: #e9e9eb;
+  --g-line-strong: #cfcfd4;
+  --g-ink: #18181a;
+  --g-muted: #5f5f66;
+  --g-faint: #6b6b73;
+  --g-inverse: #18181a;
+  --g-on-inverse: #ffffff;
+  --g-accent: #d02b06;
+  --g-on-accent: #ffffff;
+  --g-accent-soft: #fff1ec;
+  --g-focus: #d02b06;
+  --g-overlay: #18181a66;
+  --g-idle: #66666d;
+  --g-idle-soft: #f3f3f4;
+  --g-thinking: #6a45d1;
+  --g-thinking-soft: #f3effd;
+  --g-running: #1a5fc7;
+  --g-running-soft: #edf4fe;
+  --g-waiting: #8d5200;
+  --g-waiting-soft: #fdf4e3;
+  --g-success: #0b7049;
+  --g-success-soft: #e9f7f0;
+  --g-error: #b8271b;
+  --g-error-soft: #fdefed;
+  --g-data-1: #2a6fdb;
+  --g-data-2: #d9480f;
+  --g-data-3: #12866a;
+  --g-data-4: #b8860b;
+  --g-data-5: #7a4fd0;
+  --g-data-6: #c2417c;
+  --g-grid: #ececee;
+  --g-shadow-1: 0 1px 2px rgb(24 24 26 / .06);
+  --g-shadow-2: 0 4px 14px -4px rgb(24 24 26 / .12), 0 1px 3px rgb(24 24 26 / .06);
+  --g-shadow-3: 0 18px 48px -14px rgb(24 24 26 / .26), 0 4px 12px -4px rgb(24 24 26 / .1);
+  --g-text-display: 48px;
+  --g-leading-display: 1.0833;
+  --g-text-h1: 34px;
+  --g-leading-h1: 1.1765;
+  --g-text-h2: 26px;
+  --g-leading-h2: 1.2308;
+  --g-text-h3: 20px;
+  --g-leading-h3: 1.35;
+  --g-text-h4: 17px;
+  --g-leading-h4: 1.4118;
+  --g-text-h5: 15px;
+  --g-leading-h5: 1.4667;
+  --g-text-h6: 13px;
+  --g-leading-h6: 1.4615;
+  --g-text-body-lg: 16px;
+  --g-leading-body-lg: 1.625;
+  --g-text-body: 14px;
+  --g-leading-body: 1.5714;
+  --g-text-body-sm: 13px;
+  --g-leading-body-sm: 1.4615;
+  --g-text-label: 13px;
+  --g-leading-label: 1.3846;
+  --g-text-caption: 12px;
+  --g-leading-caption: 1.4167;
+  --g-text-input: 14px;
+  --g-leading-input: 1.4286;
+  --g-text-code: 13px;
+  --g-leading-code: 1.5385;
+  --g-text-data: 12.5px;
+  --g-leading-data: 1.44;
+  --g-duration-fast: 120ms;
+  --g-duration-base: 180ms;
+  --g-duration-slow: 320ms;
+  --g-duration-pulse: 1600ms;
+  --g-z-raised: 10;
+  --g-z-sticky: 20;
+  --g-z-nav: 30;
+  --g-z-overlay: 50;
+  --g-z-popover: 60;
+  --g-z-toast: 70;
+  --g-size-control-sm: 30px;
+  --g-size-control: 36px;
+  --g-size-control-lg: 44px;
+  --g-size-touch: 44px;
+  --g-size-icon-sm: 14px;
+  --g-size-icon: 16px;
+  --g-size-icon-lg: 20px;
+  --g-size-node: 208px;
+  --g-size-sidebar: 240px;
+  --g-size-rail: 56px;
+  --g-size-inspector: 300px;
+  --g-size-reading: 720px;
+  --g-size-page: 1200px;
+}
+.dark {
+  --g-bg: #0f0f10;
+  --g-surface: #161617;
+  --g-raised: #1c1c1e;
+  --g-sunken: #0b0b0c;
+  --g-hover: #232326;
+  --g-line: #29292c;
+  --g-line-strong: #404046;
+  --g-ink: #f2f2f3;
+  --g-muted: #a5a5ad;
+  --g-faint: #8c8c95;
+  --g-inverse: #f2f2f3;
+  --g-on-inverse: #141415;
+  --g-accent: #ff6a42;
+  --g-on-accent: #1a0702;
+  --g-accent-soft: #33170f;
+  --g-focus: #ff7a55;
+  --g-overlay: #00000099;
+  --g-idle: #a0a0a8;
+  --g-idle-soft: #242427;
+  --g-thinking: #b19cf5;
+  --g-thinking-soft: #241d3a;
+  --g-running: #7fb0f7;
+  --g-running-soft: #13243c;
+  --g-waiting: #e9b04c;
+  --g-waiting-soft: #32250d;
+  --g-success: #55c79a;
+  --g-success-soft: #0f2b20;
+  --g-error: #f58b80;
+  --g-error-soft: #391613;
+  --g-data-1: #4f8ff0;
+  --g-data-2: #e2622c;
+  --g-data-3: #1fa07f;
+  --g-data-4: #b98a1e;
+  --g-data-5: #9474e6;
+  --g-data-6: #d85a93;
+  --g-grid: #2a2a2d;
+  --g-shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+  --g-shadow-2: 0 4px 14px -4px rgb(0 0 0 / .6);
+  --g-shadow-3: 0 18px 48px -12px rgb(0 0 0 / .8);
+  color-scheme: dark;
+}
+@media (max-width: 640px) {
+  :root {
+    --g-text-display: 36px;
+    --g-leading-display: 1.1111;
+    --g-text-h1: 28px;
+    --g-leading-h1: 1.2143;
+    --g-text-h2: 23px;
+    --g-leading-h2: 1.2609;
+    --g-text-h3: 19px;
+    --g-leading-h3: 1.3684;
+    --g-text-h6: 14px;
+    --g-leading-h6: 1.4286;
+    --g-text-body: 15px;
+    --g-leading-body: 1.5333;
+    --g-text-body-sm: 14px;
+    --g-leading-body-sm: 1.4286;
+    --g-text-label: 14px;
+    --g-leading-label: 1.3571;
+    --g-text-caption: 13px;
+    --g-leading-caption: 1.3846;
+    --g-text-input: 16px;
+    --g-leading-input: 1.375;
+    --g-text-data: 13px;
+    --g-leading-data: 1.4615;
+  }
+}
+@theme inline {
+  --color-g-bg: var(--g-bg);
+  --color-g-surface: var(--g-surface);
+  --color-g-raised: var(--g-raised);
+  --color-g-sunken: var(--g-sunken);
+  --color-g-hover: var(--g-hover);
+  --color-g-line: var(--g-line);
+  --color-g-line-strong: var(--g-line-strong);
+  --color-g-ink: var(--g-ink);
+  --color-g-muted: var(--g-muted);
+  --color-g-faint: var(--g-faint);
+  --color-g-inverse: var(--g-inverse);
+  --color-g-on-inverse: var(--g-on-inverse);
+  --color-g-accent: var(--g-accent);
+  --color-g-on-accent: var(--g-on-accent);
+  --color-g-accent-soft: var(--g-accent-soft);
+  --color-g-focus: var(--g-focus);
+  --color-g-overlay: var(--g-overlay);
+  --color-g-idle: var(--g-idle);
+  --color-g-idle-soft: var(--g-idle-soft);
+  --color-g-thinking: var(--g-thinking);
+  --color-g-thinking-soft: var(--g-thinking-soft);
+  --color-g-running: var(--g-running);
+  --color-g-running-soft: var(--g-running-soft);
+  --color-g-waiting: var(--g-waiting);
+  --color-g-waiting-soft: var(--g-waiting-soft);
+  --color-g-success: var(--g-success);
+  --color-g-success-soft: var(--g-success-soft);
+  --color-g-error: var(--g-error);
+  --color-g-error-soft: var(--g-error-soft);
+  --color-g-data-1: var(--g-data-1);
+  --color-g-data-2: var(--g-data-2);
+  --color-g-data-3: var(--g-data-3);
+  --color-g-data-4: var(--g-data-4);
+  --color-g-data-5: var(--g-data-5);
+  --color-g-data-6: var(--g-data-6);
+  --color-g-grid: var(--g-grid);
+  --shadow-g-1: var(--g-shadow-1);
+  --shadow-g-2: var(--g-shadow-2);
+  --shadow-g-3: var(--g-shadow-3);
+  --text-g-display: var(--g-text-display);
+  --text-g-display--line-height: var(--g-leading-display);
+  --text-g-display--font-weight: 600;
+  --text-g-display--letter-spacing: -0.035em;
+  --text-g-h1: var(--g-text-h1);
+  --text-g-h1--line-height: var(--g-leading-h1);
+  --text-g-h1--font-weight: 600;
+  --text-g-h1--letter-spacing: -0.028em;
+  --text-g-h2: var(--g-text-h2);
+  --text-g-h2--line-height: var(--g-leading-h2);
+  --text-g-h2--font-weight: 600;
+  --text-g-h2--letter-spacing: -0.022em;
+  --text-g-h3: var(--g-text-h3);
+  --text-g-h3--line-height: var(--g-leading-h3);
+  --text-g-h3--font-weight: 600;
+  --text-g-h3--letter-spacing: -0.016em;
+  --text-g-h4: var(--g-text-h4);
+  --text-g-h4--line-height: var(--g-leading-h4);
+  --text-g-h4--font-weight: 600;
+  --text-g-h4--letter-spacing: -0.01em;
+  --text-g-h5: var(--g-text-h5);
+  --text-g-h5--line-height: var(--g-leading-h5);
+  --text-g-h5--font-weight: 600;
+  --text-g-h6: var(--g-text-h6);
+  --text-g-h6--line-height: var(--g-leading-h6);
+  --text-g-h6--font-weight: 600;
+  --text-g-body-lg: var(--g-text-body-lg);
+  --text-g-body-lg--line-height: var(--g-leading-body-lg);
+  --text-g-body-lg--font-weight: 400;
+  --text-g-body: var(--g-text-body);
+  --text-g-body--line-height: var(--g-leading-body);
+  --text-g-body--font-weight: 400;
+  --text-g-body-sm: var(--g-text-body-sm);
+  --text-g-body-sm--line-height: var(--g-leading-body-sm);
+  --text-g-body-sm--font-weight: 400;
+  --text-g-label: var(--g-text-label);
+  --text-g-label--line-height: var(--g-leading-label);
+  --text-g-label--font-weight: 500;
+  --text-g-caption: var(--g-text-caption);
+  --text-g-caption--line-height: var(--g-leading-caption);
+  --text-g-caption--font-weight: 400;
+  --text-g-input: var(--g-text-input);
+  --text-g-input--line-height: var(--g-leading-input);
+  --text-g-input--font-weight: 400;
+  --text-g-code: var(--g-text-code);
+  --text-g-code--line-height: var(--g-leading-code);
+  --text-g-code--font-weight: 400;
+  --text-g-data: var(--g-text-data);
+  --text-g-data--line-height: var(--g-leading-data);
+  --text-g-data--font-weight: 400;
+  --font-g-sans: var(--font-geist-sans, Geist, Inter, system-ui, sans-serif);
+  --font-g-mono: var(--font-geist-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
+  --radius-g-xs: 4px;
+  --radius-g-sm: 6px;
+  --radius-g-md: 8px;
+  --radius-g-lg: 12px;
+  --radius-g-xl: 16px;
+  --radius-g-full: 999px;
+  --ease-g-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-g-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-g-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-g-pulse: g-pulse var(--g-duration-pulse) ease-in-out infinite;
+  --animate-g-sweep: g-sweep 1.4s linear infinite;
+  --animate-g-caret: g-caret 1s steps(2, start) infinite;
+  --animate-g-in: g-in var(--g-duration-base) cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-g-up: g-up var(--g-duration-slow) cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-g-sheet: g-sheet var(--g-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-g-drawer: g-drawer var(--g-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-g-flow: g-flow 0.9s linear infinite;
+  --animate-g-spin: g-spin 1s linear infinite;
+}
+@keyframes g-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes g-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+@keyframes g-caret {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes g-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes g-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes g-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes g-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes g-drawer {
+  from {
+    transform: translateX(var(--g-from, 100%));
+  }
+}
+@keyframes g-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@media (prefers-contrast: more) {
+  :root, .dark {
+    --g-line: var(--g-faint);
+    --g-line-strong: var(--g-muted);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-g-'], [data-g-motion] {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "family": {
+    "$type": "fontFamily",
+    "sans": {
+      "$value": [
+        "Geist",
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "mono": {
+      "$value": [
+        "Geist Mono",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "monospace"
+      ]
+    }
+  },
+  "display": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "48px",
+      "lineHeight": 1.0833,
+      "fontWeight": 600,
+      "letterSpacing": "-0.035em"
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "36px",
+          "lineHeight": 1.1111
+        }
+      }
+    }
+  },
+  "h1": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "34px",
+      "lineHeight": 1.1765,
+      "fontWeight": 600,
+      "letterSpacing": "-0.028em"
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "28px",
+          "lineHeight": 1.2143
+        }
+      }
+    }
+  },
+  "h2": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "26px",
+      "lineHeight": 1.2308,
+      "fontWeight": 600,
+      "letterSpacing": "-0.022em"
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "23px",
+          "lineHeight": 1.2609
+        }
+      }
+    }
+  },
+  "h3": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "20px",
+      "lineHeight": 1.35,
+      "fontWeight": 600,
+      "letterSpacing": "-0.016em"
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "19px",
+          "lineHeight": 1.3684
+        }
+      }
+    }
+  },
+  "h4": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "17px",
+      "lineHeight": 1.4118,
+      "fontWeight": 600,
+      "letterSpacing": "-0.01em"
+    }
+  },
+  "h5": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "15px",
+      "lineHeight": 1.4667,
+      "fontWeight": 600
+    }
+  },
+  "h6": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "13px",
+      "lineHeight": 1.4615,
+      "fontWeight": 600
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "14px",
+          "lineHeight": 1.4286
+        }
+      }
+    }
+  },
+  "body-lg": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "16px",
+      "lineHeight": 1.625,
+      "fontWeight": 400
+    }
+  },
+  "body": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "14px",
+      "lineHeight": 1.5714,
+      "fontWeight": 400
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "15px",
+          "lineHeight": 1.5333
+        }
+      }
+    }
+  },
+  "body-sm": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "13px",
+      "lineHeight": 1.4615,
+      "fontWeight": 400
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "14px",
+          "lineHeight": 1.4286
+        }
+      }
+    }
+  },
+  "label": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "13px",
+      "lineHeight": 1.3846,
+      "fontWeight": 500
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "14px",
+          "lineHeight": 1.3571
+        }
+      }
+    }
+  },
+  "caption": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "12px",
+      "lineHeight": 1.4167,
+      "fontWeight": 400
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "13px",
+          "lineHeight": 1.3846
+        }
+      }
+    },
+    "$description": "The smallest text. Never below 12 px"
+  },
+  "input": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.sans}",
+      "fontSize": "14px",
+      "lineHeight": 1.4286,
+      "fontWeight": 400
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "16px",
+          "lineHeight": 1.375
+        }
+      }
+    },
+    "$description": "16 px on phones, so iOS does not zoom"
+  },
+  "code": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.mono}",
+      "fontSize": "13px",
+      "lineHeight": 1.5385,
+      "fontWeight": 400
+    }
+  },
+  "data": {
+    "$type": "typography",
+    "$value": {
+      "fontFamily": "{family.mono}",
+      "fontSize": "12.5px",
+      "lineHeight": 1.44,
+      "fontWeight": 400
+    },
+    "$extensions": {
+      "mode": {
+        "mobile": {
+          "fontSize": "13px",
+          "lineHeight": 1.4615
+        }
+      }
+    },
+    "$description": "Numbers and ids"
+  }
+}

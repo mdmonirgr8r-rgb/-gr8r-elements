@@ -1,0 +1,159 @@
+{
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "#0f0f10",
+      "$description": "Page"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#161617",
+      "$description": "Cards, fields, menus"
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "#1c1c1e",
+      "$description": "Headers and quiet areas inside a card"
+    },
+    "sunken": {
+      "$type": "color",
+      "$value": "#0b0b0c",
+      "$description": "Code, logs, tracks"
+    },
+    "hover": {
+      "$type": "color",
+      "$value": "#232326"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#29292c"
+    },
+    "line-strong": {
+      "$type": "color",
+      "$value": "#404046",
+      "$description": "Borders of fields and buttons"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#f2f2f3",
+      "$description": "Text"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#a5a5ad",
+      "$description": "Second text"
+    },
+    "faint": {
+      "$type": "color",
+      "$value": "#8c8c95",
+      "$description": "Third text, still 4.5 to 1"
+    },
+    "inverse": {
+      "$type": "color",
+      "$value": "#f2f2f3",
+      "$description": "Primary buttons"
+    },
+    "on-inverse": {
+      "$type": "color",
+      "$value": "#141415"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#ff6a42",
+      "$description": "Selection, focus, the running step"
+    },
+    "on-accent": {
+      "$type": "color",
+      "$value": "#1a0702"
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "#33170f"
+    },
+    "focus": {
+      "$type": "color",
+      "$value": "#ff7a55"
+    },
+    "overlay": {
+      "$type": "color",
+      "$value": "#00000099"
+    },
+    "idle": {
+      "$type": "color",
+      "$value": "#a0a0a8"
+    },
+    "idle-soft": {
+      "$type": "color",
+      "$value": "#242427"
+    },
+    "thinking": {
+      "$type": "color",
+      "$value": "#b19cf5"
+    },
+    "thinking-soft": {
+      "$type": "color",
+      "$value": "#241d3a"
+    },
+    "running": {
+      "$type": "color",
+      "$value": "#7fb0f7"
+    },
+    "running-soft": {
+      "$type": "color",
+      "$value": "#13243c"
+    },
+    "waiting": {
+      "$type": "color",
+      "$value": "#e9b04c"
+    },
+    "waiting-soft": {
+      "$type": "color",
+      "$value": "#32250d"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#55c79a"
+    },
+    "success-soft": {
+      "$type": "color",
+      "$value": "#0f2b20"
+    },
+    "error": {
+      "$type": "color",
+      "$value": "#f58b80"
+    },
+    "error-soft": {
+      "$type": "color",
+      "$value": "#391613"
+    },
+    "data-1": {
+      "$type": "color",
+      "$value": "#4f8ff0",
+      "$description": "Checked with the palette validator, in this order"
+    },
+    "data-2": {
+      "$type": "color",
+      "$value": "#e2622c"
+    },
+    "data-3": {
+      "$type": "color",
+      "$value": "#1fa07f"
+    },
+    "data-4": {
+      "$type": "color",
+      "$value": "#b98a1e"
+    },
+    "data-5": {
+      "$type": "color",
+      "$value": "#9474e6"
+    },
+    "data-6": {
+      "$type": "color",
+      "$value": "#d85a93"
+    },
+    "grid": {
+      "$type": "color",
+      "$value": "#2a2a2d"
+    }
+  }
+}

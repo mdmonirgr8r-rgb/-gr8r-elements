@@ -1,0 +1,86 @@
+{
+  "space": {
+    "$type": "dimension",
+    "0": {
+      "$value": "0px"
+    },
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "20px"
+    },
+    "6": {
+      "$value": "24px"
+    },
+    "8": {
+      "$value": "32px"
+    },
+    "10": {
+      "$value": "40px"
+    },
+    "12": {
+      "$value": "48px"
+    },
+    "16": {
+      "$value": "64px"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control-sm": {
+      "$value": "30px",
+      "$description": "Small controls with a mouse"
+    },
+    "control": {
+      "$value": "36px",
+      "$description": "Default control"
+    },
+    "control-lg": {
+      "$value": "44px"
+    },
+    "touch": {
+      "$value": "44px",
+      "$description": "The least height of a control under a finger"
+    },
+    "icon-sm": {
+      "$value": "14px"
+    },
+    "icon": {
+      "$value": "16px"
+    },
+    "icon-lg": {
+      "$value": "20px"
+    },
+    "node": {
+      "$value": "208px"
+    }
+  },
+  "layout": {
+    "$type": "dimension",
+    "sidebar": {
+      "$value": "240px"
+    },
+    "rail": {
+      "$value": "56px"
+    },
+    "inspector": {
+      "$value": "300px"
+    },
+    "reading": {
+      "$value": "720px"
+    },
+    "page": {
+      "$value": "1200px"
+    }
+  }
+}

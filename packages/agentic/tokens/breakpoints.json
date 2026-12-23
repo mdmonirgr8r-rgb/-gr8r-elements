@@ -1,0 +1,31 @@
+{
+  "breakpoint": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "640px",
+      "$description": "Below: phone"
+    },
+    "md": {
+      "$value": "768px",
+      "$description": "Below: large phone"
+    },
+    "lg": {
+      "$value": "1024px",
+      "$description": "Below: tablet"
+    },
+    "xl": {
+      "$value": "1280px"
+    }
+  },
+  "container": {
+    "$type": "dimension",
+    "compact": {
+      "$value": "448px",
+      "$description": "Components turn compact below this width of their own box"
+    },
+    "wide": {
+      "$value": "768px",
+      "$description": "Components show side panels from here"
+    }
+  }
+}

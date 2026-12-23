@@ -1,0 +1,359 @@
+{
+  "space": {
+    "0": {
+      "$value": "0px"
+    },
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "20px"
+    },
+    "6": {
+      "$value": "24px"
+    },
+    "8": {
+      "$value": "32px"
+    },
+    "10": {
+      "$value": "40px"
+    },
+    "12": {
+      "$value": "48px"
+    },
+    "16": {
+      "$value": "64px"
+    },
+    "$type": "dimension"
+  },
+  "size": {
+    "$type": "dimension",
+    "control-sm": {
+      "$value": "30px",
+      "$description": "Small controls with a mouse"
+    },
+    "control": {
+      "$value": "36px",
+      "$description": "Default control"
+    },
+    "control-lg": {
+      "$value": "44px"
+    },
+    "touch": {
+      "$value": "44px",
+      "$description": "The least height of a control under a finger"
+    },
+    "icon-sm": {
+      "$value": "14px"
+    },
+    "icon": {
+      "$value": "16px"
+    },
+    "icon-lg": {
+      "$value": "20px"
+    },
+    "node": {
+      "$value": "208px"
+    }
+  },
+  "layout": {
+    "$type": "dimension",
+    "sidebar": {
+      "$value": "240px"
+    },
+    "rail": {
+      "$value": "56px"
+    },
+    "inspector": {
+      "$value": "300px"
+    },
+    "reading": {
+      "$value": "720px"
+    },
+    "page": {
+      "$value": "1200px"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "4px"
+    },
+    "sm": {
+      "$value": "6px"
+    },
+    "md": {
+      "$value": "8px"
+    },
+    "lg": {
+      "$value": "12px"
+    },
+    "xl": {
+      "$value": "16px"
+    },
+    "full": {
+      "$value": "999px"
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "fast": {
+      "$value": "120ms",
+      "$description": "Hover, press"
+    },
+    "base": {
+      "$value": "180ms",
+      "$description": "Menus, expand"
+    },
+    "slow": {
+      "$value": "320ms",
+      "$description": "Sheets, handoff"
+    },
+    "pulse": {
+      "$value": "1600ms",
+      "$description": "A step that runs"
+    }
+  },
+  "z": {
+    "$type": "number",
+    "raised": {
+      "$value": 10
+    },
+    "sticky": {
+      "$value": 20
+    },
+    "nav": {
+      "$value": 30
+    },
+    "overlay": {
+      "$value": 50
+    },
+    "popover": {
+      "$value": 60
+    },
+    "toast": {
+      "$value": 70
+    }
+  },
+  "font": {
+    "display": {
+      "size": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.0833
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "h1": {
+      "size": {
+        "$type": "dimension",
+        "$value": "34px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.1765
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "h2": {
+      "size": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.2308
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "h3": {
+      "size": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.35
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "h4": {
+      "size": {
+        "$type": "dimension",
+        "$value": "17px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.4118
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "h5": {
+      "size": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.4667
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "h6": {
+      "size": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.4615
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      }
+    },
+    "body-lg": {
+      "size": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.625
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "body": {
+      "size": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.5714
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "body-sm": {
+      "size": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.4615
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "label": {
+      "size": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.3846
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500
+      }
+    },
+    "caption": {
+      "size": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.4167
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "input": {
+      "size": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.4286
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "code": {
+      "size": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.5385
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    },
+    "data": {
+      "size": {
+        "$type": "dimension",
+        "$value": "12.5px"
+      },
+      "line-height": {
+        "$type": "number",
+        "$value": 1.44
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      }
+    }
+  }
+}

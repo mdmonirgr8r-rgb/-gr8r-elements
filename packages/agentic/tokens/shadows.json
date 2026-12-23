@@ -1,0 +1,53 @@
+{
+  "shadow": {
+    "$type": "shadow",
+    "1": {
+      "$value": "0 1px 2px rgb(24 24 26 / .06)",
+      "$extensions": {
+        "mode": {
+          "dark": "0 1px 2px rgb(0 0 0 / .4)"
+        }
+      },
+      "$description": "Elevation 1: a control"
+    },
+    "2": {
+      "$value": "0 4px 14px -4px rgb(24 24 26 / .12), 0 1px 3px rgb(24 24 26 / .06)",
+      "$extensions": {
+        "mode": {
+          "dark": "0 4px 14px -4px rgb(0 0 0 / .6)"
+        }
+      },
+      "$description": "Elevation 2: menus, a dragged node"
+    },
+    "3": {
+      "$value": "0 18px 48px -14px rgb(24 24 26 / .26), 0 4px 12px -4px rgb(24 24 26 / .1)",
+      "$extensions": {
+        "mode": {
+          "dark": "0 18px 48px -12px rgb(0 0 0 / .8)"
+        }
+      },
+      "$description": "Elevation 3: dialogs and sheets"
+    }
+  },
+  "z": {
+    "$type": "number",
+    "raised": {
+      "$value": 10
+    },
+    "sticky": {
+      "$value": 20
+    },
+    "nav": {
+      "$value": 30
+    },
+    "overlay": {
+      "$value": 50
+    },
+    "popover": {
+      "$value": 60
+    },
+    "toast": {
+      "$value": 70
+    }
+  }
+}

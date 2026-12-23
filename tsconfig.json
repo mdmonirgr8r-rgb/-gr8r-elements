@@ -23,6 +23,33 @@
       }
     ],
     "paths": {
+      "@/components/gr8r/*": [
+        "./packages/agentic/components/gr8r/*"
+      ],
+      "@/lib/gr8r/*": [
+        "./packages/agentic/lib/gr8r/*"
+      ],
+      "@/lib/site/*": [
+        "./packages/agentic/lib/site/*"
+      ],
+      "@/demos/*": [
+        "./packages/agentic/demos/*"
+      ],
+      "@/catalog": [
+        "./packages/agentic/catalog"
+      ],
+      "@/catalog/*": [
+        "./packages/agentic/catalog/*"
+      ],
+      "@/examples/*": [
+        "./packages/agentic/examples/*"
+      ],
+      "@/generated/*": [
+        "./packages/agentic/generated/*"
+      ],
+      "@/site/*": [
+        "./packages/agentic/site/*"
+      ],
       "@/*": [
         "./*"
       ],
@@ -43,6 +70,10 @@
     "plugins",
     "integrations",
     "packages/icons",
-    "dist"
+    "dist",
+    "packages/agentic/scripts",
+    "packages/agentic/tests",
+    "packages/agentic/vitest.config.ts",
+    "packages/agentic/tmp-examples"
   ]
 }

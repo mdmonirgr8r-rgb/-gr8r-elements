@@ -1,0 +1,31 @@
+{
+  "name": "@gr8rstudio/agentic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "tsx scripts/tokens.ts && tsx scripts/registry.ts && tsx scripts/docs.ts",
+    "check": "tsx scripts/tokens.ts --check && tsx scripts/registry.ts --check && tsx scripts/docs.ts --check && tsx scripts/check-examples.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "motion": "^15.0.3",
+    "prettier": "^3.10.3",
+    "radix-ui": "^1.9.1",
+    "tailwind-merge": "^3.7.3",
+    "typescript-5": "npm:typescript@5.9.3"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "pixelmatch": "^7.1.0",
+    "react-docgen-typescript": "^2.4.0",
+    "sharp": "*",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

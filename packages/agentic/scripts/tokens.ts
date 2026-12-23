@@ -1,0 +1,176 @@
+/** One source, every format. Reads tokens/*.json and writes CSS, TypeScript, plain JSON and one file per mode for design tools. */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+type Leaf = {
+  $value: unknown;
+  $type?: string;
+  $description?: string;
+  $extensions?: { mode?: Record<string, unknown> };
+};
+const read = (n: string) => JSON.parse(readFileSync(`tokens/${n}.json`, 'utf8')) as Record<string, any>;
+export const FILES = ['colors', 'typography', 'spacing', 'radius', 'shadows', 'motion', 'breakpoints'] as const;
+export const sources = Object.fromEntries(FILES.map((f) => [f, read(f)])) as Record<
+  (typeof FILES)[number],
+  Record<string, any>
+>;
+const leaves = (o: Record<string, any>, type?: string): [string, Leaf][] =>
+  Object.entries(o)
+    .filter(([k]) => !k.startsWith('$'))
+    .map(([k, v]) => [k, { $type: type ?? o.$type, ...v }]);
+const color = leaves(sources.colors),
+  type = leaves(sources.typography).filter(([k]) => k !== 'family'),
+  fam = sources.typography.family,
+  r = leaves(sources.radius.radius),
+  shadow = leaves(sources.shadows.shadow),
+  z = leaves(sources.shadows.z),
+  dur = leaves(sources.motion.duration),
+  ease = leaves(sources.motion.ease),
+  size = leaves(sources.spacing.size),
+  layout = leaves(sources.spacing.layout);
+const bezier = (v: unknown) => `cubic-bezier(${(v as number[]).join(', ')})`,
+  fonts = (v: string[]) => v.map((x) => (/ /.test(x) ? `"${x}"` : x)).join(', ');
+const light: Record<string, string> = {},
+  dark: Record<string, string> = {},
+  mobile: Record<string, string> = {},
+  theme: Record<string, string> = {};
+for (const [k, t] of color) {
+  light[`g-${k}`] = String(t.$value);
+  if (t.$extensions?.mode?.dark) dark[`g-${k}`] = String(t.$extensions.mode.dark);
+  theme[`color-g-${k}`] = `var(--g-${k})`;
+}
+for (const [k, t] of shadow) {
+  light[`g-shadow-${k}`] = String(t.$value);
+  dark[`g-shadow-${k}`] = String(t.$extensions!.mode!.dark);
+  theme[`shadow-g-${k}`] = `var(--g-shadow-${k})`;
+}
+for (const [k, t] of type) {
+  const v = t.$value as any,
+    m = t.$extensions?.mode?.mobile as any;
+  light[`g-text-${k}`] = v.fontSize;
+  light[`g-leading-${k}`] = String(v.lineHeight);
+  if (m) {
+    mobile[`g-text-${k}`] = m.fontSize;
+    mobile[`g-leading-${k}`] = String(m.lineHeight);
+  }
+  theme[`text-g-${k}`] = `var(--g-text-${k})`;
+  theme[`text-g-${k}--line-height`] = `var(--g-leading-${k})`;
+  theme[`text-g-${k}--font-weight`] = String(v.fontWeight);
+  if (v.letterSpacing) theme[`text-g-${k}--letter-spacing`] = v.letterSpacing;
+}
+theme['font-g-sans'] = `var(--font-geist-sans, ${fonts(fam.sans.$value)})`;
+theme['font-g-mono'] = `var(--font-geist-mono, ${fonts(fam.mono.$value)})`;
+for (const [k, t] of r) theme[`radius-g-${k}`] = String(t.$value);
+for (const [k, t] of ease) theme[`ease-g-${k}`] = bezier(t.$value);
+for (const [k, t] of dur) light[`g-duration-${k}`] = String(t.$value);
+for (const [k, t] of z) light[`g-z-${k}`] = String(t.$value);
+for (const [k, t] of [...size, ...layout]) light[`g-size-${k}`] = String(t.$value);
+for (const n of ['pulse', 'sweep', 'caret', 'in', 'up', 'sheet', 'drawer', 'flow', 'spin'])
+  theme[`animate-g-${n}`] = {
+    pulse: 'g-pulse var(--g-duration-pulse) ease-in-out infinite',
+    sweep: 'g-sweep 1.4s linear infinite',
+    caret: 'g-caret 1s steps(2, start) infinite',
+    in: 'g-in var(--g-duration-base) cubic-bezier(0.23, 1, 0.32, 1)',
+    up: 'g-up var(--g-duration-slow) cubic-bezier(0.23, 1, 0.32, 1)',
+    sheet: 'g-sheet var(--g-duration-slow) cubic-bezier(0.32, 0.72, 0, 1)',
+    drawer: 'g-drawer var(--g-duration-slow) cubic-bezier(0.32, 0.72, 0, 1)',
+    flow: 'g-flow 0.9s linear infinite',
+    spin: 'g-spin 1s linear infinite',
+  }[n]!;
+const v = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, x]) => [`--${k}`, x]));
+/** The same rules as an object, in the shape that a shadcn registry item takes. */
+export const css: Record<string, any> = {
+  '@custom-variant dark (&:is(.dark *))': {},
+  ':root': v(light),
+  '.dark': { ...v(dark), 'color-scheme': 'dark' },
+  '@media (max-width: 640px)': { ':root': v(mobile) },
+  '@theme inline': v(theme),
+  '@keyframes g-pulse': { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.45' } },
+  '@keyframes g-sweep': { from: { transform: 'translateX(-100%)' }, to: { transform: 'translateX(320%)' } },
+  '@keyframes g-caret': { to: { visibility: 'hidden' } },
+  '@keyframes g-spin': { to: { transform: 'rotate(360deg)' } },
+  '@keyframes g-in': { from: { opacity: '0', transform: 'scale(0.98)' } },
+  '@keyframes g-up': { from: { opacity: '0', transform: 'translateY(6px)' } },
+  '@keyframes g-sheet': { from: { transform: 'translateY(100%)' } },
+  '@keyframes g-drawer': { from: { transform: 'translateX(var(--g-from, 100%))' } },
+  '@keyframes g-flow': { to: { 'stroke-dashoffset': '-14' } },
+  '@media (prefers-contrast: more)': {
+    ':root, .dark': { '--g-line': 'var(--g-faint)', '--g-line-strong': 'var(--g-muted)' },
+  },
+  '@media (prefers-reduced-motion: reduce)': {
+    "[class*='animate-g-'], [data-g-motion]": {
+      'animation-duration': '0.01ms !important',
+      'animation-iteration-count': '1 !important',
+      'transition-duration': '0.01ms !important',
+    },
+  },
+};
+const print = (o: Record<string, any>, pad = ''): string =>
+  Object.entries(o)
+    .map(([k, x]) =>
+      typeof x === 'string'
+        ? `${pad}${k}: ${x};`
+        : Object.keys(x).length
+          ? `${pad}${k} {\n${print(x, `${pad}  `)}\n${pad}}`
+          : `${pad}${k};`,
+    )
+    .join('\n');
+const flat = Object.fromEntries(FILES.map((f) => [f, sources[f]]));
+const mode = (m: 'light' | 'dark') => ({
+  color: Object.fromEntries(
+    color.map(([k, t]) => [
+      k,
+      {
+        $type: 'color',
+        $value: m === 'dark' ? (t.$extensions?.mode?.dark ?? t.$value) : t.$value,
+        ...(t.$description ? { $description: t.$description } : {}),
+      },
+    ]),
+  ),
+});
+const rest = () => ({
+  space: sources.spacing.space,
+  size: sources.spacing.size,
+  layout: sources.spacing.layout,
+  radius: sources.radius.radius,
+  duration: sources.motion.duration,
+  z: sources.shadows.z,
+  font: Object.fromEntries(
+    type.map(([k, t]) => {
+      const x = t.$value as any;
+      return [
+        k,
+        {
+          size: { $type: 'dimension', $value: x.fontSize },
+          'line-height': { $type: 'number', $value: x.lineHeight },
+          weight: { $type: 'fontWeight', $value: x.fontWeight },
+        },
+      ];
+    }),
+  ),
+});
+const out: Record<string, string> = {
+  'styles/gr8r.css': `/* Generated from tokens/*.json by npm run tokens. Do not edit. */\n${print(css)}\n`,
+  'lib/gr8r/tokens.ts': `/** Generated from tokens/*.json by npm run tokens. Do not edit. */\nexport const colors = ${JSON.stringify(Object.fromEntries(color.map(([k, t]) => [k, { light: t.$value, dark: t.$extensions?.mode?.dark ?? t.$value }])), null, 2)} as const;\nexport const radius = ${JSON.stringify(Object.fromEntries(r.map(([k, t]) => [k, t.$value])))} as const;\nexport const space = ${JSON.stringify(Object.fromEntries(leaves(sources.spacing.space).map(([k, t]) => [k, t.$value])))} as const;\nexport const breakpoint = ${JSON.stringify(Object.fromEntries(leaves(sources.breakpoints.breakpoint).map(([k, t]) => [k, parseInt(String(t.$value))])))} as const;\nexport const duration = ${JSON.stringify(Object.fromEntries(dur.map(([k, t]) => [k, parseInt(String(t.$value))])))} as const;\nexport const ease = ${JSON.stringify(Object.fromEntries(ease.map(([k, t]) => [k, t.$value])))} as const;\nexport type ColorToken = keyof typeof colors;\n`,
+  'export/tokens.json': JSON.stringify(flat, null, 2),
+  'generated/tokens.json': JSON.stringify(flat),
+  'export/figma.light.tokens.json': JSON.stringify(mode('light'), null, 2),
+  'export/figma.dark.tokens.json': JSON.stringify(mode('dark'), null, 2),
+  'export/figma.base.tokens.json': JSON.stringify(rest(), null, 2),
+};
+out['export/gr8r.css'] = out['styles/gr8r.css'];
+export const outputs = out;
+if (process.argv[1]?.endsWith('tokens.ts') && process.argv.includes('--check')) {
+  const bad = Object.entries(out)
+    .filter(([f, t]) => !existsSync(f) || readFileSync(f, 'utf8') !== t)
+    .map(([f]) => f);
+  if (bad.length) {
+    console.error('Out of date: ' + bad.join(', ') + '. Run npm run tokens.');
+    process.exit(1);
+  }
+  console.log('tokens are up to date');
+} else if (process.argv[1]?.endsWith('tokens.ts')) {
+  for (const [f, t] of Object.entries(out)) {
+    mkdirSync(f.split('/').slice(0, -1).join('/'), { recursive: true });
+    writeFileSync(f, t);
+  }
+  console.log(`${color.length} colors, ${type.length} text styles, ${Object.keys(out).length} files`);
+}
