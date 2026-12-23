@@ -1,5 +1,6 @@
-import { block as blockSchema, blankDoc, emailDoc, section as sectionSchema, theme as themeSchema, uid, type Block, type Column, type EmailDoc, type Section, type Theme } from './schema';
+import { block as blockSchema, blankDoc, column as columnSchema, emailDoc, section as sectionSchema, theme as themeSchema, uid, type Block, type Column, type EmailDoc, type Section, type Theme } from './schema';
 import { sanitize } from './sanitize';
+import { cleanMjml } from './custom-mjml';
 /** Every change to an email goes through these functions, whether a person, a model or an MCP client asks for it. */
 export class OpError extends Error {}
 export type Spot = { section: Section; si: number; col?: Column; ci?: number; block?: Block; bi?: number };
@@ -15,7 +16,7 @@ export const freshBlock = (b: Block): Block => ({ ...structuredClone(b), id: uid
 export const freshSection = (s: Section): Section => ({ ...structuredClone(s), id: uid('s'), cols: s.cols.map((c) => ({ ...structuredClone(c), id: uid('c'), blocks: c.blocks.map(freshBlock) })) });
 export const freshDoc = (d: EmailDoc): EmailDoc => ({ ...structuredClone(d), sections: d.sections.map(freshSection) });
 export const wrap = (blocks: Block[], x: Partial<Section> = {}): Section => ({ id: uid('s'), pad: [0, 40, 0, 40], cols: [{ id: uid('c'), w: 100, blocks }], ...x });
-export const cleanBlock = (b: Block): Block => (b.type === 'heading' || b.type === 'text' ? { ...b, html: sanitize(b.html) } : b.type === 'html' ? { ...b, html: sanitize(b.html, 'full') } : b.type === 'table' ? { ...b, rows: b.rows.map((r) => r.map((c) => sanitize(c))) } : b);
+export const cleanBlock = (b: Block): Block => (b.type === 'heading' || b.type === 'text' ? { ...b, html: sanitize(b.html) } : b.type === 'html' ? { ...b, html: sanitize(b.html, 'full') } : b.type === 'mjml' ? { ...b, code: cleanMjml(b.code) } : b.type === 'table' ? { ...b, rows: b.rows.map((r) => r.map((c) => sanitize(c))) } : b);
 export const cleanDoc = (d: EmailDoc): EmailDoc => ({ ...d, sections: d.sections.map((s) => ({ ...s, cols: s.cols.map((c) => ({ ...c, blocks: c.blocks.map(cleanBlock) })) })) });
 /** Checks and cleans a document from outside. Throws a readable error. */
 export const parseDoc = (x: unknown): EmailDoc => { const r = emailDoc.safeParse(x); if (!r.success) throw new OpError(r.error.issues.slice(0, 4).map((i) => `${i.path.join('.') || 'document'}: ${i.message}`).join('. ')); return cleanDoc(r.data); };
@@ -23,7 +24,7 @@ const undef = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o
 export function patch(d: EmailDoc, id: string, p: Record<string, unknown>): EmailDoc {
   const f = need(d, id), { id: _i, type: _t, blocks: _b, cols: _c, ...rest } = p;
   if (f.block) { const b = blockSchema.safeParse(undef({ ...f.block, ...rest })); if (!b.success) throw new OpError(b.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('. ')); return editCol(d, f.si, f.ci!, (l) => splice(l, f.bi!, 1, cleanBlock(b.data))); }
-  if (f.col) return { ...d, sections: splice(d.sections, f.si, 1, { ...f.section, cols: splice(f.section.cols, f.ci!, 1, undef({ ...f.col, ...rest }) as Column) }) };
+  if (f.col) { const c = columnSchema.safeParse(undef({ ...f.col, ...rest })); if (!c.success) throw new OpError(c.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('. ')); return { ...d, sections: splice(d.sections, f.si, 1, { ...f.section, cols: splice(f.section.cols, f.ci!, 1, c.data) }) }; }
   const s = sectionSchema.safeParse(undef({ ...f.section, ...rest })); if (!s.success) throw new OpError(s.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('. '));
   return { ...d, sections: splice(d.sections, f.si, 1, s.data) };
 }
@@ -42,6 +43,7 @@ export function remove(d: EmailDoc, id: string): EmailDoc {
 }
 export function duplicate(d: EmailDoc, id: string): { doc: EmailDoc; id: string } {
   const f = need(d, id); if (f.block) { const b = freshBlock(f.block); return { doc: editCol(d, f.si, f.ci!, (l) => splice(l, f.bi! + 1, 0, b)), id: b.id }; }
+  if (f.col && f.section.cols.length > 1) { if (f.section.cols.length > 3) throw new OpError('A section holds four columns at most.'); const c: Column = { ...structuredClone(f.col), id: uid('c'), blocks: f.col.blocks.map(freshBlock) }, l = splice(f.section.cols, f.ci! + 1, 0, c), t = l.reduce((a, x) => a + x.w, 0); return { doc: { ...d, sections: splice(d.sections, f.si, 1, { ...f.section, cols: l.map((x) => ({ ...x, w: Math.round((x.w / t) * 1000) / 10 })) }) }, id: c.id }; }
   const s = freshSection(f.section); return { doc: { ...d, sections: splice(d.sections, f.si + 1, 0, s) }, id: s.id };
 }
 /** Moves a block or a section. A target after the item is corrected for the gap it leaves behind. */
@@ -52,7 +54,8 @@ export function move(d: EmailDoc, id: string, to: Place): EmailDoc {
 }
 /** One step up or down. This is the keyboard and single pointer alternative to dragging. */
 export function nudge(d: EmailDoc, id: string, by: 1 | -1): EmailDoc {
-  const f = need(d, id); if (!f.block) return move(d, id, { section: by > 0 ? f.si + 2 : f.si - 1 >= 0 ? f.si - 1 : 0 });
+  const f = need(d, id); if (f.col && !f.block && f.section.cols.length > 1) { const n = f.ci! + by; if (n < 0 || n >= f.section.cols.length) return d; const l = [...f.section.cols]; [l[f.ci!], l[n]] = [l[n], l[f.ci!]]; return { ...d, sections: splice(d.sections, f.si, 1, { ...f.section, cols: l }) }; }
+  if (!f.block) return move(d, id, { section: by > 0 ? f.si + 2 : f.si - 1 >= 0 ? f.si - 1 : 0 });
   const n = f.bi! + by; if (n >= 0 && n < f.col!.blocks.length) return move(d, id, { col: f.col!.id, at: by > 0 ? f.bi! + 2 : f.bi! - 1 });
   const next = by > 0 ? (f.section.cols[f.ci! + 1] ?? d.sections[f.si + 1]?.cols[0]) : (f.section.cols[f.ci! - 1] ?? d.sections[f.si - 1]?.cols.at(-1)); return next ? move(d, id, { col: next.id, at: by > 0 ? 0 : next.blocks.length }) : d;
 }

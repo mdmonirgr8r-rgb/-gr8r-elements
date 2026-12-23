@@ -63,3 +63,9 @@ create table if not exists oauth_tokens (token_hash text primary key, kind text 
 create index if not exists oauth_tokens_user on oauth_tokens (user_id);
 -- A tool on an outside MCP server that can change something waits here until the person answers.
 create table if not exists ai_approvals (id uuid primary key default gen_random_uuid(), user_id uuid not null references users on delete cascade, tool text not null, ok boolean, created_at timestamptz not null default now());
+-- Email Studio 3: comments, personal library, confirmed addresses
+create table if not exists email_comments (id uuid primary key default gen_random_uuid(), design_id uuid not null references email_designs on delete cascade, user_id uuid not null references users on delete cascade, author text not null, node text not null default '', body text not null, done boolean not null default false, created_at timestamptz not null default now());
+create index if not exists email_comments_design on email_comments (design_id, created_at);
+create table if not exists email_library (user_id uuid primary key references users on delete cascade, data jsonb not null default '{}', updated_at timestamptz not null default now());
+alter table users add column if not exists verified_at timestamptz;
+create table if not exists email_codes (user_id uuid primary key references users on delete cascade, hash text not null, tries int not null default 0, expires_at timestamptz not null);

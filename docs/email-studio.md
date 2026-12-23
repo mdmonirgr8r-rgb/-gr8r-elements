@@ -7,8 +7,10 @@ Email Studio lives inside Marketing. It designs emails, checks them, exports the
 | Part | Where |
 | --- | --- |
 | Pages | `app/(shell)/marketing/*`, screens in `components/email/pages` |
-| Editor | `components/email/editor.tsx`, `canvas.tsx`, `inspector.tsx`, `panels.tsx`, `images.tsx`, `dialogs.tsx`, `ai.tsx` |
-| Editor state | `lib/client/email.ts` (document, history, autosave, dragging), `lib/client/email-data.ts` (lists), `lib/client/ai.ts` (chat) |
+| Editor | `components/email/editor.tsx`, `canvas.tsx`, `inspector.tsx`, `panels.tsx`, `picker.tsx`, `color.tsx`, `images.tsx`, `comments.tsx`, `dialogs.tsx`, `ai.tsx` |
+| Design system of the editor | `components/email/email.css`, light and dark through `data-ed` |
+| Presets | `lib/email/presets.ts` (71 blocks, 16 layouts), `looks.ts` (looks, buttons, text styles), `variants.ts` (Change design) |
+| Editor state | `lib/client/email.ts` (document, history, autosave, dragging), `lib/client/email-data.ts` (lists), `lib/client/ai.ts` (chat), `lib/client/email-library.ts` (saved colors, text styles, favorites) |
 | Document | `lib/email/schema.ts` (Zod), `ops.ts` (every change), `look.ts` (defaults, measurements, dark mode) |
 | Output | `mjml.ts` to `render.ts` to HTML, `text.ts`, `export.ts`, `handoff.ts` (Figma, tokens, Framer), `countdown.ts` |
 | Merge tags | `tags.ts`, one dialect per platform |
@@ -25,13 +27,35 @@ Colors are eight theme tokens (`canvas`, `paper`, `ink`, `muted`, `accent`, `ona
 
 The editor, the AI assistant and the MCP server all change documents through `lib/email/ops.ts`. A change that does not fit the schema is refused, so nothing can write a broken email. Text is sanitized on the way in and again on the way out.
 
+Margins, opacity, gradients, shadows, strokes and single corners are part of the schema. Outlook on Windows skips shadows, gradients and opacity, and shows the solid fill. The checks say so. Opacity in the color picker is different: it mixes the color into its background and stores the solid result, which works everywhere.
+
+Any Google font can be used as `g:Font Name:sans`, `serif` or `mono`. The last part picks the fallback stack.
+
+## The editor
+
+Quick mode shows a few contextual choices, Advanced shows every property. Both change the same document, so switching never loses anything. Panels resize and close, and the choice stays in the browser.
+
+Layers have names that come from their content until a person renames them. A locked layer cannot be moved, edited or deleted on the canvas. The AI assistant and MCP clients are not bound by locks.
+
+Crop and Adjust write a new image file, because mail apps ignore CSS cropping and filters. The original of a crop is kept in `orig`, so the crop can be changed later.
+
+Custom MJML accepts column components only: `mj-text`, `mj-button`, `mj-image`, `mj-divider`, `mj-spacer`, `mj-table` and `mj-social`. Everything else is removed by `cleanMjml()`.
+
+## Comments and review
+
+The owner comments in the editor, on the whole email or on one layer. A share link has a review page at `/e/:token/review`, where anyone can read the comments and a signed in person can add one. Reviewers cannot change the email. Turning the link off closes both pages.
+
+## Brand import
+
+`lib/server/brand-import.ts` reads one public page and up to four of its style sheets, without cookies or scripts. It returns a draft with name, logo, colors, fonts and social links. Nothing is saved until the person saves the form. Every redirect is checked like the first address.
+
 ## Saving
 
 The editor saves 1.2 seconds after the last change and sends the revision it started from. If someone else saved in between, the server answers 409 and offers a copy. When a save fails, the document is kept in the browser and offered again on the next visit. Versions are kept about every ten minutes, before AI and MCP deletions, before a restore, and whenever a person names one. The latest 60 stay. Signed out visitors get drafts in the browser that move into the account after sign in.
 
 ## Rendering
 
-`toMjml()` writes MJML and the `mjml` package turns it into table HTML with inline styles, Outlook ghost tables and media queries. Animated GIFs are paired with a still image for Outlook on Windows. The preview shows this compiled file, not the canvas.
+`toMjml()` writes MJML and the `mjml` package turns it into table HTML with inline styles, Outlook ghost tables and media queries. Animated GIFs are paired with a still image for Outlook on Windows. The preview shows this compiled file, not the canvas. The mail app views in the preview come from `simulate.ts`, which removes what an app is known to drop. They are labeled as simulations, because no mail app is involved.
 
 A preview in a browser does not prove how Outlook or Gmail draw an email. Use test sends, or a service such as Litmus, before relying on a design in those clients.
 
@@ -55,9 +79,13 @@ People connect their own key. Supported are OpenAI (Responses API), Anthropic (o
 
 ## MCP, both directions
 
-**Our server** is `/api/mcp/email`, Streamable HTTP, 19 tools. It accepts an API key or OAuth 2.1 with PKCE and dynamic client registration, which Claude and ChatGPT on the web use. It needs Pro. No tool can send email. Campaigns can only be read.
+**Our server** is `/api/mcp/email`, Streamable HTTP, 22 tools. It accepts an API key or OAuth 2.1 with PKCE and dynamic client registration, which Claude and ChatGPT on the web use. It needs Pro. No tool can send email. Campaigns can only be read. `delete_block` answers with what it would delete until it is called again with `confirm: true`. Single tools can be turned off under Integrations, and an app then does not see them. Every call is written to the activity list.
 
 **Outside servers** are added under Integrations with no sign in, a token, a header or OAuth. Tools are discovered on connect. Read only tools start switched on, others off. A tool that can change something asks for permission on every call, and the answer is only accepted from the signed in owner.
+
+## Test emails
+
+A test is filled in, reviewed and then sent through the person's own platform. Free accounts can test to their own address only, Pro to five addresses. When `MAIL_RESEND_KEY` and `MAIL_FROM` are set, the account address has to be confirmed with a six digit code first.
 
 ## Sending platforms
 
@@ -87,7 +115,7 @@ Only a signed in browser session can reach these routes. API keys, MCP clients a
 ## Security
 
 * Keys are sealed with AES-256-GCM and bound to their owner. They are never returned, and they are removed from error messages before those are stored or shown.
-* Addresses that people type in must be https and public. The check runs again at connection time, and redirects are refused.
+* Addresses that people type in must be https and public. The check runs again at connection time, and redirects are refused. Brand import follows up to four and checks each one.
 * Uploads are identified by their content. SVG is refused. Files are served with a policy that lets nothing run.
 * Shared emails open on a page where scripts are blocked and search engines are told to stay away.
 * Every route checks ownership on the server. Someone else's id reads as not found.
@@ -99,6 +127,7 @@ Only a signed in browser session can reach these routes. API keys, MCP clients a
 | `CREDENTIALS_KEY` | In production | Seals connection keys. Without it connections are off. Keep it safe: if it changes, everyone has to connect again |
 | `APP_URL` | In production | Image addresses in sent emails, OAuth and share links |
 | `DATABASE_URL` | In production | PostgreSQL |
+| `MAIL_RESEND_KEY`, `MAIL_FROM` | Optional | Send the code that confirms an account address |
 | `ALLOW_PRIVATE_HOSTS` | Never in production | Lets tests reach local stand-ins |
 
 Create a key:
@@ -115,7 +144,11 @@ The Framer export writes one section as a code component with property controls.
 
 ## Tests
 
-`tests/email.test.ts` covers documents, templates, rendering, tags, dark mode, exports and security helpers. `tests/e2e/email-api.e2e.ts` runs the API, all providers, all platforms, both MCP directions and OAuth against `tests/fakes.ts`. `tests/e2e/email-ui.e2e.ts` drives the editor and the campaign flow in Chromium and scans them with axe.
+`tests/email.test.ts` covers documents, templates, rendering, tags, dark mode, exports and security helpers. `tests/e2e/email-api.e2e.ts` runs the API, all providers, all platforms, both MCP directions and OAuth against `tests/fakes.ts`. `tests/e2e/email-ui.e2e.ts` and `email-editor.e2e.ts` drive the pages, the editor and the campaign flow in Chromium and scan them with axe.
+
+## Company marks
+
+The marks in `public/email/logos` identify services that can be connected. They belong to their owners. Resend, Mailchimp, HubSpot, Brevo, Mailgun, Figma, Framer, Anthropic, Gemini and MCP come from Simple Icons, which links the brand page of each company. OpenAI, Klaviyo, Customer.io and Instantly come from the icons on their own sites. SendGrid uses the Twilio mark, as its own site does.
 
 ## Limits to know
 

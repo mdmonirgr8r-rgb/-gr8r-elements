@@ -2,16 +2,22 @@ import { fontCss } from './fonts';
 import { contrast, darkOf, isToken, luma, mixHex, paint, type Token, type Block, type BlockOf, type Column, type Color, type Pad, type Section, type Theme, type Typo } from './schema';
 /** Defaults and measurements shared by the canvas and the exporters, so what you edit is what gets sent. */
 export const HEAD = { 1: 38, 2: 26, 3: 19 } as const;
-export const DEFAULT_PAD: Record<Block['type'], Pad> = { heading: [0, 0, 12, 0], text: [0, 0, 16, 0], image: [0, 0, 0, 0], button: [8, 0, 8, 0], divider: [16, 0, 16, 0], spacer: [0, 0, 0, 0], logo: [0, 0, 0, 0], menu: [0, 0, 0, 0], social: [0, 0, 0, 0], table: [0, 0, 16, 0], progress: [4, 0, 12, 0], countdown: [0, 0, 0, 0], html: [0, 0, 0, 0] };
+export const DEFAULT_PAD: Record<Block['type'], Pad> = { heading: [0, 0, 12, 0], text: [0, 0, 16, 0], image: [0, 0, 0, 0], button: [8, 0, 8, 0], divider: [16, 0, 16, 0], spacer: [0, 0, 0, 0], logo: [0, 0, 0, 0], menu: [0, 0, 0, 0], social: [0, 0, 0, 0], table: [0, 0, 16, 0], progress: [4, 0, 12, 0], countdown: [0, 0, 0, 0], html: [0, 0, 0, 0], mjml: [0, 0, 0, 0] };
+export const SHADOWS = { sm: '0 1px 3px rgba(0,0,0,.14)', md: '0 6px 18px -4px rgba(0,0,0,.18)', lg: '0 18px 44px -10px rgba(0,0,0,.28)' } as const;
+const DIRS = { b: '180deg', r: '90deg', br: '135deg', tr: '45deg' } as const;
+/** A gradient as CSS. The solid fill stays underneath, for mail apps that skip it. */
+export const gradCss = (t: Theme, from: Color | undefined, g?: { to: Color; dir: keyof typeof DIRS }) => (g && g.to ? `linear-gradient(${DIRS[g.dir]},${paint(t, from) || 'transparent'},${paint(t, g.to)})` : undefined);
+export const round = (r?: number, c?: readonly number[]) => (c?.some(Boolean) ? c.map((v) => `${v}px`).join(' ') : r ? `${r}px` : undefined);
 export const padOf = (b: Block): Pad => b.pad ?? DEFAULT_PAD[b.type];
 export const secPad = (s: Section): Pad => s.pad ?? [24, 40, 24, 40];
-export interface Type { family: string; size: number; msize?: number; weight: number; lh: number; ls: number; color: Color; deco: string; caps: boolean; italic: boolean; align: 'left' | 'center' | 'right' }
+export interface Type { family: string; size: number; msize?: number; weight: number; lh: number; ls: number; color: Color; deco: string; caps: boolean; tt?: 'uppercase' | 'lowercase' | 'capitalize'; italic: boolean; align: 'left' | 'center' | 'right' }
+const CASES: Record<string, Type['tt']> = { upper: 'uppercase', lower: 'lowercase', title: 'capitalize' };
 const face = (t: Theme, f: string | undefined, d: 'heading' | 'body') => fontCss(f === 'heading' || (!f && d === 'heading') ? t.heading : !f || f === 'body' ? t.body : f);
 export const fontIdOf = (t: Theme, f: string | undefined, d: 'heading' | 'body') => (f === 'heading' || (!f && d === 'heading') ? t.heading : !f || f === 'body' ? t.body : f);
 export function typeOf(t: Theme, b: Block): Type {
   const x = b as Typo, h = b.type === 'heading' || b.type === 'logo', small = b.type === 'menu' || b.type === 'table' || b.type === 'social';
   const size = x.size ?? (b.type === 'heading' ? HEAD[(b as BlockOf<'heading'>).level ?? 1] : b.type === 'logo' ? 20 : small ? 14 : t.size);
-  return { family: face(t, x.font, h ? 'heading' : 'body'), size, msize: x.msize ?? (size > 34 ? Math.max(30, Math.round(size * .72)) : undefined), weight: x.weight ?? (h ? (t.weight ?? 600) : 400), lh: x.lh ?? (h ? 1.14 : small ? 1.5 : 1.6), ls: x.ls ?? (h && size > 28 ? Math.round(size * -.02 * 10) / 10 : 0), color: x.color ?? 'ink', deco: x.deco ?? 'none', caps: !!x.caps, italic: !!x.italic, align: b.align ?? 'left' };
+  return { family: face(t, x.font, h ? 'heading' : 'body'), size, msize: x.msize ?? (size > 34 ? Math.max(30, Math.round(size * .72)) : undefined), weight: x.weight ?? (h ? (t.weight ?? 600) : 400), lh: x.lh ?? (h ? 1.14 : small ? 1.5 : 1.6), ls: x.ls ?? (h && size > 28 ? Math.round(size * -.02 * 10) / 10 : 0), color: x.color ?? 'ink', deco: x.deco ?? 'none', caps: x.tcase ? x.tcase === 'upper' : !!x.caps, tt: CASES[x.tcase ?? (x.caps ? 'upper' : 'none')], italic: !!x.italic, align: b.align ?? 'left' };
 }
 export function buttonOf(t: Theme, b: BlockOf<'button'>) {
   const kind = b.kind ?? 'solid', fill: Color = b.fill ?? 'accent';
@@ -21,8 +27,10 @@ export function buttonOf(t: Theme, b: BlockOf<'button'>) {
 export const gutter = (s: Section, i: number): [number, number] => { const g = s.cols.length > 1 ? (s.gap ?? 24) : 0, n = s.cols.length; return [i ? g / 2 : 0, i < n - 1 ? g / 2 : 0]; };
 export const inner = (t: Theme, s: Section) => t.width - secPad(s)[1] - secPad(s)[3] - (s.border && /[lr]/.test(s.border.sides ?? 'trbl') ? s.border.w * 2 : 0);
 export const colWidth = (t: Theme, s: Section, i: number) => { const [l, r] = gutter(s, i), c = s.cols[i], p = c.pad ?? [0, 0, 0, 0]; return Math.floor((inner(t, s) * c.w) / 100 - l - r - p[1] - p[3] - (c.border ? c.border.w * 2 : 0)); };
-/** Padding of a block once the padding of its column card is folded in. */
-export function outerPad(c: Column, i: number): Pad { const p = padOf(c.blocks[i]), k = c.pad; if (!k) return p; return [p[0] + (i ? 0 : k[0]), p[1] + k[1], p[2] + (i < c.blocks.length - 1 ? 0 : k[2]), p[3] + k[3]]; }
+/** Margins become padding while a block has no background of its own, because mail apps treat margins differently. */
+const withMargin = (b: Block): Pad => { const p = padOf(b), m = b.mar; return m && !b.bg ? [p[0] + m[0], p[1] + m[1], p[2] + m[2], p[3] + m[3]] : p; };
+/** Padding of a block once its margin and the padding of its column card are folded in. */
+export function outerPad(c: Column, i: number): Pad { const p = withMargin(c.blocks[i]), k = c.pad; if (!k) return p; return [p[0] + (i ? 0 : k[0]), p[1] + k[1], p[2] + (i < c.blocks.length - 1 ? 0 : k[2]), p[3] + k[3]]; }
 export const secBg = (s: Section): Color => s.bg ?? 'paper';
 /** Bands in a fixed color, the text color or the accent keep their design in dark mode. Only light grounds turn dark. */
 const stays = (c: Color) => !!c && (!isToken(c) || c === 'ink' || c === 'accent' || c === 'onaccent' || c === 'muted');

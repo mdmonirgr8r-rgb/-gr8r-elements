@@ -4,7 +4,7 @@ import { createStore } from './store';
 import type { EmailDoc } from '@/lib/email/schema';
 import type { AiEvent } from '@/lib/server/ai/agent';
 export interface Step { id: string; label: string; server?: string; state: 'run' | 'ok' | 'error' | 'refused'; note?: string }
-export interface Proposal { doc: EmailDoc; base: EmailDoc; notes: string[]; state: 'open' | 'applied' | 'undone' }
+export interface Proposal { doc: EmailDoc; base: EmailDoc; notes: string[]; state: 'open' | 'applied' | 'undone' | 'rejected' }
 export interface Line { id: number; role: 'user' | 'assistant'; text: string; steps?: Step[]; live?: boolean; error?: string; code?: string; ask?: Extract<AiEvent, { type: 'ask' }> | null; options?: Proposal[]; pick?: number; model?: string; images?: string[] }
 export const chat = createStore({ design: '', lines: [] as Line[], busy: false });
 export const prefs = createStore({ connection: '', models: {} as Record<string, string>, auto: false }, { key: 'gr8r.email.ai', keys: ['connection', 'models', 'auto'] });

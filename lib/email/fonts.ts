@@ -9,5 +9,8 @@ export const FONTS: EmailFont[] = [
 ];
 export const FONT_IDS = FONTS.map((f) => f.id);
 export const FONT_MAP = new Map(FONTS.map((f) => [f.id, f]));
-export const fontCss = (id: string) => (FONT_MAP.get(id) ?? FONTS[0]).stack;
-export const fontUrl = (id: string) => { const g = FONT_MAP.get(id)?.google; return g ? `https://fonts.googleapis.com/css2?family=${g}&display=swap` : ''; };
+/** Any other Google font, written as g:Name:kind. The kind decides what Gmail and Outlook show instead. */
+export const CUSTOM_FONT = /^g:([A-Za-z0-9][A-Za-z0-9 ]{1,39}):(sans|serif|mono)$/;
+export function fontOf(id: string): EmailFont { const f = FONT_MAP.get(id), m = f ? null : CUSTOM_FONT.exec(id); return f ?? (m ? web(id, m[1], m[2] as 'sans', { sans, serif, mono }[m[2] as 'sans'], 'wght@400;700') : FONTS[0]); }
+export const fontCss = (id: string) => fontOf(id).stack;
+export const fontUrl = (id: string) => { const g = fontOf(id).google; return g ? `https://fonts.googleapis.com/css2?family=${g}&display=swap` : ''; };
