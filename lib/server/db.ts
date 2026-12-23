@@ -10,7 +10,8 @@ export interface Db { q<T = Row>(sql: string, params?: unknown[]): Promise<T[]>;
 async function connect(): Promise<Db> {
   if (process.env.DATABASE_URL) {
     const { Pool } = (await import('pg')).default;
-    const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: process.env.VERCEL ? 5 : 10, idleTimeoutMillis: 10e3, connectionTimeoutMillis: 15e3 });
+    pool.on('error', (e) => console.error('[gr8r-db]', e.message)); // A hosted database closes idle connections. The pool opens a new one.
     return {
       q: async <T,>(s: string, p: unknown[] = []) => (await pool.query(s, p)).rows as T[],
       exec: async (s) => { await pool.query(s); },
@@ -43,9 +44,19 @@ export async function ingest(db: Db, force = false) {
   await db.exec('analyze icons'); // The planner still remembers an empty table after a bulk load.
   return { changed: true, count: GLYPHS.length };
 }
+/** Applies the schema and the icon library once per version. On a shared database several servers can start together, so one does the work and the others wait for it. */
+export async function prepare(db: Db) {
+  const sql = await readFile(join(process.cwd(), 'db/schema.sql'), 'utf8'), want = createHash('sha256').update(sql).digest('hex') + fingerprint();
+  const done = async (q: Db['q']) => (await q(`select 1 as x from information_schema.tables where table_schema = current_schema() and table_name = 'meta'`)).length > 0 && (await q<{ value: string }>(`select value from meta where key = 'ready'`))[0]?.value === want;
+  if (!process.env.DATABASE_URL) { await db.exec(sql); await ingest(db); return; } if (await done(db.q)) return;
+  const { Client } = (await import('pg')).default, c = new Client({ connectionString: process.env.DATABASE_URL }); await c.connect();
+  const q = async <T,>(s: string, p: unknown[] = []) => (await c.query(s, p)).rows as T[];
+  try { await c.query('begin'); await c.query('select pg_advisory_xact_lock(716253841)'); if (!(await done(q))) { await c.query(sql); await ingest({ q, exec: async (s) => { await c.query(s); }, tx: (fn) => fn(q) }); await c.query(`insert into meta values ('ready',$1) on conflict (key) do update set value = excluded.value`, [want]); } await c.query('commit'); }
+  catch (e) { await c.query('rollback').catch(() => { /* the connection is gone */ }); throw e; } finally { await c.end(); }
+}
 const g = globalThis as unknown as { __lumoraDb?: Promise<Db> };
 export function getDb(): Promise<Db> {
-  return (g.__lumoraDb ??= (async () => { const db = await connect(); await db.exec(await readFile(join(process.cwd(), 'db/schema.sql'), 'utf8')); await ingest(db); return db; })().catch((e) => { g.__lumoraDb = undefined; throw e; }));
+  return (g.__lumoraDb ??= (async () => { const db = await connect(); await prepare(db); return db; })().catch((e) => { g.__lumoraDb = undefined; throw e; }));
 }
 export const q = async <T = Row,>(sql: string, params: unknown[] = []) => (await getDb()).q<T>(sql, params);
 let cache: { at: number; list: Glyph[] } | null = null;
