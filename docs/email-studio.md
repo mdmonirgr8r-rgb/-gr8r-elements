@@ -89,6 +89,8 @@ The photographs are original renders made for this project. `scripts/build-email
 
 ## AI
 
+Free options, the local model and the Claude companion are described in [free-ai-and-claude.md](free-ai-and-claude.md).
+
 People connect their own key. Supported are OpenAI (Responses API), Anthropic (official SDK), Gemini (`streamGenerateContent`) and any endpoint with the chat completions format. Model lists come from the provider when the list is opened.
 
 `lib/server/ai/agent.ts` runs a loop of up to 16 rounds. The model gets nine document tools and any outside MCP tools that are switched on. `POST /api/email/ai` streams progress as JSON lines and ends with a proposed document. Nothing is saved until the person applies it, and applying is one undo step.
@@ -166,7 +168,7 @@ The Framer export writes one section as a code component with property controls.
 
 ## Company marks
 
-The marks in `public/email/logos` identify services that can be connected. They belong to their owners. Resend, Mailchimp, HubSpot, Brevo, Mailgun, Figma, Framer, Anthropic, Gemini and MCP come from Simple Icons, which links the brand page of each company. OpenAI, Klaviyo, Customer.io and Instantly come from the icons on their own sites. SendGrid uses the Twilio mark, as its own site does.
+The marks in `public/email/logos` identify services that can be connected. They belong to their owners. Resend, Mailchimp, HubSpot, Brevo, Mailgun, Figma, Framer, Anthropic, Claude, Gemini, Ollama and MCP come from Simple Icons, which links the brand page of each company. OpenAI, Klaviyo, Customer.io and Instantly come from the icons on their own sites. SendGrid uses the Twilio mark, as its own site does.
 
 ## Limits to know
 

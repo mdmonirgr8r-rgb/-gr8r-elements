@@ -66,7 +66,7 @@ These steps need accounts or keys that belong to you.
 5. **Figma Community.** Replace the `id` in `plugins/figma/manifest.json` with the one Figma gives you, then publish from the desktop app.
 6. **Password reset and inquiry email.** Neither sends email. Inquiries are stored in the `inquiries` table. Connect a mail provider before launch.
 7. **More than one server.** Rate limits are counted in memory per process. Move them to a shared store if you run several.
-8. **Email Studio.** Set `CREDENTIALS_KEY` (create one with `openssl rand -base64 32`), or connections stay off. Send a test through every platform you plan to use, because the adapters have only run against local stand-ins.
+8. **Email Studio.** Free AI and Claude in Chrome: see `docs/free-ai-and-claude.md`. Set `CREDENTIALS_KEY` (create one with `openssl rand -base64 32`), or connections stay off. Send a test through every platform you plan to use, because the adapters have only run against local stand-ins.
 9. **License.** `packages/icons/LICENSE.md` is a placeholder. Decide the terms before you publish or sell.
 
 ## Test

@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { HttpError } from '../http';
+import { isFreeGemini } from '@/lib/email/connect';
 import { safeFetch } from '../net';
 export type AiProvider = 'openai' | 'anthropic' | 'gemini' | 'compatible';
 export interface Call { id: string; name: string; args: Record<string, unknown>; bad?: string }
@@ -8,16 +9,16 @@ export interface Turn { text: string; calls: Call[]; stop: 'end' | 'tools' | 'le
 export interface ToolDef { name: string; description: string; schema: Record<string, unknown> }
 export interface Img { mime: string; data: string }
 export interface Msg { role: 'user' | 'assistant'; text: string }
-export interface Start { model: string; system: string; history: Msg[]; prompt: string; images: Img[]; tools: ToolDef[]; onText: (t: string) => void; signal: AbortSignal }
+export interface Start { model: string; system: string; history: Msg[]; prompt: string; images: Img[]; tools: ToolDef[]; onText: (t: string) => void; /** Called when a free limit makes us wait. */ onWait?: (seconds: number) => void; signal: AbortSignal }
 /** A conversation with one provider. Each keeps its own history in the provider's own format, because all of them want their reasoning handed back untouched. */
 export interface Session { step(results?: Result[]): Promise<Turn> }
-export interface Creds { provider: AiProvider; key: string; baseUrl?: string }
+export interface Creds { provider: AiProvider; key: string; baseUrl?: string; /** Gemini only. Anything but an explicit false keeps paid models out. */ freeOnly?: boolean }
 /** Tests point these at a local stand-in. */
 const BASE = { openai: () => process.env.AI_BASE_OPENAI ?? 'https://api.openai.com/v1', anthropic: () => process.env.AI_BASE_ANTHROPIC, gemini: () => process.env.AI_BASE_GEMINI ?? 'https://generativelanguage.googleapis.com/v1beta' };
 const MAX = 32_000, NAMES = { openai: 'OpenAI', anthropic: 'Anthropic', gemini: 'Gemini', compatible: 'The endpoint' };
 const args = (s: string): Pick<Call, 'args' | 'bad'> => { try { const v = JSON.parse(s || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? { args: v } : { args: {}, bad: 'The arguments were not an object.' }; } catch { return { args: {}, bad: 'The arguments were not valid JSON.' }; } };
 async function fail(p: AiProvider, r: Response): Promise<never> {
-  const t = await r.text().catch(() => ''); let m = ''; try { const j = JSON.parse(t); m = (Array.isArray(j) ? j[0] : j)?.error?.message ?? ''; } catch { /* not JSON */ } const who = NAMES[p];
+  const t = await r.text().catch(() => ''); let m = ''; if (p === 'gemini') geminiProblem(r.status, t); try { const j = JSON.parse(t); m = (Array.isArray(j) ? j[0] : j)?.error?.message ?? ''; } catch { /* not JSON */ } const who = NAMES[p];
   if (r.status === 401 || r.status === 403) throw new HttpError(409, `${who} refused the key. Check it under Integrations.${m ? ` It said: ${m}` : ''}`, 'provider_auth'); if (r.status === 429) throw new HttpError(429, `${who} says the limit or the credit of your key is used up.${m ? ` ${m}` : ''}`, 'provider_limit'); if (r.status === 404) throw new HttpError(409, `${who} does not know that model. Pick another one.`, 'provider_model');
   throw new HttpError(502, `${who} answered with an error (${r.status}).${m ? ` ${m}` : ''}`, 'provider');
 }
@@ -50,13 +51,22 @@ function anthropic(c: Creds, s: Start): Session {
     } catch (e) { if (e instanceof Anthropic.APIUserAbortError) throw e; if (e instanceof Anthropic.APIError && e.status) await fail('anthropic', new Response(JSON.stringify(e.error ?? { error: { message: e.message } }), { status: e.status })); if (e instanceof Anthropic.APIError) throw new HttpError(502, `Anthropic could not be reached. ${e.message}`, 'provider'); throw e; }
   } };
 }
+/** Google says which limit was hit and how long to wait. */
+const quota = (t: string) => { try { const v = JSON.parse(t), d: J[] = (Array.isArray(v) ? v[0] : v)?.error?.details ?? [], ids = d.flatMap((x) => (x.violations ?? []).map((y: J) => String(y.quotaId ?? ''))), w = d.map((x) => /^(\d+(?:\.\d+)?)s$/.exec(x.retryDelay ?? '')?.[1]).find(Boolean); return { day: ids.some((i) => /PerDay/i.test(i)), free: ids.some((i) => /FreeTier/i.test(i)), wait: w ? Math.ceil(+w) : null }; } catch { return { day: false, free: false, wait: null }; } };
+function geminiProblem(status: number, t: string) {
+  if (status === 400 && /API[ _]key/i.test(t)) throw new HttpError(409, 'Gemini refused the key. Copy it again from Google AI Studio.', 'provider_auth');
+  if (status !== 429) return; const k = quota(t); throw new HttpError(429, k.day ? 'Today\'s Gemini requests for this model are used up. Google resets them at midnight Pacific time. You can pick another free model, and the Flash-Lite ones usually allow more. Nothing was changed or billed by us.' : `Gemini allows only a few requests a minute${k.free ? ' on the free tier' : ''}. Try again in ${k.wait ? `${k.wait} seconds` : 'a minute'}.`, 'provider_limit');
+}
+const pause = (ms: number, signal: AbortSignal) => new Promise<void>((ok, no) => { const t = setTimeout(ok, ms); signal.addEventListener('abort', () => { clearTimeout(t); no(signal.reason ?? new Error('aborted')); }, { once: true }); });
 /** Gemini takes a subset of JSON Schema. */
 const lean = (v: J): J => (Array.isArray(v) ? v.map(lean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !['pattern', 'additionalProperties', 'propertyNames', 'format', '$schema', 'default'].includes(k)).map(([k, x]) => [k, lean(x)])) : v);
 function gemini(c: Creds, s: Start): Session {
   const contents: J[] = [...s.history.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] })), { role: 'user', parts: [...s.images.map((i) => ({ inlineData: { mimeType: i.mime, data: i.data } })), { text: s.prompt }] }];
   return { async step(res) {
     if (res) contents.push({ role: 'user', parts: res.map((r) => ({ functionResponse: { ...(r.id.startsWith('local-') ? {} : { id: r.id }), name: r.name, response: r.error ? { error: r.text } : { result: r.text } } })) });
-    const r = await fetch(`${BASE.gemini()}/models/${encodeURIComponent(s.model)}:streamGenerateContent?alt=sse`, { method: 'POST', signal: s.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: s.system }] }, contents, ...(s.tools.length ? { tools: [{ functionDeclarations: s.tools.map((t) => ({ name: t.name, description: t.description, parametersJsonSchema: lean(t.schema) })) }] } : {}), generationConfig: { maxOutputTokens: MAX } }) }); if (!r.ok) await fail('gemini', r);
+    const post = () => fetch(`${BASE.gemini()}/models/${encodeURIComponent(s.model)}:streamGenerateContent?alt=sse`, { method: 'POST', signal: s.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: s.system }] }, contents, ...(s.tools.length ? { tools: [{ functionDeclarations: s.tools.map((t) => ({ name: t.name, description: t.description, parametersJsonSchema: lean(t.schema) })) }] } : {}), generationConfig: { maxOutputTokens: MAX } }) });
+    /* A minute limit passes by itself, so it is waited out twice at most. A used up day, or any other error, is shown as it is. The model never changes on its own. */
+    let r = await post(); for (let i = 0; i < 2 && !r.ok; i++) { const t = await r.clone().text(), k = quota(t), sec = r.status === 429 && !k.day && k.wait && k.wait <= 65 ? k.wait : r.status === 503 && !i ? 4 : 0; if (!sec) break; s.onWait?.(sec); await pause(sec * 1000, s.signal); r = await post(); } if (!r.ok) await fail('gemini', r);
     const t: Turn = { text: '', calls: [], stop: 'end', tokens: 0 }, parts: J[] = []; let why = '';
     for await (const e of sse(r) as AsyncGenerator<J>) { if (e.error) throw new HttpError(502, `Gemini stopped with an error. ${e.error.message ?? ''}`, 'provider'); if (e.promptFeedback?.blockReason) t.stop = 'refused'; const k = e.candidates?.[0]; why = k?.finishReason ?? why; t.tokens = e.usageMetadata?.totalTokenCount ?? t.tokens; for (const p of k?.content?.parts ?? []) { parts.push(p); if (p.functionCall) t.calls.push({ id: p.functionCall.id ?? `local-${parts.length}`, name: p.functionCall.name, args: p.functionCall.args ?? {} }); else if (p.text && !p.thought) { t.text += p.text; s.onText(p.text); } } }
     if (parts.length) contents.push({ role: 'model', parts }); if (why === 'MAX_TOKENS') { t.stop = 'length'; t.calls = []; } else if (/SAFETY|PROHIBITED|BLOCKLIST|RECITATION|SPII/.test(why)) { t.stop = 'refused'; t.calls = []; } else if (t.stop === 'end' && t.calls.length) t.stop = 'tools'; return t;
@@ -74,15 +84,17 @@ function compatible(c: Creds, s: Start): Session {
     if (why === 'length') t.stop = 'length'; else if (why === 'content_filter') t.stop = 'refused'; else if (list.length) { t.stop = 'tools'; t.calls = list.map((q) => ({ id: q.id, name: q.name, ...args(q.a) })); } return t;
   } };
 }
-export const session = (c: Creds, s: Start): Session => ({ openai, anthropic, gemini, compatible })[c.provider](c, s);
+/** Paid Gemini models are refused here, below every route and tool that uses them. */
+const affordable = (c: Creds, model: string) => { if (c.provider === 'gemini' && c.freeOnly !== false && !isFreeGemini(model)) throw new HttpError(409, `${model} is not on Google's list of free models, so it was not used. Pick a free one, or allow paid models for this connection under Integrations.`, 'paid_model'); };
+export const session = (c: Creds, s: Start): Session => { affordable(c, s.model); return ({ openai, anthropic, gemini, compatible })[c.provider](c, s); };
 /** Models come from the provider, so the list is right on the day it is opened. It also proves the key works. */
-export async function models(c: Creds): Promise<{ id: string; name: string }[]> {
+export async function models(c: Creds): Promise<{ id: string; name: string; free?: boolean }[]> {
   if (c.provider === 'anthropic') { try { const out: { id: string; name: string }[] = []; for await (const m of new Anthropic({ apiKey: c.key, baseURL: BASE.anthropic(), maxRetries: 1, timeout: 20e3 }).models.list({ limit: 100 })) out.push({ id: m.id, name: m.display_name ?? m.id }); return out; } catch (e) { if (e instanceof Anthropic.APIError && e.status) await fail('anthropic', new Response(JSON.stringify(e.error ?? {}), { status: e.status })); throw new HttpError(502, 'Anthropic could not be reached. Try again.', 'provider'); } }
   const signal = AbortSignal.timeout(20e3); let r: Response; try { r = c.provider === 'openai' ? await fetch(`${BASE.openai()}/models`, { headers: { Authorization: `Bearer ${c.key}` }, signal }) : c.provider === 'gemini' ? await fetch(`${BASE.gemini()}/models?pageSize=200`, { headers: { 'x-goog-api-key': c.key }, signal }) : await safeFetch(`${c.baseUrl!.replace(/\/$/, '')}/models`, { headers: c.key ? { Authorization: `Bearer ${c.key}` } : {}, signal }); } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, `${NAMES[c.provider]} could not be reached. Check the address and try again.`, 'provider'); }
   if (!r.ok) await fail(c.provider, r); const j = (await r.json().catch(() => ({}))) as J;
-  if (c.provider === 'gemini') return (j.models ?? []).filter((m: J) => m.supportedGenerationMethods?.includes('generateContent') && !/embedding|image|tts|audio|live|robotics|computer/i.test(m.name)).map((m: J) => ({ id: m.name.replace(/^models\//, ''), name: m.displayName ?? m.name }));
+  if (c.provider === 'gemini') return (j.models ?? []).filter((m: J) => m.supportedGenerationMethods?.includes('generateContent') && !/embedding|image|tts|audio|live|robotics|computer/i.test(m.name)).map((m: J) => ({ id: m.name.replace(/^models\//, ''), name: m.displayName ?? m.name })).filter((m: { id: string }) => c.freeOnly === false || isFreeGemini(m.id)).map((m: { id: string; name: string }) => (isFreeGemini(m.id) ? { ...m, free: true } : m));
   const all = ((j.data ?? j.models ?? []) as J[]).map((m) => ({ id: String(m.id ?? m.name), name: String(m.id ?? m.name), at: Number(m.created ?? 0) })); return (c.provider === 'openai' ? all.filter((m) => /^(gpt-[5-9]|gpt-4\.1|o\d)/.test(m.id) && !/audio|realtime|image|tts|transcribe|search|embedding|instruct|codex|deep-research/.test(m.id)).sort((a, b) => b.at - a.at) : all).map(({ id, name }) => ({ id, name }));
 }
 /** The best starting model that this key can actually use. */
-const FIRST: Record<AiProvider, RegExp[]> = { openai: [/^gpt-6\.3-astra$/, /^gpt-6/, /^gpt-5/], anthropic: [/^claude-opus-5-6$/, /^claude-opus-5/, /^claude-(opus|sonnet)/], gemini: [/^gemini-helium$/, /^gemini-4/, /^gemini-3.*flash$/], compatible: [] };
+const FIRST: Record<AiProvider, RegExp[]> = { openai: [/^gpt-6\.3-astra$/, /^gpt-6/, /^gpt-5/], anthropic: [/^claude-opus-5-6$/, /^claude-opus-5/, /^claude-(opus|sonnet)/], gemini: [/^gemini-helium$/, /^gemini-4-hydrogen/, /^gemini-3.*flash$/, /flash-lite/], compatible: [] };
 export const firstModel = (p: AiProvider, l: { id: string }[]) => { for (const r of FIRST[p]) { const m = l.find((x) => r.test(x.id)); if (m) return m.id; } return l[0]?.id ?? ''; };

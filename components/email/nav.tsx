@@ -8,7 +8,7 @@ import { useStart } from './pages/shared';
 const GROUPS = [
   ['Workspace', [['', 'Overview', 'home'], ['/recent', 'Recent emails', 'clock'], ['/designs', 'All emails', 'mail'], ['/drafts', 'Drafts', 'edit'], ['/templates', 'Templates', 'template'], ['/collections', 'Collections', 'folder']]],
   ['Design', [['/brand', 'Brand kit', 'palette'], ['/blocks', 'Saved blocks', 'bookmark'], ['/assets', 'Assets', 'image']]],
-  ['AI and automation', [['/ai', 'AI Studio', 'ai-sparkle'], ['/integrations', 'Integrations', 'plug'], ['/campaigns', 'Campaigns', 'send']]],
+  ['AI and automation', [['/setup', 'Free setup', 'sliders'], ['/ai', 'AI Studio', 'ai-sparkle'], ['/integrations', 'Integrations', 'plug'], ['/campaigns', 'Campaigns', 'send']]],
   ['Other tools', [['/graphics', 'Social graphics', 'megaphone']]],
 ] as const;
 const here = (path: string, p: string) => (p ? path === p || path.startsWith(`${p}/`) : path === '');
