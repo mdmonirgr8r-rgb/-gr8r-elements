@@ -33,6 +33,12 @@ Any Google font can be used as `g:Font Name:sans`, `serif` or `mono`. The last p
 
 ## The editor
 
+The workspace has five parts. The global sidebar becomes a 56 px icon rail while an email is open, through the path check in `components/layout/sidebar.tsx`. Next to it a 48 px tool rail opens Templates, Blocks, Layers, Assets, Brand kit and the AI Assistant in one panel (`tools.tsx`). The canvas takes the rest. The inspector is on the right and closes too. The header is 48 px high. Text tools and view controls float over the canvas, so they take no height from it.
+
+From 1024 px up the panels sit beside the canvas. Below that they lie over it, and under 768 px they are drawers from the bottom with the tools in a bar.
+
+A template chosen in the editor replaces the email in one undo step. A version called "Before" and the template name is saved first.
+
 Quick mode shows a few contextual choices, Advanced shows every property. Both change the same document, so switching never loses anything. Panels resize and close, and the choice stays in the browser.
 
 Layers have names that come from their content until a person renames them. A locked layer cannot be moved, edited or deleted on the canvas. The AI assistant and MCP clients are not bound by locks.

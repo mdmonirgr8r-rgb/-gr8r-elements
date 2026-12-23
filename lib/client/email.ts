@@ -11,7 +11,7 @@ export type Payload = { ids?: string[]; make?: () => Block[] | Section[]; label:
 /** The picker that adds things. `at` is where a small menu opens first, `tab` is the open dialog. */
 export interface Picker { place: Place; at?: { x: number; y: number }; tab?: 'layouts' | 'designs' | 'blocks' | 'saved'; swap?: string }
 /** How this person likes the editor. Kept in the browser. */
-export const ui = createStore({ mode: 'advanced' as 'quick' | 'advanced', theme: 'dark' as 'dark' | 'light', leftW: 272, rightW: 316, leftOpen: true, rightOpen: true }, { key: 'gr8r.email.editor', keys: ['mode', 'theme', 'leftW', 'rightW', 'leftOpen', 'rightOpen'] });
+export const ui = createStore({ mode: 'advanced' as 'quick' | 'advanced', theme: 'dark' as 'dark' | 'light', leftW: 264, rightW: 296, leftOpen: true, rightOpen: true }, { key: 'gr8r.email.workspace', keys: ['mode', 'theme', 'leftW', 'rightW', 'leftOpen', 'rightOpen'] });
 export const setView = (view: 'd' | 't' | 'm') => ed.set({ view, mobile: view === 'm' });
 /** A locked layer, or anything inside a locked section, cannot be moved, edited or deleted on the canvas. */
 export const locked = (d: EmailDoc, id: string) => { const f = ops.find(d, id); return !!f && !!(f.section.lock || f.col?.lock || f.block?.lock); };
@@ -20,7 +20,7 @@ interface Shot { doc: EmailDoc; sel: string[] }
 /** Everything the editor needs. Only the panels read from it, so typing never re-renders the page around the editor. */
 export const ed = createStore({
   design: null as Design | null, doc: null as EmailDoc | null, sel: [] as string[], fresh: [] as string[], past: [] as Shot[], future: [] as Shot[], status: 'saved' as 'saved' | 'dirty' | 'saving' | 'error' | 'local',
-  view: 'd' as 'd' | 't' | 'm', mobile: false, dark: false, zoom: 1, left: 'blocks' as 'blocks' | 'layers' | 'assets', right: 'design' as 'design' | 'ai' | 'comments', hover: '', picker: null as Picker | null, small: 'canvas' as 'canvas' | 'left' | 'right', drag: null as Payload | null, drop: null as Drop, menu: null as { x: number; y: number; id: string } | null,
+  view: 'd' as 'd' | 't' | 'm', mobile: false, dark: false, zoom: 1, left: 'blocks' as 'templates' | 'blocks' | 'layers' | 'assets' | 'brand' | 'ai', right: 'design' as 'design' | 'ai' | 'comments', hover: '', picker: null as Picker | null, small: 'canvas' as 'canvas' | 'left' | 'right', drag: null as Payload | null, drop: null as Drop, menu: null as { x: number; y: number; id: string } | null,
 });
 let key = '', at = 0;
 /** One change. Edits with the same key inside 900 ms become one undo step, so undo walks back by thought and not by letter. */
@@ -38,7 +38,7 @@ export const set = (id: string, p: Record<string, unknown>, k = Object.keys(p).j
 export const setTheme = (p: Partial<Theme>, k = 'theme') => edit((d) => ops.patchTheme(d, p), { key: k });
 /** Where a new item goes when it is added with a click: after the selection, or at the end. */
 function here(d: EmailDoc, sections: boolean): Place { const f = ed.get().sel[0] ? ops.find(d, ed.get().sel[0]) : null; if (!f || (f.section.lock && !sections)) return { section: f ? f.si + 1 : d.sections.length }; if (sections) return { section: f.si + 1 }; return f.block ? { col: f.col!.id, at: f.bi! + 1 } : { col: (f.col ?? f.section.cols[0]).id, at: (f.col ?? f.section.cols[0]).blocks.length }; }
-export function add(items: Block[] | Section[], to?: Place) { const d = ed.get().doc; if (!d || !items.length) return; const ids = items.map((i) => i.id), sec = 'cols' in items[0]; edit((x) => ops.insert(x, items, to ?? here(x, sec)), { sel: [ids[0]], fresh: ids }); requestAnimationFrame(() => document.querySelector(`[data-node="${ids[0]}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); }
+export function add(items: Block[] | Section[], to?: Place) { const d = ed.get().doc; if (!d || !items.length) return; const ids = items.map((i) => i.id), sec = 'cols' in items[0]; edit((x) => ops.insert(x, items, to ?? here(x, sec)), { sel: [ids[0]], fresh: ids }); if (ed.get().right !== 'design') ed.set({ right: 'design' }); requestAnimationFrame(() => document.querySelector(`[data-node="${ids[0]}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); }
 export const removeSel = () => { const l = free(ed.get().sel); if (l.length) edit((d) => l.reduce((x, i) => (ops.find(x, i) ? ops.remove(x, i) : x), d), { sel: [] }); };
 export const duplicateSel = () => { const l = ed.get().sel, d = ed.get().doc; if (!l.length || !d) return; let doc = d; const out: string[] = []; for (const i of l) { const r = ops.duplicate(doc, i); doc = r.doc; out.push(r.id); } commit(doc, { sel: out, fresh: out }); };
 export const nudgeSel = (by: 1 | -1) => { const l = free(ed.get().sel); if (l.length === 1) edit((d) => ops.nudge(d, l[0], by)); };
@@ -65,7 +65,7 @@ export async function saveNow(label?: string): Promise<boolean> {
 }
 async function copyDesign() { const s = ed.get(); if (!s.design || !s.doc) return; try { const { design } = await api<{ design: Design }>('email/designs', 'POST', { name: `${s.design.name} copy`, doc: s.doc }); location.href = `/marketing/editor/${design.id}`; } catch (e) { fail(e); } }
 export const rename = (name: string) => { ed.set((s) => ({ design: s.design && { ...s.design, name }, status: 'dirty' })); later(); };
-export function openDesign(d: Design) { key = ''; clearTimeout(timer); ed.set({ design: d, doc: d.doc, sel: [], fresh: [], past: [], future: [], hover: '', picker: null, status: d.local ? 'local' : 'saved', drag: null, drop: null, menu: null }); }
+export function openDesign(d: Design) { key = ''; clearTimeout(timer); ed.set({ design: d, doc: d.doc, sel: [], fresh: [], past: [], future: [], hover: '', picker: null, ...(d.doc.sections.length ? {} : { left: 'templates' as const }), status: d.local ? 'local' : 'saved', drag: null, drop: null, menu: null }); }
 /** Creates a design and returns its address. Signed out visitors get a local draft. */
 export async function create(o: { name?: string; doc?: EmailDoc; template?: string }): Promise<string> {
   if (app.get().user) { const { design } = await api<{ design: Design }>('email/designs', 'POST', o); return design.id; }

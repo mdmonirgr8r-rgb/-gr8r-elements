@@ -3,7 +3,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties,
 import { buttonOf, css, gradCss, gutter, round, outerPad, secBg, secPad, shades, SHADOWS, sidesOf, typeOf } from '@/lib/email/look';
 import { mjmlHtml } from '@/lib/email/custom-mjml';
 import { NET_NAMES } from '@/lib/email/mjml';
-import { blockName, columnName } from '@/lib/email/names';
+import { blockName, columnName, sectionName } from '@/lib/email/names';
 import { sanitize } from '@/lib/email/sanitize';
 import { paint, type Block, type Color, type Column, type EmailDoc, type Section, type Theme } from '@/lib/email/schema';
 import { find } from '@/lib/email/ops';
@@ -11,7 +11,7 @@ import { duplicateSel, ed, locked, nudgeSel, removeSel, select, set, startDrag }
 import { I } from '../ui';
 import { Countdown } from './countdown';
 interface View { t: Theme; mobile: boolean; dark: boolean; live: boolean }
-export const nodeName = (f: { block?: Block; col?: Column; section: Section }) => (f.block ? blockName(f.block, f.col) : f.col ? columnName(f.section, f.section.cols.indexOf(f.col)) : f.section.name || 'Section');
+export const nodeName = (f: { block?: Block; col?: Column; section: Section }) => (f.block ? blockName(f.block, f.col) : f.col ? columnName(f.section, f.section.cols.indexOf(f.col)) : sectionName(f.section));
 const P = (p: readonly number[]) => p.map((v) => `${v}px`).join(' ');
 
 /** Text that is edited in place. The page owns the text while it has focus, the document owns it otherwise. */
@@ -74,7 +74,7 @@ function Node({ id, kind, style, children, live, bar }: { id: string; kind: 'sec
 const Insert = ({ at, end }: { at: number; end?: boolean }) => { const z = ed.use((s) => s.zoom); return <span className="em-plus" data-end={end || undefined} style={{ zoom: 1 / z }}><button aria-label={`Add at position ${at + 1}`} title="Add here" onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); ed.set({ picker: { place: { section: at }, at: { x: r.left + r.width / 2, y: r.bottom + 6 } } }); }}><I n="plus" size={13} /></button></span>; };
 const BlockView = memo(function BlockView({ b, c, i, v, on: on0, shut }: { b: Block; c: Column; i: number; v: View; on: Color; shut: boolean }) {
   const on = ed.use((s) => v.live && s.sel.length === 1 && s.sel[0] === b.id), hid = b.hide === (v.mobile ? 'mobile' : 'desktop'), m = b.bg && b.mar; if (hid && !v.live) return null;
-  return <Node id={b.id} kind="block" live={v.live} style={{ padding: P(outerPad(c, i)), marginTop: m ? m[0] : undefined, marginBottom: m ? m[2] : undefined, background: b.bg ? shades(v.t, v.dark, on0).ground(b.bg) : undefined, opacity: hid ? .3 : undefined }} bar={on && <NodeBar id={b.id} kind="block" />}><div style={{ opacity: b.op }}><Body b={b} v={v} on={on && !shut && !b.lock} under={b.bg || on0} /></div></Node>;
+  return <Node id={b.id} kind="block" live={v.live} style={{ padding: P(outerPad(c, i)), marginTop: m ? m[0] : undefined, marginBottom: m ? m[2] : undefined, background: b.bg ? shades(v.t, v.dark, on0).ground(b.bg) : undefined, opacity: hid ? .3 : undefined }} bar={on && <NodeBar id={b.id} kind="block" />}><div style={{ opacity: b.op, mixBlendMode: b.blend }}><Body b={b} v={v} on={on && !shut && !b.lock} under={b.bg || on0} /></div></Node>;
 });
 const line = (v: View, b: Section['border']): CSSProperties => { const c = edge(v, b); if (!c) return {}; const [t, r, o, l] = sidesOf(b!.sides); return { borderTop: t ? c : undefined, borderRight: r ? c : undefined, borderBottom: o ? c : undefined, borderLeft: l ? c : undefined }; };
 export const SectionView = memo(function SectionView({ s, v, at = 0, last }: { s: Section; v: View; at?: number; last?: boolean }) {
