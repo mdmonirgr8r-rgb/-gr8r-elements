@@ -1,4 +1,4 @@
-import { timingSafeEqual, createHash } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 /**
  * Pro for testing. The owner and a demo account can use every paid feature while the product is built.
  * It works on a developer's computer and on a private staging site that says so with GR8R_STAGE=staging.
@@ -12,5 +12,9 @@ const mail = (v?: string) => (v ?? '').trim().toLowerCase();
 /** The optional demo account. Its first password comes from the environment and is never in the code. A short one is ignored. */
 export function demoAccount() { const email = mail(process.env.DEMO_PRO_EMAIL), password = process.env.DEMO_PRO_PASSWORD ?? ''; return testStage() && email && password.length >= 16 ? { email, password } : null; }
 export const isDemoPassword = (p: string) => { const d = demoAccount(), h = (s: string) => createHash('sha256').update(s).digest(); return !!d && timingSafeEqual(h(p), h(d.password)); };
+/** The demo login carries its own signature, so it outlives a test server that starts again with an empty database. The key is the temporary password, so a new password ends every demo login. */
+const sign = (end: string) => createHmac('sha256', demoAccount()!.password).update(`demo-login:${end}`).digest('base64url');
+export const demoToken = (days: number) => { const end = String(Date.now() + days * 864e5); return `demo.${end}.${sign(end)}`; };
+export function demoTokenEnd(t: string): Date | null { const m = /^demo\.(\d{13})\.([\w-]{43})$/.exec(t); if (!m || !demoAccount() || +m[1] < Date.now()) return null; return timingSafeEqual(Buffer.from(sign(m[1])), Buffer.from(m[2])) ? new Date(+m[1]) : null; }
 /** `granted` is a row in test_access, which only a local server writes. */
 export const hasTestPro = (u: { email: string; granted?: boolean }) => !!testStage() && (!!u.granted || u.email === mail(process.env.OWNER_EMAIL) || u.email === demoAccount()?.email);

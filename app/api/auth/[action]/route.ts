@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { body, HttpError, ip, json, limit, route } from '@/lib/server/http';
-import { blocked, checkPassword, currentUser, endSession, entitle, hashPassword, publicUser, requireUser, startSession, userCols, type User } from '@/lib/server/auth';
+import { blocked, checkPassword, currentUser, endSession, entitle, hashPassword, publicUser, putDemo, requireUser, startSession, userCols, type User } from '@/lib/server/auth';
 import { q } from '@/lib/server/db';
 import { demoAccount, isDemoPassword, testStage } from '@/lib/server/testing';
 type C = { params: Promise<{ action: string }> };
@@ -19,13 +19,13 @@ export const POST = route<C>(async (req, { params }) => {
       const b = await body(req, z.object({ email, password: z.string().max(200) }));
       limit(`login:${ip(req)}:${b.email}`, 8, 600e3);
       const demo = demoAccount(); // Made on its first sign in, so nothing has to open the database from outside.
-      if (demo && b.email === demo.email && isDemoPassword(b.password)) await q('insert into users (email,name,pass,temp_pass) values ($1,$2,$3,true) on conflict (email) do update set pass = excluded.pass where users.temp_pass', [demo.email, 'Demo Pro', await hashPassword(demo.password)]);
+      if (demo && b.email === demo.email && isDemoPassword(b.password)) await putDemo();
       const [u] = await q<User & { pass: string }>(`select ${userCols()},pass from users where email = $1`, [b.email]);
       // Hash either way so response time does not reveal which emails exist.
       const ok = u ? await checkPassword(b.password, u.pass) : (await hashPassword(b.password), false);
       if (!ok) throw new HttpError(401, 'Email or password is incorrect.', 'credentials');
       if (blocked(u)) throw new HttpError(403, 'This password was made for testing. Change it in the test environment before you use the account here.', 'temporary');
-      await startSession(u.id); return json({ user: publicUser(entitle(u)) });
+      await startSession(u.id, !!demo && b.email === demo.email && !!u.temp_pass); return json({ user: publicUser(entitle(u)) });
     }
     case 'logout': await endSession(); return json({ ok: true });
     case 'profile': { const u = await requireUser(), b = await body(req, z.object({ name })); const [n] = await q<User>(`update users set name = $2 where id = $1 returning ${userCols()}`, [u.id, b.name]); return json({ user: publicUser(entitle(n)) }); }
