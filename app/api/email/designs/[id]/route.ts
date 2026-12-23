@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { body, json, route } from '@/lib/server/http';
+import { body, HttpError, json, route } from '@/lib/server/http';
 import { limits, needPro, requireUser } from '@/lib/server/auth';
 import { q } from '@/lib/server/db';
 import { docSchema, nameSchema, ownDesign, saveDesign } from '@/lib/server/email';
@@ -10,4 +10,5 @@ export const PATCH = route(async (req, c) => {
   if (b.share !== undefined) { await ownDesign(u, id); if (b.share && !limits(u).sharing) throw needPro('Sharing a link'); const [d] = await q<{ shareToken: string | null }>(`update email_designs set share_token = ${b.share ? 'coalesce(share_token, $3)' : 'case when $3::text is null then null end'} where id = $1 and user_id = $2 returning share_token as "shareToken"`, [id, u.id, b.share ? randomBytes(18).toString('base64url') : null]); return json(d); }
   return json(await saveDesign(u, id, b));
 });
-export const DELETE = route(async (_r, c) => { const u = await requireUser(), d = await ownDesign(u, (await c.params).id); await q('delete from email_designs where id = $1 and user_id = $2', [d.id, u.id]); return json({ ok: true }); });
+/** Deleting moves an email to the trash for 30 days. `?forever` empties it for this one. The share link stops at once. */
+export const DELETE = route(async (req, c) => { const u = await requireUser(), { id } = await c.params; if (!/^[\da-f-]{36}$/i.test(id)) throw new HttpError(404, 'That email does not exist.', 'missing'); const forever = new URL(req.url).searchParams.get('forever') !== null, l = await q(forever ? 'delete from email_designs where id = $1 and user_id = $2 and deleted_at is not null returning id' : 'update email_designs set deleted_at = now(), share_token = null where id = $1 and user_id = $2 and deleted_at is null returning id', [id, u.id]); if (!l.length) throw new HttpError(404, 'That email does not exist.', 'missing'); return json({ ok: true }); });

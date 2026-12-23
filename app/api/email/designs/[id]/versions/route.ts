@@ -11,5 +11,5 @@ export const GET = route(async (req, c) => {
 /** Restoring keeps the current state as a version first, so nothing is lost either way. */
 export const POST = route(async (req, c) => {
   const u = await requireUser(), d = await ownDesign(u, (await c.params).id), b = await body(req, z.object({ restore: z.uuid() })); const [v] = await q<{ doc: unknown }>('select doc from email_versions where id = $1 and design_id = $2', [b.restore, d.id]); if (!v) throw new HttpError(404, 'That version is gone.', 'missing');
-  await q('insert into email_versions (design_id, label, doc) values ($1,$2,$3::jsonb)', [d.id, 'Before restoring', JSON.stringify(d.doc)]); const doc = parse(v.doc), s = await saveDesign(u, d.id, { doc }); return json({ design: { ...d, ...s, doc } });
+  const doc = parse(v.doc); await q('insert into email_versions (design_id, label, doc) values ($1,$2,$3::jsonb)', [d.id, 'Before restoring', JSON.stringify(d.doc)]); const s = await saveDesign(u, d.id, { doc }); return json({ design: { ...d, ...s, doc } });
 });

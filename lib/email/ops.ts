@@ -64,6 +64,18 @@ export function setColumns(d: EmailDoc, id: string, widths: number[]): EmailDoc 
   if (extra.length) cols[cols.length - 1] = { ...cols[cols.length - 1], blocks: [...cols[cols.length - 1].blocks, ...extra] };
   return { ...d, sections: splice(d.sections, f.si, 1, { ...f.section, cols }) };
 }
+/** Marks sections as copies of a saved block that follow its changes. */
+export const linked = (l: Section[], id: string, rev: number): Section[] => l.map((s, at) => ({ ...freshSection(s), link: { id, rev, at } }));
+/** Replaces every linked copy of a saved block. Ids stay where the parts still match, so comments keep their place. Without contents the copies stay and stop following. */
+export function relink(d: EmailDoc, id: string, data: Section[] | null, rev: number): EmailDoc {
+  if (!data) return { ...d, sections: d.sections.map((s) => { if (s.link?.id !== id) return s; const { link: _, ...rest } = s; return rest; }) };
+  const out: Section[] = []; let last = -1;
+  d.sections.forEach((s, i) => {
+    if (s.link?.id !== id) { last = -1; out.push(s); return; } const first = last < 0 || s.link.at <= last; last = s.link.at; if (!first) return;
+    const run: Section[] = []; for (let k = i, p = -1; k < d.sections.length && d.sections[k].link?.id === id && d.sections[k].link!.at > p; k++) { run.push(d.sections[k]); p = d.sections[k].link!.at; }
+    out.push(...linked(data, id, rev).map((n, at) => { const o = run.find((x) => x.link!.at === at); return o ? { ...n, id: o.id, cols: n.cols.map((c, ci) => { const oc = o.cols[ci]; return oc ? { ...c, id: oc.id, blocks: c.blocks.map((b, bi) => (oc.blocks[bi]?.type === b.type ? { ...b, id: oc.blocks[bi].id } : b)) } : c; }) } : n; }));
+  }); return { ...d, sections: out };
+}
 export const allBlocks = (d: EmailDoc) => d.sections.flatMap((s) => s.cols.flatMap((c) => c.blocks));
 export const outline = (d: EmailDoc) => d.sections.map((s, i) => ({ index: i, id: s.id, name: s.name, columns: s.cols.map((c) => ({ id: c.id, width: c.w, blocks: c.blocks.map((b) => ({ id: b.id, type: b.type, text: 'html' in b ? b.html.slice(0, 200) : 'label' in b ? b.label : 'alt' in b ? b.alt : 'text' in b ? b.text : undefined })) })) }));
 export { blankDoc };

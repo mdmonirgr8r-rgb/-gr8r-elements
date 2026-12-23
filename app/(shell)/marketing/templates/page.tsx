@@ -1,3 +1,3 @@
 import { Templates } from '@/components/email/pages/templates';
 export const metadata = { title: 'Email templates' };
-export default function Page() { return <Templates />; }
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) { return <Templates start={(await searchParams).tab === 'mine' ? 'mine' : 'ours'} />; }

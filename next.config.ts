@@ -5,5 +5,7 @@ const headers = [
 ];
 export default {
   transpilePackages: ['@gr8rstudio/core'], serverExternalPackages: ['@electric-sql/pglite', 'pg'], outputFileTracingIncludes: { '/api/email/**': ['./public/email/**'], '/api/mcp/email': ['./public/email/**'] }, poweredByHeader: false, agentRules: false, devIndicators: false,
+  /** Every address from before the menu was shortened still leads somewhere. */
+  redirects: async () => ([['/marketing/designs', '/marketing/emails'], ['/marketing/recent', '/marketing/emails'], ['/marketing/drafts', '/marketing/emails?show=draft'], ['/marketing/setup', '/marketing/connections'], ['/marketing/integrations', '/marketing/connections'], ['/marketing/graphics', '/graphics']] as const).map(([source, destination]) => ({ source, destination, permanent: false })),
   headers: async () => [{ source: '/:path*', headers }, { source: '/sounds/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] }],
 } satisfies NextConfig;

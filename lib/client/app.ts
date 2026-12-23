@@ -14,11 +14,11 @@ export interface Toast { id: number; text: string; tone: 'ok' | 'bad' | 'plain';
 /** Look applied across the browser, quick panel and exports. */
 export const look = createStore({ style: 'line' as StyleId, size: 32, color: '', color2: '', stroke: 0, animated: false, density: 'comfortable' as 'compact' | 'comfortable' | 'spacious', pixels: 24 as 16 | 24 | 32 }, { key: 'lumora.look', keys: ['style', 'size', 'color', 'color2', 'stroke', 'animated', 'density', 'pixels'], check: (v) => (v.style && !STYLES.includes(v.style) ? {} : v) });
 export const lookOptions = (l: ReturnType<typeof look.get>): RenderOptions => ({ style: l.style, size: l.size, color: l.color || undefined, color2: l.color2 || undefined, stroke: l.stroke || undefined, pixels: l.pixels });
-export const app = createStore({ ready: false, user: null as Account | null, favorites: [] as Ref[], collections: [] as Collection[], presets: [] as Preset[], toasts: [] as Toast[], drawer: false });
+export const app = createStore({ ready: false, user: null as Account | null, favorites: [] as Ref[], collections: [] as Collection[], presets: [] as Preset[], /** False on a server without a database. */ storage: true, toasts: [] as Toast[], drawer: false });
 export const local = createStore({ recent: [] as string[], favorites: [] as Ref[], sidebar: true, emailRows: false }, { key: 'lumora.local', keys: ['recent', 'favorites', 'sidebar', 'emailRows'] });
 
 let n = 0;
-export function toast(text: string, tone: Toast['tone'] = 'ok', action?: Toast['action']) { const id = ++n; app.set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone, action }] })); setTimeout(() => dismiss(id), action || tone === 'bad' ? 7000 : 2800); }
+export function toast(text: string, tone: Toast['tone'] = 'ok', action?: Toast['action']) { const id = ++n; app.set((s) => ({ toasts: [...s.toasts.filter((t) => t.text !== text).slice(-2), { id, text, tone, action }] })); setTimeout(() => dismiss(id), action || tone === 'bad' ? 7000 : 2800); }
 export const dismiss = (id: number) => app.set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
 export class ApiError extends Error { constructor(public status: number, message: string, public code: string) { super(message); } }
 export async function api<T = Record<string, unknown>>(path: string, method = 'GET', data?: unknown): Promise<T> {
@@ -30,7 +30,7 @@ export function fail(e: unknown) { const x = e instanceof ApiError ? e : null; t
 const same = (a: Ref, b: Ref) => a.kind === b.kind && a.id === b.id;
 export async function boot() {
   try {
-    const s = await api<{ user: Account | null; favorites: Ref[]; collections: Collection[]; presets: Preset[] }>('state');
+    const s = await api<{ user: Account | null; favorites: Ref[]; collections: Collection[]; presets: Preset[]; storage?: boolean }>('state');
     if (!s.user) { app.set({ ...s, favorites: local.get().favorites, ready: true }); return; }
     const mine = local.get().favorites.filter((f) => !s.favorites.some((x) => same(x, f)));
     if (mine.length) { await api('favorites', 'POST', { add: mine }); local.set({ favorites: [] }); }

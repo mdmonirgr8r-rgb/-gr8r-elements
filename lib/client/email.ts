@@ -1,27 +1,35 @@
 'use client';
 import { createStore } from './store';
 import { api, ApiError, app, fail, toast } from './app';
+import { load } from './email-data';
 import { usedTemplate } from './email-library';
+import { dropWork, keepWork, type Work } from './recovery';
+import { applyBrand } from '@/lib/email/brand';
 import * as ops from '@/lib/email/ops';
-import type { Block, EmailDoc, Section, Theme } from '@/lib/email/schema';
+import { groundOf, secBg } from '@/lib/email/look';
+import { luma, type Block, type EmailDoc, type Section, type Theme } from '@/lib/email/schema';
 import type { Place } from '@/lib/email/ops';
-export interface DesignMeta { id: string; name: string; kind: 'design' | 'template'; collection: string; templateId: string | null; shareToken: string | null; subject: string; updatedAt: string; createdAt: string; local?: boolean }
+export interface DesignMeta { id: string; name: string; kind: 'design' | 'template'; collection: string; templateId: string | null; shareToken: string | null; subject: string; updatedAt: string; createdAt: string; local?: boolean; /** Not saved anywhere yet. */ fresh?: boolean; deletedAt?: string }
 export interface Design extends DesignMeta { doc: EmailDoc; rev: number }
 export type Drop = { place: Place; x: number; y: number; w: number; box?: boolean } | null;
 export type Payload = { ids?: string[]; make?: () => Block[] | Section[]; label: string; sections: boolean };
 /** The picker that adds things. `at` is where a small menu opens first, `tab` is the open dialog. */
 export interface Picker { place: Place; at?: { x: number; y: number }; tab?: 'layouts' | 'designs' | 'blocks' | 'saved'; swap?: string }
 /** How this person likes the editor. Kept in the browser. */
-export const ui = createStore({ mode: 'advanced' as 'quick' | 'advanced', theme: 'system' as 'light' | 'dark' | 'system', leftW: 272, rightW: 296, leftOpen: true, rightOpen: true }, { key: 'gr8r.email.workspace', keys: ['mode', 'theme', 'leftW', 'rightW', 'leftOpen', 'rightOpen'] });
+export const ui = createStore({ mode: 'advanced' as 'quick' | 'advanced', theme: 'system' as 'light' | 'dark' | 'system', leftW: 272, rightW: 296, leftOpen: true, rightOpen: true, /** Saved blocks are added as linked copies. */ follow: true }, { key: 'gr8r.email.workspace', keys: ['mode', 'theme', 'leftW', 'rightW', 'leftOpen', 'rightOpen', 'follow'] });
 export const setView = (view: 'd' | 't' | 'm') => ed.set({ view, mobile: view === 'm' });
+/** Opens a panel. Where there is room for one only, the other one makes way. */
+export const showSide = (k: 'left' | 'right') => { ui.set(k === 'left' ? { leftOpen: true } : { rightOpen: true }); if (ed.get().slim !== k) ed.set({ slim: k }); };
+/** Hands a request to the assistant. It answers with a version to compare, and changes nothing by itself. */
+export const askAi = (ask: string) => { ed.set({ ask, right: 'ai', small: 'right' }); showSide('right'); };
 /** A locked layer, or anything inside a locked section, cannot be moved, edited or deleted on the canvas. */
 export const locked = (d: EmailDoc, id: string) => { const f = ops.find(d, id); return !!f && !!(f.section.lock || f.col?.lock || f.block?.lock); };
 const free = (l: string[]) => { const d = ed.get().doc, ok = d ? l.filter((i) => !locked(d, i)) : []; if (ok.length < l.length) toast(ok.length ? 'Locked layers were left alone.' : 'That layer is locked. Unlock it in Layers first.', 'plain'); return ok; };
 interface Shot { doc: EmailDoc; sel: string[] }
 /** Everything the editor needs. Only the panels read from it, so typing never re-renders the page around the editor. */
 export const ed = createStore({
-  design: null as Design | null, doc: null as EmailDoc | null, sel: [] as string[], fresh: [] as string[], past: [] as Shot[], future: [] as Shot[], status: 'saved' as 'saved' | 'dirty' | 'saving' | 'error' | 'local',
-  view: 'd' as 'd' | 't' | 'm', mobile: false, dark: false, hand: false, zoom: 1, left: 'blocks' as 'templates' | 'blocks' | 'layers' | 'assets' | 'brand', right: 'design' as 'design' | 'ai' | 'comments', hover: '', picker: null as Picker | null, small: 'canvas' as 'canvas' | 'left' | 'right', drag: null as Payload | null, drop: null as Drop, menu: null as { x: number; y: number; id: string } | null,
+  design: null as Design | null, doc: null as EmailDoc | null, sel: [] as string[], fresh: [] as string[], past: [] as Shot[], future: [] as Shot[], status: 'saved' as 'saved' | 'dirty' | 'saving' | 'error' | 'local' | 'new', error: null as SaveError | null, found: null as Work | null,
+  view: 'd' as 'd' | 't' | 'm', mobile: false, dark: false, hand: false, zoom: 1, left: 'blocks' as 'templates' | 'blocks' | 'layers' | 'assets' | 'brand', right: 'design' as 'design' | 'ai' | 'comments', hover: '', picker: null as Picker | null, small: 'canvas' as 'canvas' | 'left' | 'right', drag: null as Payload | null, drop: null as Drop, menu: null as { x: number; y: number; id: string } | null, /** The layer whose name is being typed in Layers. */ naming: '', /** A request for the assistant from a button next to a field. */ ask: '', /** Between 1024 and 1200 px only one panel fits beside the canvas. This is the one that shows. */ slim: 'left' as 'left' | 'right',
 });
 let key = '', at = 0;
 /** One change. Edits with the same key inside 900 ms become one undo step, so undo walks back by thought and not by letter. */
@@ -34,12 +42,14 @@ export const edit = (f: (d: EmailDoc) => EmailDoc, o?: Parameters<typeof commit>
 export const endStep = () => { key = ''; };
 export function undo() { const s = ed.get(), p = s.past.at(-1); if (!p || !s.doc) return; key = ''; ed.set({ doc: p.doc, sel: p.sel.filter((i) => ops.find(p.doc, i)), fresh: [], past: s.past.slice(0, -1), future: [{ doc: s.doc, sel: s.sel }, ...s.future], status: 'dirty' }); later(); }
 export function redo() { const s = ed.get(), n = s.future[0]; if (!n || !s.doc) return; key = ''; ed.set({ doc: n.doc, sel: n.sel, fresh: [], past: [...s.past, { doc: s.doc, sel: s.sel }], future: s.future.slice(1), status: 'dirty' }); later(); }
-export const select = (id: string | null, add = false) => ed.set((s) => { if (!id) return s.sel.length ? { sel: [] } : {}; if (add) return { sel: s.sel.includes(id) ? s.sel.filter((x) => x !== id) : [...s.sel, id] }; return s.sel.length === 1 && s.sel[0] === id ? {} : { sel: [id] }; });
+export const select = (id: string | null, add = false) => { if (id && ed.get().slim === 'left' && ed.get().left !== 'layers' && !ed.get().drag) ed.set({ slim: 'right' }); ed.set((s) => { if (!id) return s.sel.length ? { sel: [] } : {}; if (add) return { sel: s.sel.includes(id) ? s.sel.filter((x) => x !== id) : [...s.sel, id] }; return s.sel.length === 1 && s.sel[0] === id ? {} : { sel: [id] }; }); };
 export const set = (id: string, p: Record<string, unknown>, k = Object.keys(p).join()) => edit((d) => ops.patch(d, id, p), { key: `${id}:${k}` });
 export const setTheme = (p: Partial<Theme>, k = 'theme') => edit((d) => ops.patchTheme(d, p), { key: k });
 /** Where a new item goes when it is added with a click: after the selection, or at the end. */
 function here(d: EmailDoc, sections: boolean): Place { const f = ed.get().sel[0] ? ops.find(d, ed.get().sel[0]) : null; if (!f || (f.section.lock && !sections)) return { section: f ? f.si + 1 : d.sections.length }; if (sections) return { section: f.si + 1 }; return f.block ? { col: f.col!.id, at: f.bi! + 1 } : { col: (f.col ?? f.section.cols[0]).id, at: (f.col ?? f.section.cols[0]).blocks.length }; }
-export function add(items: Block[] | Section[], to?: Place) { const d = ed.get().doc; if (!d || !items.length) return; const ids = items.map((i) => i.id), sec = 'cols' in items[0]; edit((x) => ops.insert(x, items, to ?? here(x, sec)), { sel: [ids[0]], fresh: ids }); if (ed.get().right !== 'design') ed.set({ right: 'design' }); requestAnimationFrame(() => document.querySelector(`[data-node="${ids[0]}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); }
+/** The check mark has a dark and a light file. A new one gets the file that can be seen where it lands. */
+const suit = <T extends Block[] | Section[]>(l: T, d: EmailDoc, to: Place): T => { const at = 'col' in to ? ops.find(d, to.col) : null, fix = (b: Block, under: string): Block => (b.type === 'image' && /\/icon-check(-dark|-light)?\.png$/.test(b.src) ? { ...b, src: `/email/art/icon-check-${luma(groundOf(d.theme, under as never)) < .3 ? 'light' : 'dark'}.png` } : b); return (l as (Block | Section)[]).map((x) => ('cols' in x ? { ...x, cols: x.cols.map((c) => ({ ...c, blocks: c.blocks.map((b) => fix(b, c.bg || secBg(x) || 'canvas')) })) } : fix(x, at?.col?.bg || (at ? secBg(at.section) : 'paper') || 'canvas'))) as T; };
+export function add(items0: Block[] | Section[], to0?: Place) { const d = ed.get().doc; if (!d || !items0.length) return; const to = to0 ?? here(d, 'cols' in items0[0]), items = suit(items0, d, to); const ids = items.map((i) => i.id); edit((x) => ops.insert(x, items, to), { sel: [ids[0]], fresh: ids }); if (ed.get().right !== 'design') ed.set({ right: 'design' }); requestAnimationFrame(() => document.querySelector(`[data-node="${ids[0]}"]`)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); }
 export const removeSel = () => { const l = free(ed.get().sel); if (l.length) edit((d) => l.reduce((x, i) => (ops.find(x, i) ? ops.remove(x, i) : x), d), { sel: [] }); };
 export const duplicateSel = () => { const l = ed.get().sel, d = ed.get().doc; if (!l.length || !d) return; let doc = d; const out: string[] = []; for (const i of l) { const r = ops.duplicate(doc, i); doc = r.doc; out.push(r.id); } commit(doc, { sel: out, fresh: out }); };
 export const nudgeSel = (by: 1 | -1) => { const l = free(ed.get().sel); if (l.length === 1) edit((d) => ops.nudge(d, l[0], by)); };
@@ -53,29 +63,57 @@ const LOCAL = 'gr8r.email.drafts';
 export const drafts = (): Design[] => { try { return JSON.parse(localStorage.getItem(LOCAL) ?? '[]'); } catch { return []; } };
 export const putDraft = (d: Design) => { const l = [{ ...d, updatedAt: new Date().toISOString(), subject: d.doc.subject, local: true }, ...drafts().filter((x) => x.id !== d.id)]; try { localStorage.setItem(LOCAL, JSON.stringify(l.slice(0, 30))); return true; } catch { return false; } };
 export const dropDraft = (id: string) => { try { localStorage.setItem(LOCAL, JSON.stringify(drafts().filter((x) => x.id !== id))); } catch { /* nothing stored */ } };
-let timer: ReturnType<typeof setTimeout> | undefined, running: Promise<boolean> | null = null;
-function later() { clearTimeout(timer); timer = setTimeout(() => void saveNow(), 1200); }
+let timer: ReturnType<typeof setTimeout> | undefined, keeping: ReturnType<typeof setTimeout> | undefined, running: Promise<boolean> | null = null, wait = 4000;
+/** Why a save failed, and whether trying again can help. */
+export interface SaveError { code: string; message: string; /** The email is gone, or belongs to another account, so this address can never take the changes. */ gone: boolean; /** The copy in this browser. */ kept: boolean }
+const SAY: Record<string, string> = { offline: 'You are offline. The changes are kept in this browser and go out when the connection is back.', missing: 'This email no longer exists on the server. Nothing you see here is lost: save it as a new email.', conflict: 'This email was changed in another tab or by someone else. Save yours as a new email, or load the other version.', signin: 'You are signed out. Sign in again in another tab, then press Retry.', storage: 'The server cannot store emails right now.' };
+/** Writes the current state into this browser. It runs shortly after every change and does not depend on the server. */
+export async function keep(why?: string): Promise<boolean> { clearTimeout(keeping); keeping = undefined; const s = ed.get(), d = s.design; if (!d || !s.doc || d.local) return true; const ok = await keepWork({ id: d.id, name: d.name, doc: s.doc, rev: d.rev, at: Date.now(), user: app.get().user?.id ?? null, why }); if (ed.get().error && ed.get().error!.kept !== ok) ed.set((x) => ({ error: x.error && { ...x.error, kept: ok } })); return ok; }
+function later() { clearTimeout(timer); clearTimeout(keeping); keeping = setTimeout(() => void keep(), 250); if (ed.get().error?.gone) { ed.set({ status: 'error' }); return; } timer = setTimeout(() => void saveNow(), 1200); }
+/** Saves now. "Saved" only shows after the server has answered that the database took it. */
 export async function saveNow(label?: string): Promise<boolean> {
-  clearTimeout(timer); if (running) await running; const s = ed.get(), d = s.design, doc = s.doc; if (!d || !doc) return true; if (s.status === 'saved' && !label) return true;
+  clearTimeout(timer); while (running) await running; const s = ed.get(), d = s.design, doc = s.doc; if (!d || !doc) return true; if (s.status === 'saved' && !label) return true; if (d.fresh && s.status === 'new' && !label) return true;
   const run = (async () => {
-    if (d.local) { const ok = putDraft({ ...d, doc }); ed.set({ status: ok ? 'local' : 'error', design: { ...d, doc } }); if (!ok) toast('This browser has no room left for drafts. Sign in to keep your work.', 'bad', { label: 'Sign in', href: '/signin' }); return ok; }
+    if (d.local) { const now = { ...d, fresh: undefined, doc }, ok = putDraft(now); if (ok && d.fresh) history.replaceState(null, '', `/marketing/editor/${d.id}`); ed.set({ status: ok ? 'local' : 'error', design: now, error: ok ? null : { code: 'full', message: 'This browser has no room left for drafts. Sign in to keep your work, or export it.', gone: false, kept: false } }); return ok; }
     ed.set({ status: 'saving' });
-    try { const r = await api<{ rev: number; updatedAt: string }>(`email/designs/${d.id}`, 'PATCH', { name: d.name, doc, rev: ed.get().design!.rev, label }); ed.set((x) => ({ design: x.design?.id === d.id ? { ...x.design, doc, rev: r.rev, updatedAt: r.updatedAt } : x.design, status: x.doc === doc ? 'saved' : 'dirty' })); if (ed.get().doc !== doc) later(); try { localStorage.removeItem(`gr8r.email.rescue.${d.id}`); } catch { /* fine */ } return true; }
-    catch (e) { ed.set({ status: 'error' }); try { localStorage.setItem(`gr8r.email.rescue.${d.id}`, JSON.stringify({ at: Date.now(), doc })); } catch { /* full */ } if (e instanceof ApiError && e.code === 'conflict') toast('This design was changed in another tab. Reload to see it, or save yours as a copy.', 'bad', { label: 'Save a copy', run: () => void copyDesign() }); else { fail(e); if (!(e instanceof ApiError) || e.status === 0 || e.status >= 500) timer = setTimeout(() => void saveNow(), 8000); } return false; }
-  })(); running = run; const ok = await run; running = null; return ok;
+    try {
+      const r = d.fresh ? (await api<{ design: Design }>('email/designs', 'POST', { name: d.name, doc })).design : await api<{ rev: number; updatedAt: string }>(`email/designs/${d.id}`, 'PATCH', { name: d.name, doc, rev: ed.get().design!.rev, label });
+      if (!Number.isInteger(r?.rev)) throw new ApiError(502, 'The server did not confirm the save.', 'unconfirmed'); const id = d.fresh ? (r as Design).id : d.id, before = d.id; wait = 4000;
+      ed.set((x) => ({ design: x.design?.id === before ? { ...x.design, id, fresh: undefined, doc, rev: r.rev, updatedAt: r.updatedAt, ...(d.fresh ? { createdAt: (r as Design).createdAt } : {}) } : x.design, status: x.doc === doc && x.design?.name === d.name ? 'saved' : 'dirty', error: null }));
+      if (d.fresh) { history.replaceState(null, '', `/marketing/editor/${id}`); void dropWork(before); dispatchEvent(new CustomEvent('em-created', { detail: { from: before, to: id } })); } if (ed.get().status === 'dirty') later(); else { clearTimeout(keeping); void dropWork(id); } return true;
+    } catch (e) {
+      const x = e instanceof ApiError ? e : new ApiError(0, (e as Error).message, 'error'), gone = x.code === 'missing' || x.code === 'conflict'; ed.set({ status: 'error', error: { code: x.code, message: SAY[x.code] ?? x.message, gone, kept: true } }); await keep(x.code);
+      if (!gone && (x.status === 0 || x.status === 429 || x.status >= 500)) { timer = setTimeout(() => void saveNow(), wait); wait = Math.min(60_000, wait * 2); } return false;
+    }
+  })(); running = run; try { return await run; } finally { running = null; }
 }
-async function copyDesign() { const s = ed.get(); if (!s.design || !s.doc) return; try { const { design } = await api<{ design: Design }>('email/designs', 'POST', { name: `${s.design.name} copy`, doc: s.doc }); location.href = `/marketing/editor/${design.id}`; } catch (e) { fail(e); } }
+if (typeof window !== 'undefined') { addEventListener('pagehide', () => { if (keeping) void keep(); }); addEventListener('online', () => { if (ed.get().status === 'error' && !ed.get().error?.gone) void saveNow(); }); }
+/** Puts what is on the canvas into a new email and carries on there. The way out when the old one cannot be saved. */
+export async function saveAsNew(w?: { name: string; doc: EmailDoc; id: string }): Promise<string> { const s = ed.get(), from = w ?? { name: s.design!.name, doc: s.doc!, id: s.design!.id }; const { design } = await api<{ design: Design }>('email/designs', 'POST', { name: w ? from.name : `${from.name}${s.error?.code === 'conflict' ? ' copy' : ''}`.slice(0, 120), doc: from.doc }); if (!design?.id) throw new Error('The server did not confirm the new email.'); await dropWork(from.id); if (!w) { ed.set({ design: { ...design, doc: from.doc }, status: ed.get().doc === from.doc ? 'saved' : 'dirty', error: null }); history.replaceState(null, '', `/marketing/editor/${design.id}`); if (ed.get().status === 'dirty') later(); } return design.id; }
+/** Drops the local version and shows what the server has. */
+export async function loadServer() { const d = ed.get().design!; const { design } = await api<{ design: Design }>(`email/designs/${d.id}`); await dropWork(d.id); openDesign(design); }
+/** Sends the linked copy in this email back to its saved block, and from there into every other linked email. */
+export async function updateBlock(id: string): Promise<number> {
+  if (!(await saveNow())) throw new Error('Save this email first. See the message at the top.'); const s = ed.get(), all = s.doc!.sections, at = all.findIndex((x) => x.id === id), link = all[at]?.link; if (!link) return 0; let from = at; while (from > 0 && all[from - 1].link?.id === link.id && all[from - 1].link!.at < all[from].link!.at) from--; const run: Section[] = []; for (let i = from, p = -1; i < all.length && all[i].link?.id === link.id && all[i].link!.at > p; i++) { run.push(all[i]); p = all[i].link!.at; }
+  const r = await api<{ changed: number }>('email/blocks', 'PATCH', { id: link.id, sections: run.map(({ link: _, ...x }) => x) }); const { design } = await api<{ design: Design }>(`email/designs/${s.design!.id}`); const sel = ed.get().sel; openDesign(design); ed.set({ sel: sel.filter((i) => ops.find(design.doc, i)), left: ed.get().left }); void load('blocks', true); return r.changed;
+}
 export const rename = (name: string) => { ed.set((s) => ({ design: s.design && { ...s.design, name }, status: 'dirty' })); later(); };
-export function openDesign(d: Design) { key = ''; clearTimeout(timer); ed.set({ design: d, doc: d.doc, sel: [], fresh: [], past: [], future: [], hover: '', hand: false, picker: null, ...(d.doc.sections.length ? {} : { left: 'templates' as const }), status: d.local ? 'local' : 'saved', drag: null, drop: null, menu: null }); }
+export function openDesign(d: Design) { key = ''; clearTimeout(timer); clearTimeout(keeping); ed.set({ design: d, doc: d.doc, sel: [], fresh: [], past: [], future: [], hover: '', hand: false, picker: null, error: null, found: null, naming: '', ask: '', ...(d.doc.sections.length ? {} : { left: 'templates' as const }), status: d.fresh ? 'new' : d.local ? 'local' : 'saved', drag: null, drop: null, menu: null }); }
+/** Brings back changes that never reached the server. The step before it stays in undo. */
+export function restoreWork() { const w = ed.get().found; if (!w) return; key = ''; ed.set({ found: null }); commit(w.doc, { sel: [] }); if (w.name !== ed.get().design?.name) rename(w.name); }
+export async function discardWork() { const w = ed.get().found; if (!w) return; ed.set({ found: null }); await dropWork(w.id); }
+const localId = () => `local-${Math.random().toString(36).slice(2, 10)}`;
+/** An empty email that exists only on this screen. The record is made with the first change, so looking around leaves nothing behind. */
+export async function freshDesign(): Promise<Design> { const user = app.get().user, now = new Date().toISOString(); let doc = ops.blankDoc(); if (user) { const { brands } = await api<{ brands: { active: boolean; data: Parameters<typeof applyBrand>[1] & { apply?: boolean } }[] }>('email/brands').catch(() => ({ brands: [] })), kit = brands.find((b) => b.active)?.data; if (kit?.apply) doc = applyBrand(doc, kit); } return { id: user ? 'new' : localId(), name: 'Untitled email', kind: 'design', collection: '', templateId: null, shareToken: null, subject: '', createdAt: now, updatedAt: now, rev: 1, fresh: true, local: user ? undefined : true, doc }; }
 /** Creates a design and returns its address. Signed out visitors get a local draft. */
-export async function create(o: { name?: string; doc?: EmailDoc; template?: string }): Promise<string> {
-  if (o.template) usedTemplate(o.template); if (app.get().user) { const { design } = await api<{ design: Design }>('email/designs', 'POST', o); return design.id; }
+export async function create(o: { name?: string; doc?: EmailDoc; template?: string; collection?: string }): Promise<string> {
+  if (!o.doc && !o.template && !o.collection && !o.name) return 'new'; if (o.template) usedTemplate(o.template); if (app.get().user) { const { design } = await api<{ design: Design }>('email/designs', 'POST', o); return design.id; }
   let { doc, name } = o; if (o.template) { const t = await api<{ doc: EmailDoc; name: string }>(`email/templates/${o.template}`); doc = t.doc; name ??= t.name; }
-  const now = new Date().toISOString(), d: Design = { id: `local-${Math.random().toString(36).slice(2, 10)}`, name: name ?? 'Untitled email', kind: 'design', collection: '', templateId: o.template ?? null, shareToken: null, subject: '', createdAt: now, updatedAt: now, rev: 1, local: true, doc: ops.freshDoc(doc ?? ops.blankDoc()) };
-  if (!putDraft(d)) throw new Error('This browser is blocking storage. Sign in to start a design.'); return d.id;
+  const now = new Date().toISOString(), d: Design = { id: localId(), name: name ?? 'Untitled email', kind: 'design', collection: o.collection ?? '', templateId: o.template ?? null, shareToken: null, subject: '', createdAt: now, updatedAt: now, rev: 1, local: true, doc: ops.freshDoc(doc ?? ops.blankDoc()) };
+  if (!putDraft(d)) throw new Error('This browser is blocking storage. Sign in to start an email.'); return d.id;
 }
 /** Moves browser drafts into the account after signing in. */
-export async function claimDrafts() { const l = drafts(); let n = 0; for (const d of l) { try { await api('email/designs', 'POST', { name: d.name, doc: d.doc, template: undefined, from: d.templateId ?? undefined }); dropDraft(d.id); n++; } catch { break; } } if (n) toast(`${n === 1 ? '1 draft' : `${n} drafts`} moved to your account`); return n; }
+export async function claimDrafts() { const l = drafts(); let n = 0; for (const d of l) { try { await api('email/designs', 'POST', { name: d.name, doc: d.doc, from: d.templateId ?? undefined, collection: d.collection || undefined }); dropDraft(d.id); n++; } catch { break; } } if (n) toast(`${n === 1 ? '1 draft' : `${n} drafts`} moved to your account`); return n; }
 
 /* Dragging. Works with mouse, pen and touch, and shows a line exactly where the item will land. */
 export function startDrag(e: { clientX: number; clientY: number; pointerId: number; button: number }, p: Payload, o: { click?: () => void } = {}) {

@@ -31,6 +31,11 @@ export const colWidth = (t: Theme, s: Section, i: number) => { const [l, r] = gu
 const withMargin = (b: Block): Pad => { const p = padOf(b), m = b.mar; return m && !b.bg ? [p[0] + m[0], p[1] + m[1], p[2] + m[2], p[3] + m[3]] : p; };
 /** Padding of a block once its margin and the padding of its column card are folded in. */
 export function outerPad(c: Column, i: number): Pad { const p = withMargin(c.blocks[i]), k = c.pad; if (!k) return p; return [p[0] + (i ? 0 : k[0]), p[1] + k[1], p[2] + (i < c.blocks.length - 1 ? 0 : k[2]), p[3] + k[3]]; }
+/** The solid color a block stands on. */
+export const groundOf = (t: Theme, under: Color | undefined) => paint(t, under) || paint(t, 'canvas') || '#ffffff';
+/** Icons and clocks without colors of their own follow the ground, so they can be read on dark designs too. */
+export const socialLook = (t: Theme, b: { look?: 'dark' | 'light' | 'gray' | 'text' }, under: Color | undefined) => b.look ?? (luma(groundOf(t, under)) < .3 ? 'light' : 'dark');
+export const clockColors = (t: Theme, b: { fg?: string; back?: string }, under: Color | undefined) => { const back = b.back ?? groundOf(t, under); return { back, fg: b.fg ?? [paint(t, 'ink'), '#ffffff', '#191919'].find((c) => contrast(c, back) >= 4.5) ?? '#191919' }; };
 export const secBg = (s: Section): Color => s.bg ?? 'paper';
 /** Bands in a fixed color, the text color or the accent keep their design in dark mode. Only light grounds turn dark. */
 const stays = (c: Color) => !!c && (!isToken(c) || c === 'ink' || c === 'accent' || c === 'onaccent' || c === 'muted');

@@ -16,7 +16,7 @@ export const LOOKS: Look[] = [
 ];
 export const lookTheme = (t: Theme, l: Look): Theme => ({ ...t, colors: l.colors, dark: undefined, heading: l.heading, body: l.body, weight: l.weight, radius: l.radius });
 /** Fixed colors inside blocks stay as they are. Only the button style is reset, so it can follow the look. */
-export const applyLook = (d: EmailDoc, l: Look): EmailDoc => ({ ...d, theme: lookTheme(d.theme, l), sections: d.sections.map((s): Section => ({ ...s, cols: s.cols.map((c) => ({ ...c, blocks: c.blocks.map((b) => (b.type === 'button' && b.kind !== 'link' ? { ...b, kind: l.button, radius: undefined, corners: undefined } : b)) })) })) });
+export const applyLook = (d: EmailDoc, l: Look): EmailDoc => ({ ...d, theme: lookTheme(d.theme, l), sections: d.sections.map((s): Section => ({ ...s, cols: s.cols.map((c) => ({ ...c, blocks: c.blocks.map((b) => (b.type === 'button' && b.kind !== 'link' ? { ...b, kind: l.button, radius: undefined, corners: undefined } : b.type === 'social' && (b.look === 'dark' || b.look === 'light') ? { ...b, look: undefined } : b)) })) })) });
 type Btn = Partial<BlockOf<'button'>>;
 export const BUTTONS: { id: string; name: string; set: Btn }[] = [
   { id: 'sharp', name: 'Sharp', set: { kind: 'solid', radius: 0, corners: undefined } }, { id: 'soft', name: 'Soft', set: { kind: 'solid', radius: 8, corners: undefined } }, { id: 'rounded', name: 'Rounded', set: { kind: 'solid', radius: 40, corners: undefined } },
