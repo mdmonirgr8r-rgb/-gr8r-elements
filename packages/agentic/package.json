@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "tsx scripts/tokens.ts && tsx scripts/registry.ts && tsx scripts/docs.ts",
-    "check": "tsx scripts/tokens.ts --check && tsx scripts/registry.ts --check && tsx scripts/docs.ts --check && tsx scripts/check-examples.ts",
+    "generate": "tsx scripts/tokens.ts && tsx scripts/compositions.ts && tsx scripts/registry.ts && tsx scripts/docs.ts",
+    "check": "tsx scripts/tokens.ts --check && tsx scripts/compositions.ts --check && tsx scripts/registry.ts --check && tsx scripts/docs.ts --check && tsx scripts/check-examples.ts",
     "test": "vitest run"
   },
   "dependencies": {

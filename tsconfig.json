@@ -44,6 +44,12 @@
       "@/examples/*": [
         "./packages/agentic/examples/*"
       ],
+      "@/screens/*": [
+        "./packages/agentic/screens/*"
+      ],
+      "@/blocks/*": [
+        "./packages/agentic/blocks/*"
+      ],
       "@/generated/*": [
         "./packages/agentic/generated/*"
       ],

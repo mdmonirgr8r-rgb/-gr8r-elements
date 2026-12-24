@@ -1,13 +1,16 @@
 'use client';
 import { useState } from 'react';
+import { AppShell, SettingRow, SettingsSection } from '@/components/gr8r/app-shell';
 import { Breadcrumb, Kbd, ScrollArea, Separator, Spinner } from '@/components/gr8r/basics';
 import { Button } from '@/components/gr8r/button';
 import { DatePicker, DateRangePicker, TimePicker } from '@/components/gr8r/date-picker';
 import { Checkbox, ColorPicker, Dropzone, NumberInput, OtpInput, Rating, TagInput } from '@/components/gr8r/form-controls';
 import { Field, Input } from '@/components/gr8r/input';
+import { MetricCard } from '@/components/gr8r/metric';
 import { NotificationStack, ProjectCard, TipsPanel } from '@/components/gr8r/notices';
 import { FilterMenu, HoverCard, ProfileMenu } from '@/components/gr8r/overlays';
 import { ProgressTracker, SetupGuide, StepperForm } from '@/components/gr8r/stepper';
+import { Switch } from '@/components/gr8r/switch';
 import { Segmented } from '@/components/gr8r/tabs';
 import { ReactionBar, ToggleGroup } from '@/components/gr8r/toggle-group';
 import { TreeView } from '@/components/gr8r/tree-view';
@@ -15,6 +18,8 @@ import { team } from '@/demos/data';
 import { bool, demo, num, pick, text } from '@/demos/kit';
 
 export default {
+  'app-shell': demo({ variant: pick(['flat', 'floating', 'inset', 'island']) }, (v) => <div className="h-[460px] w-full overflow-hidden rounded-g-lg border border-g-line [&>*]:h-full"><AppShell variant={v.variant} brand={<span className="text-g-h6">Northstar</span>} current="#runs" title="Runs" description="Everything your agents did today" actions={<Button size="sm" icon="plus">New run</Button>} groups={[{ items: [{ href: '#home', label: 'Home', icon: 'home' }, { href: '#runs', label: 'Runs', icon: 'activity' }, { href: '#agents', label: 'Agents', icon: 'ai-agent' }] }]}><div className="grid gap-3 @lg/main:grid-cols-2"><MetricCard label="Finished" value={128} change={0.12} against="yesterday" /><MetricCard label="Failed" value={3} change={-0.4} against="yesterday" lessIsBetter /></div></AppShell></div>, { width: 980, bare: true, states: { Floating: { variant: 'floating' }, Inset: { variant: 'inset' }, Island: { variant: 'island' } } }),
+  'settings-section': demo({ danger: bool() }, (v) => <SettingsSection title={v.danger ? 'Delete the workspace' : 'Messages'} description={v.danger ? 'All runs and files go with it.' : 'When agents may write to you.'} danger={v.danger}>{v.danger ? <Button variant="danger" className="justify-self-start">Delete the workspace</Button> : <><SettingRow label="Quiet hours" hint="22:00 to 07:00"><Switch label={<span className="sr-only">Quiet hours</span>} defaultChecked /></SettingRow><SettingRow label="Weekly summary" hint="Every Friday at 16:00"><Switch label={<span className="sr-only">Weekly summary</span>} /></SettingRow></>}</SettingsSection>, { width: 720, bare: true, states: { 'Cannot be undone': { danger: true } } }),
   breadcrumb: demo({ deep: bool() }, (v) => <Breadcrumb items={v.deep ? [{ label: 'Workspace', icon: 'home' as const }, { label: 'Research' }, { label: 'Energy' }, { label: 'Storage' }, { label: 'Reports' }, { label: 'Grid batteries 2025' }] : [{ label: 'Workspace', icon: 'home' as const }, { label: 'Research' }, { label: 'Grid batteries 2025' }]} />, { width: 520, bare: true, states: { 'Long path': { deep: true } } }),
   checkbox: demo({ label: text('Let Scout read these files'), hint: text('214 files in reports'), mixed: bool(), disabled: bool() }, (v) => <Checkbox key={String(v.mixed)} label={v.label} hint={v.hint || undefined} mixed={v.mixed} disabled={v.disabled} defaultChecked />, { width: 320, states: { 'Some chosen': { mixed: true }, Disabled: { disabled: true } } }),
   'color-picker': demo({ swatches: bool(true) }, (v) => <ColorPicker label="Color of the agent" defaultValue="#2f6fde" swatches={v.swatches ? [{ value: '#2f6fde', label: 'Blue' }, { value: '#0f9f7a', label: 'Green' }, { value: '#c2410c', label: 'Rust' }, { value: '#7c4fe0', label: 'Violet' }, { value: '#c4327c', label: 'Pink' }] : undefined} />, { width: 300, states: { 'Any color': { swatches: false } } }),

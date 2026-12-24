@@ -71,5 +71,7 @@ time-picker|Time Picker|core-more|date-picker|TimePicker|A time of day, typed or
 tips-panel|Tips Panel|core-more|notices|TipsPanel|Short hints, one at a time.|hints|i||2.0.0
 toggle-group|Toggle Group|core-more|toggle-group|ToggleGroup|Several settings that can each be on or off.||i||2.0.0
 tree-view|Tree View|core-more|tree-view|TreeView|Things inside things: folders, scopes, categories.|file tree|i||2.0.0
+app-shell|App Shell|core-more|app-shell|AppShell|The frame of an app in four forms: flat, floating, inset and island.|layout,sidebar|i||2.0.0
+settings-section|Settings Section|core-more|app-shell|SettingsSection,SettingRow|One topic of a settings page, with its words beside its controls.|preferences|s||2.0.0
 `,
 };

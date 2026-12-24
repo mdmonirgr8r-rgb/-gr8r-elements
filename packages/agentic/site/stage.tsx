@@ -45,8 +45,11 @@ export function Stage({ id, module, start, theme, look: firstLook = 'clean', sti
       tell();
     };
     addEventListener('message', on);
+    /* Links between example pages keep the theme and the style. */
+    const go = (e: MouseEvent) => { const a = (e.target as Element).closest?.('a[href^="/preview/"]'); if (!a || e.defaultPrevented) return; const u = new URL(a.getAttribute('href')!, location.origin); u.searchParams.set('theme', root.classList.contains('dark') ? 'dark' : 'light'); u.searchParams.set('style', box.current?.dataset.gStyle ?? 'clean'); a.setAttribute('href', u.pathname + u.search); };
+    document.addEventListener('click', go, true);
     if (parent !== window) parent.postMessage({ type: 'gr8r-ready' }, location.origin);
-    return () => removeEventListener('message', on);
+    return () => { removeEventListener('message', on); document.removeEventListener('click', go, true); };
   }, [theme, still]);
   useEffect(() => {
     const b = box.current;

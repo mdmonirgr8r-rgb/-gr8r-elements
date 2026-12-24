@@ -220,16 +220,16 @@ const versions = Object.fromEntries(Object.entries(pkg.dependencies).map(([k, v]
 const made = new Map(entries.flatMap((e) => e.exports.map((x) => [`${e.source}/${x}`, e.id] as const)));
 const parts = Object.fromEntries(compositions.map((c) => {
   if (ids.has(c.id)) throw new Error(`${c.id} is a component and a ${c.kind}`);
-  const all = read(c.source), sf = parse(c.source), imp = importsOf(sf), out: string[] = [], seen = new Set<string>(), used = new Set<string>();
-  /* Only the parts of the file that this one needs. */
-  const decl = new Map<string, ts.Statement>();
-  for (const st of sf.statements) { if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) && st.name) decl.set(st.name.text, st); if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) for (const n of names(d.name)) decl.set(n, st); }
-  const pull = (n: string) => { const st = decl.get(n); if (seen.has(n)) return; seen.add(n); if (!st) { if (imp.has(n)) used.add(n); return; } for (const u of names(st)) if (u !== n) pull(u); const t = all.slice(st.getStart(sf), st.end); if (!out.includes(t)) out.push(t); };
-  if (!decl.has(c.export)) throw new Error(`${c.source} has no ${c.export}`);
-  pull(c.export);
-  const from = new Map<string, string[]>(); for (const n of used) { const m = imp.get(n)!; from.set(m.from, [...(from.get(m.from) ?? []), m.type ? `type ${n}` : n]); }
-  const head = [...from].sort(([a], [b]) => a.localeCompare(b)).map(([f, l]) => `import { ${l.sort().join(', ')} } from '${f}';`).join('\n');
-  return [c.id, { source: `'use client';\n${head}\n\n${out.join('\n\n')}\n`, parts: [...new Set([...used].flatMap((n) => made.get(`${imp.get(n)!.from.split('/gr8r/')[1]}/${n}`) ?? []))] }];
+  const all = read(c.source), sf = parse(c.source), out: string[] = [], seen = new Set<string>(), used = new Set<string>();
+  /* Only the parts that this one needs, also out of the shared files. Everything else stays an import. */
+  const SHARED: Record<string, string> = { '@/demos/data': 'demos/data.ts', '@/screens/shared': 'screens/shared.tsx' }, books = new Map<string, { all: string; sf: ts.SourceFile; imp: ReturnType<typeof importsOf>; decl: Map<string, ts.Statement | ts.VariableDeclaration> }>();
+  const book = (file: string) => { let b = books.get(file); if (b) return b; const sf2 = file === c.source ? sf : parse(file), decl = new Map<string, ts.Statement | ts.VariableDeclaration>(); for (const st of sf2.statements) { if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) && st.name) decl.set(st.name.text, st); if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) for (const n of names(d.name)) decl.set(n, d); } b = { all: file === c.source ? all : read(file), sf: sf2, imp: importsOf(sf2), decl }; books.set(file, b); return b; };
+  const from = new Map<string, Set<string>>();
+  const pull = (n: string, file: string) => { const b = book(file), st = b.decl.get(n); if (!st) { const m = b.imp.get(n); if (!m) return; if (SHARED[m.from]) return pull(n, SHARED[m.from]); used.add(`${m.from}|${n}`); from.set(m.from, (from.get(m.from) ?? new Set()).add(m.type ? `type ${n}` : n)); return; } if (seen.has(`${file}|${n}`)) return; seen.add(`${file}|${n}`); for (const u of names(st)) if (u !== n) pull(u, file); const t = b.all.slice(st.getStart(b.sf), st.end); out.push(ts.isVariableDeclaration(st) ? `const ${t};` : n === c.export ? t : t.replace(/^export (default )?/, '')); };
+  if (!book(c.source).decl.has(c.export)) throw new Error(`${c.source} has no ${c.export}`);
+  pull(c.export, c.source);
+  const head = [...from].sort(([a], [b]) => a.localeCompare(b)).map(([f, l]) => `import { ${[...l].sort().join(', ')} } from '${f}';`).join('\n');
+  return [c.id, { source: `'use client';\n${head}\n\n${out.join('\n\n').replaceAll("'/preview/", "'/")}\n`, parts: [...new Set([...used].flatMap((u) => { const [f, n] = u.split('|'); return made.get(`${f.split('/gr8r/')[1]}/${n}`) ?? []; }))] }];
 }));
 for (const c of Object.values(parts)) c.source = await format(c.source, { parser: 'typescript', singleQuote: true, printWidth: 100 });
 const base = {
