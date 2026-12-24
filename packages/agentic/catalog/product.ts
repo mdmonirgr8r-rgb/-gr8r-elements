@@ -90,6 +90,12 @@ event-inspector|Event Inspector|developer|event-inspector|EventInspector|Events 
 api-request-viewer|API Request Viewer|developer|api-viewer|ApiRequestViewer|A request, also as a curl command. Secret headers stay hidden.||i|
 api-response-viewer|API Response Viewer|developer|api-viewer|ApiResponseViewer|Status, time, headers and body of a response.||i|
 sdk-examples|SDK Examples|developer|code-block|SdkExamples|The same call in several languages.||i|
+computer-use|Computer Use|workflow-more|tool-access|ComputerUse|An agent works on a computer. See its screen and take over at any time.|browser,cursor|i||2.0.0
+integration-picker|Integration Picker|workflow-more|tool-access|IntegrationPicker|Services an agent can work with, to search and connect.|apps,connectors|i||2.0.0
+integration-settings|Integration Settings|workflow-more|tool-access|IntegrationSettings|What one connected service may be used for.|scopes|i|security|2.0.0
+tool-access-map|Tool Access Map|workflow-more|tool-access|ToolAccessMap|Which agent may use which tool: not allowed, asks first, allowed.|permissions,matrix|i|security|2.0.0
+tool-call-lens|Tool Call Lens|workflow-more|tool-access|ToolCallLens|Many tool calls at once, with slow and failed ones standing out.|inspector|i|analytics|2.0.0
+tool-calls-network|Tool Calls Network|workflow-more|tool-access|ToolCallsNetwork|Which agents call which tools, and how often.|graph|i||2.0.0
 `,
   workflow: `
 agent-workflow|Flow Builder|orchestration|agent-workflow|AgentWorkflow|A canvas for steps: pan, zoom, pinch, select, move and connect, also with the keyboard. A list on phones.|Agent Workflow|i|agents
@@ -101,6 +107,24 @@ parallel-execution|Parallel Execution|orchestration|workflow-patterns|ParallelEx
 sequential-execution|Sequential Execution|orchestration|workflow-patterns|SequentialExecution|Tasks one after the other, side by side when there is room.||s|
 execution-playback|Execution Playback|orchestration|execution-playback|ExecutionPlayback|Plays a finished run again on its workflow.||a|
 workflow-minimap|Workflow Minimap|orchestration|agent-workflow|WorkflowMinimap|The whole workflow in small. Drag to move the view.||i|
+cache-flow|Cache Flow|workflow-more|flow-maps|CacheFlow|How many requests the cache answered, and what that saved.|sankey|s|analytics|2.0.0
+critical-path|Critical Path|workflow-more|run-time|CriticalPath|The chain of steps that decides how long a run takes.|bottleneck|s|analytics|2.0.0
+delegate-board|Delegate Board|workflow-more|run-time|DelegateBoard|Gives tasks to agents, with the best fit suggested.|assign|i|agents|2.0.0
+diff-timeline|Diff Timeline|workflow-more|run-time|DiffTimeline|How much was added and removed at each step.|changes|i||2.0.0
+fan-out-grid|Fan-out Grid|workflow-more|run-time|FanOutGrid|One job for many things at once, with failed ones to run again.|batch,parallel|i||2.0.0
+handoff-relay|Handoff Relay|workflow-more|flow-maps|HandoffRelay|One piece of work goes from agent to agent, like a baton.|pass|a|agents|2.0.0
+handoff-swimlanes|Handoff Swimlanes|workflow-more|flow-maps|HandoffSwimlanes|Who does which step, and where work crosses over.|lanes,process|s|agents|2.0.0
+petri-net|Petri Net|workflow-more|flow-maps|PetriNet|Work that waits for several things at once. Run its steps to see how.|tokens,concurrency|i||2.0.0
+plan-vs-actual|Plan vs Actual|workflow-more|run-time|PlanVsActual|What was planned, what happened, and where the difference is.|variance|s|analytics|2.0.0
+rate-limit-planner|Rate Limit Planner|workflow-more|run-time|RateLimitPlanner|Whether all jobs fit under the limit of a service.|quota|i||2.0.0
+rewind-branches|Rewind Branches|workflow-more|flow-maps|RewindBranches|Every time you went back, a new branch began. None is lost.|undo,history|i||2.0.0
+root-cause-tree|Root Cause Tree|workflow-more|flow-maps|RootCauseTree|From a problem down to its cause, with what was ruled out.|debug,investigation|s|reasoning|2.0.0
+run-controls|Run Controls|workflow-more|run-time|RunControls|Pause, go on, one step, stop.|play,toolbar|i||2.0.0
+run-transit|Run Transit|workflow-more|run-time|RunTransit|A run as a journey with its stops and times.|progress|s||2.0.0
+run-window|Run Window|workflow-more|run-time|RunWindow|The part of the day in which agents may work.|quiet hours|s||2.0.0
+running-now|Running Now|workflow-more|run-time|RunningNow|All that runs at this moment, in a small list.|active|i|agents|2.0.0
+scheduled-runs|Scheduled Runs|workflow-more|run-time|ScheduledRuns|What starts by itself, when next, and how it went the last time.|cron|i||2.0.0
+workflow-run-timeline|Workflow Run Timeline|workflow-more|run-time|WorkflowRunTimeline|The last runs of one workflow, so an unusual one is seen at once.|history|i|analytics|2.0.0
 `,
   analytics: `
 metric-card|Metric Card|charts|metric|MetricCard,NumberRoll|A number, how it changed, and its course.||a|
@@ -118,6 +142,17 @@ latency-monitoring|Latency Monitoring|charts|agent-analytics|LatencyMonitoring|T
 execution-analytics|Execution Analytics|charts|agent-analytics|ExecutionAnalytics|Runs over time and how they ended.||i|
 error-distribution|Error Distribution|charts|agent-analytics|ErrorDistribution|Which errors happen most.||i|
 execution-trace|Trace Waterfall|developer|execution-trace|ExecutionTrace|Where the time of a run went.|Execution Trace|i|workflow
+breakdown-chart|Breakdown Chart|analytics-more|analytics-more|BreakdownChart|What a sum is made of, with parts that open.|composition|i||2.0.0
+change-summary|Change Summary|analytics-more|analytics-more|ChangeSummary|What changed since a date, the largest change first.|delta|s||2.0.0
+compact-breakdown|Compact Breakdown|analytics-more|analytics-more|CompactBreakdown|A sum and its parts in the height of two lines.|stacked bar|s||2.0.0
+cost-waterfall|Cost Waterfall|analytics-more|analytics-more|CostWaterfall|From one sum to the next: what added to it and what took away.|bridge|s||2.0.0
+kpi-chart|KPI Chart|analytics-more|analytics-more|KpiChart|Several figures over one chart that follows your choice.|metrics|i||2.0.0
+metering-chart|Metering Chart|analytics-more|analytics-more|MeteringChart|What was used day by day, and when it went over the plan.|billing|s||2.0.0
+token-budget|Token Budget|analytics-more|analytics-more|TokenBudget|How many tokens a run may use, and what that costs at most.|limit|i|models|2.0.0
+token-flow|Token Flow|analytics-more|analytics-more|TokenFlow|Where tokens come from and what they become.|sankey|s|models|2.0.0
+token-forecast|Token Forecast|analytics-more|analytics-more|TokenForecast|Whether it lasts until the end of the month, with a range.|prediction|s|models|2.0.0
+trend-chart|Trend Chart|analytics-more|analytics-more|TrendChart|One line with its direction and the days that stand out.|sparkline,anomaly|i||2.0.0
+usage-meter|Usage Meter|analytics-more|analytics-more|UsageMeter|What a plan includes and how much of it is used.|quota,billing|s||2.0.0
 `,
   reasoning: `
 belief-trail|Belief Trail|reasoning|reasoning|BeliefTrail|How sure an agent was after each thing it read.|confidence,bayes|s||2.0.0
@@ -131,5 +166,10 @@ parallel-attempts|Parallel Attempts|reasoning|reasoning|ParallelAttempts|The sam
 self-review-loop|Self-Review Loop|reasoning|reasoning|SelfReviewLoop|An agent reviews its own work until it is good enough.|critique|i||2.0.0
 extraction-review|Extraction Review|reasoning|reasoning|ExtractionReview|Values read out of a document, beside the words they came from.|ocr,form|i|approvals|2.0.0
 deep-research-progress|Deep Research Progress|reasoning|reasoning|DeepResearchProgress|Long research: which parts are done, and how much was read.|research|s||2.0.0
+`,
+  security: `
+guardrail-funnel|Guardrail Funnel|workflow-more|flow-maps|GuardrailFunnel|What each check let through, stopped or handed to a person.|safety,filter|i|workflow|2.0.0
+taint-flow|Taint Flow|workflow-more|flow-maps|TaintFlow|Where text from outside can get to, and which check stops it.|prompt injection|s|workflow|2.0.0
+threat-model|Threat Model|workflow-more|flow-maps|ThreatModel|What could go wrong, how likely and how bad, and what is done.|risk matrix|i||2.0.0
 `,
 };
