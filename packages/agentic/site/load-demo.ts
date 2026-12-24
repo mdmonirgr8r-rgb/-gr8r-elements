@@ -7,7 +7,8 @@ const cache = new Map<string, Promise<Module>>();
 export const loadDemos = (module: string) => {
   let p = cache.get(module);
   if (!p) {
-    p = import(`../demos/${module}.tsx`) as Promise<Module>;
+    /* A short break in the connection is common, so it is tried a second time before anyone sees it. */
+    p = (import(`../demos/${module}.tsx`) as Promise<Module>).catch(() => new Promise((f) => setTimeout(f, 1500)).then(() => import(`../demos/${module}.tsx`) as Promise<Module>));
     p.catch(() => cache.delete(module));
     cache.set(module, p);
   }
