@@ -3,6 +3,7 @@ import type { Span } from '@/components/gr8r/execution-trace';
 import type { Citation } from '@/components/gr8r/citation-card';
 import type { WorkflowEdgeData, WorkflowNodeData } from '@/components/gr8r/agent-workflow';
 import type { LogEntry } from '@/components/gr8r/log-viewer';
+import type { ModelSpec } from '@/components/gr8r/model-tools';
 import type { Agent, AgentStatus, Step, ToolCall } from '@/lib/gr8r/types';
 
 /* Sample data. Every example in the documentation is cut out of the demos and this file, so it can be copied and run. */
@@ -97,3 +98,9 @@ export async function run(goal: string, limit = 5) {
 }`;
 
 export const runs: { id: string; name: string; status: AgentStatus; cost: number }[] = [{ id: '1', name: 'Research grid batteries', status: 'success', cost: 0.08 }, { id: '2', name: 'Compare prices by region', status: 'error', cost: 0.03 }, { id: '3', name: 'Summarize the meeting', status: 'running', cost: 0.01 }];
+export const models: ModelSpec[] = [
+  { id: 'large', name: 'large-model', maker: 'Cloud', quality: 5, speed: 2, price: 12, context: 400000, tags: ['Reasoning'], note: 'For hard questions and long work' },
+  { id: 'medium', name: 'medium-model', maker: 'Cloud', quality: 4, speed: 4, price: 3, context: 200000, tags: ['All-round'], note: 'Good for most tasks' },
+  { id: 'small', name: 'small-model', maker: 'Cloud', quality: 3, speed: 5, price: 0.4, context: 128000, note: 'For short, simple answers' },
+  { id: 'local', name: 'local-model', maker: 'This machine', quality: 2, speed: 3, price: 0.01, context: 32000, tags: ['Private'], note: 'Nothing leaves this machine', disabled: 'Not downloaded yet' },
+];

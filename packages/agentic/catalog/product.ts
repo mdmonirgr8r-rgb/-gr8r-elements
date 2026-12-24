@@ -8,7 +8,7 @@ agent-message|Agent Message|conversation|chat|AgentMessage|What an agent wrote, 
 streaming-text|Response Stream|conversation|streaming-text|StreamingText|Text that is drawn while it arrives, with lists, links and code blocks.|Streaming Text|a|
 thinking-indicator|Thinking Loader|conversation|thinking-indicator|ThinkingIndicator|One line that says what the agent thinks about.|Thinking Indicator|a|
 reasoning-summary|Reasoning Summary|conversation|thinking-indicator|ReasoningSummary|How an answer came about, closed until someone asks.||i|reasoning
-prompt-input|Prompt Input|conversation|prompt-input|PromptInput|The field for a message: files, drop, paste, tools, send and stop.||i|
+prompt-input|Chat Composer|conversation|prompt-input|PromptInput|The field for a message: files, drop, paste, tools, send and stop.|Prompt Input|i|
 prompt-suggestions|Prompt Suggestions|conversation|prompt-input|PromptSuggestions|Things to ask, for people who do not know where to begin.||i|
 attachment-preview|Attachment Preview|conversation|prompt-input|AttachmentPreview|A file with its size, progress or error. The ending of the name always stays visible.||s|
 citation-card|Citation Card|conversation|citation-card|CitationCard|A source with the passage that was used.||s|
@@ -16,6 +16,15 @@ message-actions|Message Actions|conversation|message-actions|MessageActions|Copy
 regenerate|Regenerate|conversation|message-actions|Regenerate|Asks for the answer again.||i|
 copy-response|Copy Response|conversation|message-actions|CopyResponse|Copies an answer and says that it did.||i|
 feedback|Feedback|conversation|message-actions|Feedback|Thumb up or down, and what was wrong.||i|
+ai-answer|AI Answer|dialogue-more|ai-answer|AiAnswer|An answer that arrives with its sources first, citations in the text and questions to ask next.|search answer,streaming|a||2.0.0
+cited-answer|Cited Answer|dialogue-more|ai-answer|CitedAnswer|An answer to check sentence by sentence, beside the words in the source.|grounding,evidence|i|memory|2.0.0
+collaboration-stream|Collaboration Stream|dialogue-more|ai-answer|CollaborationStream|What several agents say and do in one place, in order.|multi-agent chat|a|agents|2.0.0
+thinking-state|Thinking State|dialogue-more|ai-answer|ThinkingState|What an agent does while you wait, with a live timer.|reasoning,timer|a|reasoning|2.0.0
+voice-session|Voice Session|dialogue-more|ai-answer|VoiceSession|Talking with an agent, with the real level of the sound.|speech,microphone|a||2.0.0
+writing-assistant|Writing Assistant|dialogue-more|ai-answer|WritingAssistant|Changes a text in place. The old version stays until you accept.|rewrite,editor|i||2.0.0
+away-summary|Away Summary|dialogue-more|ai-answer|AwaySummary|What happened while you were gone, with what needs you first.|catch up|i|agents|2.0.0
+prompt-history|Prompt History|dialogue-more|ai-answer|PromptHistory|What you asked before, to search, pin and use again.|recent|i||2.0.0
+prompt-library|Prompt Library|dialogue-more|ai-answer|PromptLibrary|Prompts to start from, with fields for the open words.|templates|i||2.0.0
 `,
   approvals: `
 approval-card|Approval Card|review|approval|ApprovalCard|An agent asks before it acts, with the exact facts that are approved.||i|
@@ -27,13 +36,38 @@ risk-indicator|Risk Indicator|review|approval|RiskIndicator|How bad it is when t
 execution-confirmation|Execution Confirmation|review|action-confirmation|ExecutionConfirmation|A button that has to be held. With the keyboard, a second press confirms.||i|
 agent-decision|Decision Card|review|human-review|AgentDecision|What an agent decided, why, and what it turned down.|Agent Decision|s|
 human-review-timeline|Human Review Timeline|review|human-review|HumanReviewTimeline|Who asked, who answered, and when.||s|
+approval-gates|Approval Gates|dialogue-more|human-gates|ApprovalGates|Several people have to agree, one after the other.|sign-off,stages|i|workflow|2.0.0
+blocked-on-you|Blocked on You|dialogue-more|human-gates|BlockedOnYou|What cannot go on without you, the longest wait first.|waiting|i||2.0.0
+confidence-gate|Confidence Gate|dialogue-more|human-gates|ConfidenceGate|From which confidence an agent may act alone, tried on past cases.|threshold|i|security|2.0.0
+decision-inbox|Decision Inbox|dialogue-more|human-gates|DecisionInbox|Decisions one after the other, answered with one key.|triage|i||2.0.0
+handoff-request|Handoff Request|dialogue-more|human-gates|HandoffRequest|An agent gives the work to a person, with all that person needs.|escalation|i|agents|2.0.0
+review-center|Review Center|dialogue-more|human-gates|ReviewCenter|Everything that waits for a review, beside the thing itself.|queue|i||2.0.0
+smart-recommendation|Smart Recommendation|dialogue-more|human-gates|SmartRecommendation|One suggestion with its reason and its effect in numbers.|suggestion|i|analytics|2.0.0
+autonomy-dial|Autonomy Dial|dialogue-more|human-gates|AutonomyDial|How much an agent may do without asking.|freedom,permissions|i|security|2.0.0
 `,
   memory: `
-context-indicator|Context Indicator|conversation|prompt-input|ContextIndicator|How full the context window is.||s|
+context-indicator|Context Window|conversation|prompt-input|ContextIndicator|How full the context window is.|Context Indicator,token window|s|
+context-compaction|Context Compaction|reasoning|memory|ContextCompaction|A long conversation gets shorter: what stays and what becomes a summary.|summarize|i||2.0.0
+context-map|Context Map|reasoning|memory|ContextMap|What fills the context, as areas that can be taken out.|treemap,tokens|i||2.0.0
+context-relay|Context Relay|reasoning|memory|ContextRelay|What each agent hands to the next, and what gets lost.|handoff|s|agents|2.0.0
+feedback-memory|Feedback Memory|reasoning|memory|FeedbackMemory|What an agent learned from what you told it.|lessons|i||2.0.0
+memory-graph|Memory Graph|reasoning|memory|MemoryGraph|What an agent remembers, and how it hangs together.|knowledge graph|i||2.0.0
+memory-panel|Memory Panel|reasoning|memory|MemoryPanel|What an agent remembers about you, to correct and forget.|settings|i||2.0.0
+source-map|Source Map|reasoning|memory|SourceMap|Which part of a result rests on which source.|provenance,lineage|i||2.0.0
 `,
   models: `
 agent-model-indicator|Agent Model Indicator|identity|agent-status|AgentModelIndicator|The model behind an agent and how full its context is.||s|agents
 model-comparison|Model Comparison|charts|agent-analytics|ModelComparison|Your own measurements, model by model.||i|analytics
+fallback-chain|Fallback Chain|reasoning|model-tools|FallbackChain|Which model was asked first, and who answered when it could not.|retry|s||2.0.0
+inference-trace|Inference Trace|reasoning|model-tools|InferenceTrace|One request to a model: waiting, reading, thinking, writing.|time to first token|s|analytics|2.0.0
+latency-range|Latency Range|reasoning|model-tools|LatencyRange|Not the average but the spread: what is usual and what the slowest see.|percentiles,p95|s|analytics|2.0.0
+model-cascade|Model Cascade|reasoning|model-tools|ModelCascade|Small models first, larger ones for what is left.|savings|s||2.0.0
+model-fit|Model Fit|reasoning|model-tools|ModelFit|Which model fits a task, by what matters to you.|compare|i||2.0.0
+model-picker|Model Picker|reasoning|model-tools|ModelPicker|Chooses a model by quality, speed and price.|select|i||2.0.0
+model-pull|Model Pull|reasoning|model-tools|ModelPull|Brings a model to this machine, part by part.|download|s||2.0.0
+model-router|Model Router|reasoning|model-tools|ModelRouter|Which request goes to which model, and which rule decided.|rules|s||2.0.0
+model-usage|Model Usage|reasoning|model-tools|ModelUsage|What each model read, wrote and cost.|tokens|i|analytics|2.0.0
+rerank-list|Rerank List|reasoning|model-tools|RerankList|Search results before and after they were put in a better order.|retrieval,rag|i|memory|2.0.0
 `,
   tools: `
 tool-call-card|Tool Call Card|tools|tool-call|ToolCallCard|Any tool call: name, state, what went in and what came out.||i|
@@ -84,5 +118,18 @@ latency-monitoring|Latency Monitoring|charts|agent-analytics|LatencyMonitoring|T
 execution-analytics|Execution Analytics|charts|agent-analytics|ExecutionAnalytics|Runs over time and how they ended.||i|
 error-distribution|Error Distribution|charts|agent-analytics|ErrorDistribution|Which errors happen most.||i|
 execution-trace|Trace Waterfall|developer|execution-trace|ExecutionTrace|Where the time of a run went.|Execution Trace|i|workflow
+`,
+  reasoning: `
+belief-trail|Belief Trail|reasoning|reasoning|BeliefTrail|How sure an agent was after each thing it read.|confidence,bayes|s||2.0.0
+case-model|Case Model|reasoning|reasoning|CaseModel|What speaks for something, what against it, and what is open.|pros and cons|s||2.0.0
+decision-loop|Decision Loop|reasoning|reasoning|DecisionLoop|Try, look, decide, and again, with what each round learned.|ooda,iteration|s||2.0.0
+decision-pipeline|Decision Pipeline|reasoning|reasoning|DecisionPipeline|Many options become one, stage by stage, with the rule of each.|funnel|i||2.0.0
+decision-table|Decision Table|reasoning|reasoning|DecisionTable|Options against criteria, with weights you can change.|matrix,scoring|i||2.0.0
+decision-tree|Decision Tree|reasoning|reasoning|DecisionTree|Questions and where each answer leads, with the way that was taken.|branches|s||2.0.0
+judge-bracket|Judge Bracket|reasoning|reasoning|JudgeBracket|Answers compete two by two until one is left.|tournament|i||2.0.0
+parallel-attempts|Parallel Attempts|reasoning|reasoning|ParallelAttempts|The same task, tried several times at once, to compare.|best of n|i||2.0.0
+self-review-loop|Self-Review Loop|reasoning|reasoning|SelfReviewLoop|An agent reviews its own work until it is good enough.|critique|i||2.0.0
+extraction-review|Extraction Review|reasoning|reasoning|ExtractionReview|Values read out of a document, beside the words they came from.|ocr,form|i|approvals|2.0.0
+deep-research-progress|Deep Research Progress|reasoning|reasoning|DeepResearchProgress|Long research: which parts are done, and how much was read.|research|s||2.0.0
 `,
 };

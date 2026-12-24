@@ -20,7 +20,7 @@ agent-completed|Agent Completed|execution|agent-state|AgentCompleted|The agent i
 agent-failed|Agent Failed|execution|agent-state|AgentFailed|What went wrong and the next step. Read aloud at once.||s|
 agent-waiting|Agent Waiting|execution|agent-state|AgentWaiting|The agent cannot go on without a person.||s|
 agent-handoff|Agent Handoff|execution|agent-handoff|AgentHandoff|Work passes from one agent to the next, with the reason and what is passed on.||a|
-agent-task|Agent Task|execution|agent-execution-card|AgentTask|One task with its state. Can hold smaller tasks.||s|
+agent-task|Agent Task Card|execution|agent-execution-card|AgentTask|One task with its state. Can hold smaller tasks.|Agent Task|s|
 agent-progress|Agent Progress|execution|agent-execution-card|AgentProgress|One block for each step, so 3 steps and 30 steps look different.||a|
 execution-history|Execution History|execution|agent-timeline|AgentExecutionHistory|Earlier runs. Each one opens to its steps.||i|
 agent-network|Agent Network|orchestration|agent-workflow|AgentNetwork|Agents and who talks to whom, around the one with most links.||i|
