@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Sparkline } from '@/components/gr8r/chart';
 import { Icon } from '@/components/gr8r/icon';
 import { Progress } from '@/components/gr8r/progress';
@@ -11,26 +11,45 @@ export interface NumberRollProps {
   /** Milliseconds */ duration?: number;
   className?: string;
 }
+/** One digit. At rest it is plain text, so it stands on the line like its neighbors. The column of numbers is seen only while it rolls. */
+function Digit({ value, duration }: { value: number; duration: number }) {
+  const rest = useRef<HTMLSpanElement>(null),
+    column = useRef<HTMLSpanElement>(null),
+    was = useRef(value);
+  useLayoutEffect(() => {
+    const from = was.current;
+    was.current = value;
+    if (from === value || !column.current?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const o = { duration, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+      roll = column.current.animate([{ transform: `translateY(${-10 * from}%)`, opacity: 1 }, { transform: `translateY(${-10 * value}%)`, opacity: 1 }], o),
+      hide = rest.current?.animate([{ opacity: 0 }, { opacity: 0 }], o);
+    return () => {
+      roll.cancel();
+      hide?.cancel();
+    };
+  }, [value, duration]);
+  return (
+    <span className="relative inline-block">
+      <span ref={rest}>{value}</span>
+      <span className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span ref={column} className="absolute inset-x-0 top-0 grid opacity-0">
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+            <span key={n} className="text-center">{n}</span>
+          ))}
+        </span>
+      </span>
+    </span>
+  );
+}
 /** Digits that roll to their next place, like on a counter. The first number stands still. */
 export function NumberRoll({ value, format = formatNumber, duration = 500, className }: NumberRollProps) {
   const text = format(value);
   return (
-    <span className={cn('inline-flex items-baseline tabular-nums', className)}>
-      <span aria-hidden className="inline-flex items-baseline">
+    <span className={cn('whitespace-nowrap tabular-nums', className)}>
+      <span aria-hidden>
         {[...text].map((c, i) => {
           const k = text.length - i;
-          return /\d/.test(c) ? (
-            <span key={k} className="relative block overflow-hidden" style={{ height: '1.25em', lineHeight: '1.25em', marginBlock: '-0.125em' }}>
-              <span className="invisible">{c}</span>
-              <span className="absolute inset-x-0 top-0 grid transition-transform ease-g-out motion-reduce:transition-none" style={{ transform: `translateY(${-10 * +c}%)`, transitionDuration: `${duration + (k % 4) * 60}ms` }}>
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                  <span key={n} className="text-center">{n}</span>
-                ))}
-              </span>
-            </span>
-          ) : (
-            <span key={`${k}${c}`} className="whitespace-pre">{c}</span>
-          );
+          return /\d/.test(c) ? <Digit key={k} value={+c} duration={duration + (k % 4) * 60} /> : <span key={`${k}${c}`}>{c}</span>;
         })}
       </span>
       <span className="sr-only">{text}</span>
