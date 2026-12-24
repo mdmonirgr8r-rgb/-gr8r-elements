@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Aura } from '@/components/gr8r/aura';
 import { Icon, type IconName } from '@/components/gr8r/icon';
 import { STATUS, TONE, type Agent, type AgentStatus } from '@/lib/gr8r/types';
 import { cn } from '@/lib/gr8r/utils';
@@ -18,6 +19,8 @@ export interface AgentAvatarProps {
   /** Set it when the name is written beside the picture, so it is not read twice. */ decorative?: boolean;
   className?: string;
 }
+/** A picture that failed before the page was ready sends no event, so it is also checked once when it appears. */
+const failed = (e: HTMLImageElement | null) => !!e && e.complete && e.naturalWidth === 0 && e.currentSrc !== '';
 /** A square with a notch where the state sits. Agents are square, people are round, so nobody mistakes one for the other. */
 export function AgentAvatar({ agent, size = 36, status, decorative = false, className }: AgentAvatarProps) {
   const [bad, setBad] = useState(false),
@@ -36,7 +39,7 @@ export function AgentAvatar({ agent, size = 36, status, decorative = false, clas
       <span
         className={cn(
           'grid size-full place-items-center overflow-hidden text-white dark:text-black',
-          COLOR[agentColor(agent) - 1],
+          agent.image && !bad ? 'bg-g-sunken' : COLOR[agentColor(agent) - 1],
         )}
         style={{
           borderRadius: size * 0.27,
@@ -48,16 +51,23 @@ export function AgentAvatar({ agent, size = 36, status, decorative = false, clas
         }}
       >
         {agent.image && !bad ? (
-          <img src={agent.image} alt="" className="size-full object-cover" onError={() => setBad(true)} />
+          <img ref={(e) => { if (failed(e)) setBad(true); }} src={agent.image} alt="" className="size-full object-cover" onError={() => setBad(true)} />
         ) : (
           <Icon name={icon} size={Math.round(size * 0.58)} strokeWidth={size < 32 ? 1.9 : 1.7} />
         )}
       </span>
+      {status === 'running' && size >= 32 && (
+        <span className="absolute -inset-[3px]" style={{ borderRadius: size * 0.27 + 3 }}>
+          <Aura />
+        </span>
+      )}
       {s && (
         <span
-          className={cn('absolute rounded-g-full', TONE[s.tone].solid, s.live && 'animate-g-pulse')}
+          className={cn('absolute grid place-items-center rounded-g-full text-white dark:text-black', TONE[s.tone].solid, s.live && 'animate-g-pulse')}
           style={{ width: dot, height: dot, right: -2, bottom: -2 }}
-        />
+        >
+          {status === 'success' && dot >= 10 && <Icon name="check" size={dot - 3} strokeWidth={3} />}
+        </span>
       )}
     </span>
   );

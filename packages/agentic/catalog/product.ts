@@ -16,6 +16,8 @@ message-actions|Message Actions|conversation|message-actions|MessageActions|Copy
 regenerate|Regenerate|conversation|message-actions|Regenerate|Asks for the answer again.||i|
 copy-response|Copy Response|conversation|message-actions|CopyResponse|Copies an answer and says that it did.||i|
 feedback|Feedback|conversation|message-actions|Feedback|Thumb up or down, and what was wrong.||i|
+agent-composer|Agent Composer|dialogue-more|agent-composer|AgentComposer|Where a question begins: the text, the model, the voice and what the agent may read.|prompt box,chat input|a|agents|2.1.0
+image-processing|Image Processing|dialogue-more|image-processing|ImageProcessing|A picture while it is made, from dots to the finished image and its versions.|image generation,progress|a|models|2.1.0
 ai-answer|AI Answer|dialogue-more|ai-answer|AiAnswer|An answer that arrives with its sources first, citations in the text and questions to ask next.|search answer,streaming|a||2.0.0
 cited-answer|Cited Answer|dialogue-more|ai-answer|CitedAnswer|An answer to check sentence by sentence, beside the words in the source.|grounding,evidence|i|memory|2.0.0
 collaboration-stream|Collaboration Stream|dialogue-more|ai-answer|CollaborationStream|What several agents say and do in one place, in order.|multi-agent chat|a|agents|2.0.0

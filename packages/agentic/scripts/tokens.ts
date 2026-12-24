@@ -92,16 +92,34 @@ export const css: Record<string, any> = {
   '@keyframes g-sheet': { from: { transform: 'translateY(100%)' } },
   '@keyframes g-drawer': { from: { transform: 'translateX(var(--g-from, 100%))' } },
   '@keyframes g-flow': { to: { 'stroke-dashoffset': '-14' } },
+  '@keyframes g-orbit': { from: { transform: 'translate(-50%, -50%) rotate(0deg)' }, to: { transform: 'translate(-50%, -50%) rotate(360deg)' } },
+  '@keyframes g-drift': { from: { transform: 'translate3d(-6%, -4%, 0) scale(1)' }, to: { transform: 'translate3d(7%, 6%, 0) scale(1.14)' } },
+  '@keyframes g-breathe': { '0%, 100%': { opacity: '0.45' }, '50%': { opacity: '1' } },
+  /* A thin line of light on the edge of what is active. Only a transform moves. The parent needs a position and a radius. */
+  '.g-aura': { position: 'absolute', inset: '0', padding: '1.5px', overflow: 'hidden', 'border-radius': 'inherit', 'pointer-events': 'none', opacity: '0', transition: 'opacity 320ms cubic-bezier(0.23, 1, 0.32, 1)', mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)' },
+  ".g-aura[data-on='true']": { opacity: '1' },
+  '.g-aura::before': { content: '""', position: 'absolute', top: '50%', left: '50%', 'min-width': '150%', 'min-height': '150%', 'aspect-ratio': '1', transform: 'translate(-50%, -50%)', background: 'conic-gradient(transparent 0 42%, var(--g-aura-1) 56%, var(--g-aura-3) 66%, var(--g-aura-6) 78%, var(--g-aura-5) 90%, transparent 98%)' },
+  ".g-aura[data-on='true']::before": { animation: 'g-orbit 5s linear infinite' },
+  ".g-aura[data-mode='full']::before": { background: 'linear-gradient(155deg, var(--g-aura-6), var(--g-aura-5) 28%, var(--g-aura-4) 48%, var(--g-aura-3) 66%, var(--g-aura-1) 88%)', animation: 'none' },
+  ".g-aura[data-mode='pulse']::before": { background: 'linear-gradient(120deg, var(--g-aura-5), var(--g-aura-6) 35%, var(--g-aura-3) 65%, var(--g-aura-1))', animation: 'g-breathe 2.6s ease-in-out infinite' },
+  /* Soft color behind a panel, brightest at the top. */
+  '.g-mist': { position: 'absolute', inset: '0', overflow: 'hidden', 'border-radius': 'inherit', 'pointer-events': 'none', opacity: '0', transition: 'opacity 480ms cubic-bezier(0.23, 1, 0.32, 1)', mask: 'linear-gradient(#000, transparent 78%)' },
+  ".g-mist[data-on='true']": { opacity: '0.42' },
+  '.g-mist::before': { content: '""', position: 'absolute', inset: '-40% -20% 10%', background: 'radial-gradient(38% 46% at 18% 42%, var(--g-aura-2), transparent), radial-gradient(34% 48% at 42% 30%, var(--g-aura-4), transparent), radial-gradient(34% 44% at 64% 44%, var(--g-aura-1), transparent), radial-gradient(36% 50% at 86% 34%, var(--g-aura-5), transparent)' },
+  ".g-mist[data-on='true']::before": { animation: 'g-drift 9s ease-in-out infinite alternate' },
+  /* The same color, seen through a screen of dots. */
+  '.g-halftone': { position: 'absolute', inset: '0', overflow: 'hidden', 'border-radius': 'inherit', 'pointer-events': 'none', mask: 'radial-gradient(circle, #000 1.15px, transparent 1.5px) 0 0 / 7px 7px' },
+  '.g-halftone::before': { content: '""', position: 'absolute', inset: '-20%', background: 'radial-gradient(26% 30% at 36% 36%, var(--g-aura-6), transparent), radial-gradient(20% 24% at 58% 52%, var(--g-aura-3), transparent), radial-gradient(20% 22% at 44% 68%, var(--g-aura-1), transparent), radial-gradient(22% 24% at 62% 30%, var(--g-aura-5), transparent)', animation: 'g-drift 5s ease-in-out infinite alternate' },
   /* Two ways to present a component. Clean is flat: lines, no shadows. Classic is layered: a tray, a raised panel, softer lines. */
   "[data-g-style='clean']": { '--g-shadow-1': 'none', '--g-tray': 'transparent', '--g-tray-pad': '0px', '--g-tray-line': 'transparent', '--g-tray-shadow': 'none' },
-  "[data-g-style='classic']": { '--g-line': '#ebebeb', '--g-raised': '#f7f7f7', '--g-tray': '#efefef', '--g-tray-pad': '5px', '--g-tray-line': '#e2e2e2', '--g-tray-shadow': '0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -14px rgb(0 0 0 / 0.18)', '--g-shadow-1': '0 1px 1px rgb(0 0 0 / 0.04), 0 3px 8px -3px rgb(0 0 0 / 0.1)' },
-  ".dark [data-g-style='classic'], .dark[data-g-style='classic']": { '--g-line': '#2a2a2a', '--g-surface': '#202020', '--g-raised': '#1a1a1a', '--g-hover': '#2b2b2b', '--g-tray': '#0a0a0a', '--g-tray-line': '#2c2c2c', '--g-tray-shadow': '0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 32px -16px rgb(0 0 0 / 0.8)', '--g-shadow-1': '0 1px 0 rgb(255 255 255 / 0.05) inset, 0 2px 6px rgb(0 0 0 / 0.35)' },
+  "[data-g-style='classic']": { '--g-raised': '#fafafa', '--g-tray': '#f6f6f6', '--g-tray-pad': '6px', '--g-tray-line': '#e6e6e6', '--g-tray-shadow': '0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -14px rgb(0 0 0 / 0.18)', '--g-shadow-1': '0 1px 1px rgb(0 0 0 / 0.04), 0 3px 8px -3px rgb(0 0 0 / 0.1)' },
+  ".dark [data-g-style='classic'], .dark[data-g-style='classic']": { '--g-surface': '#202020', '--g-raised': '#1a1a1a', '--g-hover': '#2b2b2b', '--g-tray': '#0c0c0c', '--g-tray-line': '#2c2c2c', '--g-tray-shadow': '0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 32px -16px rgb(0 0 0 / 0.8)', '--g-shadow-1': '0 1px 0 rgb(255 255 255 / 0.05) inset, 0 2px 6px rgb(0 0 0 / 0.35)' },
   '.g-tray': { 'max-width': '100%', padding: 'var(--g-tray-pad, 0px)', 'border-radius': 'calc(12px + var(--g-tray-pad, 0px))', background: 'var(--g-tray, transparent)', 'box-shadow': '0 0 0 1px var(--g-tray-line, transparent), var(--g-tray-shadow, 0 0 transparent)' },
   '@media (prefers-contrast: more)': {
     ':root, .dark': { '--g-line': 'var(--g-faint)', '--g-line-strong': 'var(--g-muted)' },
   },
   '@media (prefers-reduced-motion: reduce)': {
-    "[class*='animate-g-'], [data-g-motion]": {
+    "[class*='animate-g-'], [data-g-motion], .g-aura::before, .g-mist::before, .g-halftone::before": {
       'animation-duration': '0.01ms !important',
       'animation-iteration-count': '1 !important',
       'transition-duration': '0.01ms !important',

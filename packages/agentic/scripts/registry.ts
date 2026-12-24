@@ -135,7 +135,7 @@ for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'ki
       if (i.from === '@/demos/data') pull(u);
       else if (!i.from.startsWith('@/demos/')) imports[u] = i;
     }
-    for (const u of used) if (helpers.has(u)) need[u] = { text: helpers.get(u)!.getText(sf), uses: [] };
+    for (const u of used) if (helpers.has(u)) { const h = helpers.get(u)!; need[u] = { text: h.getText(sf), uses: [...idents(h)].filter((x) => x !== u) }; for (const x of idents(h)) { const i = imp.get(x); if (i && !i.from.startsWith('@/demos/')) imports[x] = i; } }
     const block = ts.isBlock(fn.body);
     examples.set((p.name as ts.Identifier | ts.StringLiteral).text, {
       body: block ? (fn.body as ts.Block).statements.map((s) => s.getText(sf)).join('\n') : fn.body.getText(sf),
@@ -249,9 +249,12 @@ const base = {
 base.hash = createHash('sha256').update(JSON.stringify(base)).digest('hex').slice(0, 16);
 export type Registry = typeof base;
 const out = JSON.stringify(base),
-  file = 'generated/registry.json';
+  file = 'generated/registry.json',
+  /* A short list for pages that only count: the whole registry is too large for them. */
+  small = JSON.stringify(Object.fromEntries(items.map((i) => [i.id, i.states.length]))),
+  smallFile = 'generated/variants.json';
 if (process.argv.includes('--check')) {
-  if (!existsSync(file) || read(file) !== out) {
+  if (!existsSync(file) || read(file) !== out || !existsSync(smallFile) || read(smallFile) !== small) {
     console.error(`${file} is out of date. Run npm run registry.`);
     process.exit(1);
   }
@@ -259,6 +262,7 @@ if (process.argv.includes('--check')) {
 } else {
   mkdirSync('generated', { recursive: true });
   writeFileSync(file, out);
+  writeFileSync(smallFile, small);
   console.log(`${items.length} components, ${Object.keys(files).length} files, ${Math.round(out.length / 1024)} KB`);
 }
 const thin = items.filter((i) => !i.props.length).map((i) => i.id);

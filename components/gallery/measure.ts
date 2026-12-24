@@ -2,7 +2,7 @@
 export interface Box { x: number; y: number; w: number; h: number }
 export interface Sides { t: number; r: number; b: number; l: number }
 export interface Row { name: string; value: string; /** The CSS property, when it is one. */ css?: string; swatch?: string }
-export interface Info { name: string; box: Box; padding: Sides; margin: Sides; border: Sides; gaps: Box[]; gap: string; font: string; groups: { title: string; rows: Row[] }[] }
+export interface Info { name: string; /** The tag or role, and the words on it. */ kind: string; words: string; box: Box; padding: Sides; margin: Sides; border: Sides; gaps: Box[]; gap: string; font: string; groups: { title: string; rows: Row[] }[] }
 const n = (v: string) => parseFloat(v) || 0, px = (v: number) => `${+v.toFixed(2)}px`;
 const sides = (s: CSSStyleDeclaration, k: string, end = ''): Sides => ({ t: n(s.getPropertyValue(`${k}-top${end}`)), r: n(s.getPropertyValue(`${k}-right${end}`)), b: n(s.getPropertyValue(`${k}-bottom${end}`)), l: n(s.getPropertyValue(`${k}-left${end}`)) });
 export const isVector = (e: Element): e is SVGGraphicsElement => 'ownerSVGElement' in e && !!(e as SVGElement).ownerSVGElement;
@@ -31,6 +31,6 @@ export function read(e: Element, win: Window): Info {
     { title: 'Responsive', rows: [{ name: 'Screen', value: `${win.innerWidth}px wide` }, ...(holder ? [{ name: 'Measures', value: `${Math.round(rect(holder).w)}px container` }] : []), ...g('Grow, shrink, basis', 'flex', ['0 1 auto'])] },
     { title: 'Animation', rows: [...g('Name', 'animation-name', ['none']), ...(s.animationName !== 'none' ? [...g('Duration', 'animation-duration'), ...g('Easing', 'animation-timing-function')] : []), ...(s.transitionDuration.split(',').some((d) => n(d) > 0) ? [...g('Transition', 'transition-property'), ...g('Takes', 'transition-duration'), ...g('Easing', 'transition-timing-function')] : [])] },
   ].filter((x) => x.rows.length);
-  return { name: nameOf(e), box, padding, margin, border, gaps, gap: s.gap, font: s.fontSize, groups };
+  return { name: nameOf(e), kind: e.getAttribute('role') ?? e.tagName.toLowerCase(), words: nameOf(e).match(/“(.*)”/)?.[1] ?? '', box, padding, margin, border, gaps, gap: s.gap, font: s.fontSize, groups };
 }
 export const toCss = (i: Info) => i.groups.flatMap((g) => g.rows).filter((r) => r.css).map((r) => `${r.css}: ${r.value};`).join('\n');

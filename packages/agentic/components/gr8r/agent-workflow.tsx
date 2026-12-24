@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AgentAvatar } from '@/components/gr8r/agent-avatar';
+import { Aura } from '@/components/gr8r/aura';
 import { StatusGlyph } from '@/components/gr8r/agent-status';
 import { Button, IconButton } from '@/components/gr8r/button';
 import { Icon, type IconName } from '@/components/gr8r/icon';
@@ -41,7 +42,7 @@ export function WorkflowNode({ node: n, selected, target, className }: WorkflowN
     <div
       style={{ width: NODE_W, height: NODE_H }}
       className={cn(
-        'flex max-w-full items-center gap-2.5 rounded-g-lg border bg-g-surface px-3 text-left transition-[border-color,box-shadow] duration-(--g-duration-base)',
+        'relative flex max-w-full items-center gap-2.5 rounded-g-lg border bg-g-surface px-3 text-left transition-[border-color,box-shadow] duration-(--g-duration-base)',
         selected
           ? 'border-g-accent shadow-g-2'
           : target
@@ -53,7 +54,7 @@ export function WorkflowNode({ node: n, selected, target, className }: WorkflowN
       )}
     >
       {n.agent ? (
-        <AgentAvatar agent={n.agent} size={32} status={n.status} decorative />
+        <AgentAvatar agent={n.agent} size={30} status={n.status} decorative />
       ) : n.icon ? (
         <span className="relative grid size-8 shrink-0 place-items-center rounded-g-md bg-g-sunken text-g-ink">
           <Icon name={n.icon} size={17} />
@@ -68,6 +69,7 @@ export function WorkflowNode({ node: n, selected, target, className }: WorkflowN
         </span>
         {n.detail && <span className="block truncate text-g-caption text-g-muted">{n.detail}</span>}
       </span>
+      <Aura on={!!STATUS[s].live && !selected} className="-inset-px" />
     </div>
   );
 }

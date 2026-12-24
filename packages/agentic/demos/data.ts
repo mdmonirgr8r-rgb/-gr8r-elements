@@ -7,11 +7,11 @@ import type { ModelSpec } from '@/components/gr8r/model-tools';
 import type { Agent, AgentStatus, Step, ToolCall } from '@/lib/gr8r/types';
 
 /* Sample data. Every example in the documentation is cut out of the demos and this file, so it can be copied and run. */
-export const scout: Agent = { id: 'scout', name: 'Scout', role: 'Finds and reads sources', icon: 'compass', status: 'running', model: 'your-model', color: 1, description: 'Searches the web and your documents, reads what it finds, and keeps the passages that matter.', tools: ['web.search', 'web.fetch', 'files.read'] };
-export const writer: Agent = { id: 'writer', name: 'Quill', role: 'Writes the report', icon: 'edit', status: 'idle', model: 'your-model', color: 5 };
-export const checker: Agent = { id: 'checker', name: 'Verity', role: 'Checks every claim', icon: 'shield-check', status: 'waiting', model: 'your-model', color: 3 };
-export const planner: Agent = { id: 'planner', name: 'Atlas', role: 'Splits the work', icon: 'route', status: 'success', model: 'your-model', color: 4 };
-export const coder: Agent = { id: 'coder', name: 'Forge', role: 'Writes and tests code', icon: 'code', status: 'thinking', model: 'your-model', color: 2 };
+export const scout: Agent = { id: 'scout', image: '/library/agents/scout.svg', name: 'Scout', role: 'Finds and reads sources', icon: 'compass', status: 'running', model: 'your-model', color: 1, description: 'Searches the web and your documents, reads what it finds, and keeps the passages that matter.', tools: ['web.search', 'web.fetch', 'files.read'] };
+export const writer: Agent = { id: 'writer', image: '/library/agents/quill.svg', name: 'Quill', role: 'Writes the report', icon: 'edit', status: 'idle', model: 'your-model', color: 5 };
+export const checker: Agent = { id: 'checker', image: '/library/agents/verity.svg', name: 'Verity', role: 'Checks every claim', icon: 'shield-check', status: 'waiting', model: 'your-model', color: 3 };
+export const planner: Agent = { id: 'planner', image: '/library/agents/atlas.svg', name: 'Atlas', role: 'Splits the work', icon: 'route', status: 'success', model: 'your-model', color: 4 };
+export const coder: Agent = { id: 'coder', image: '/library/agents/forge.svg', name: 'Forge', role: 'Writes and tests code', icon: 'code', status: 'thinking', model: 'your-model', color: 2 };
 export const team: Agent[] = [planner, scout, checker, writer, coder];
 export const start = Date.UTC(2026, 2, 12, 9, 30);
 

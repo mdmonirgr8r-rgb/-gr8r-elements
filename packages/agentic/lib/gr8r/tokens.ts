@@ -6,26 +6,26 @@ export const colors = {
   },
   "surface": {
     "light": "#ffffff",
-    "dark": "#1b1b1b"
+    "dark": "#191919"
   },
   "raised": {
     "light": "#fafafa",
     "dark": "#151515"
   },
   "sunken": {
-    "light": "#f5f5f5",
-    "dark": "#0b0b0b"
+    "light": "#f7f7f7",
+    "dark": "#121212"
   },
   "hover": {
-    "light": "#f3f3f3",
-    "dark": "#262626"
+    "light": "#f6f6f6",
+    "dark": "#242424"
   },
   "line": {
-    "light": "#e8e8e8",
+    "light": "#eaeaea",
     "dark": "#303030"
   },
   "line-strong": {
-    "light": "#cfcfcf",
+    "light": "#d4d4d4",
     "dark": "#474747"
   },
   "ink": {
@@ -33,11 +33,11 @@ export const colors = {
     "dark": "#f5f5f5"
   },
   "muted": {
-    "light": "#5f5f5f",
+    "light": "#717171",
     "dark": "#a1a1aa"
   },
   "faint": {
-    "light": "#6b6b6b",
+    "light": "#717171",
     "dark": "#96969f"
   },
   "inverse": {
@@ -49,19 +49,19 @@ export const colors = {
     "dark": "#141414"
   },
   "accent": {
-    "light": "#d02b06",
-    "dark": "#ff5a3a"
+    "light": "#cf3417",
+    "dark": "#ff5538"
   },
   "on-accent": {
     "light": "#ffffff",
     "dark": "#1a0702"
   },
   "accent-soft": {
-    "light": "#fff1ec",
+    "light": "#fff5f2",
     "dark": "#33170f"
   },
   "focus": {
-    "light": "#d02b06",
+    "light": "#cf3417",
     "dark": "#ff7a5c"
   },
   "overlay": {
@@ -143,6 +143,34 @@ export const colors = {
   "grid": {
     "light": "#ececec",
     "dark": "#262626"
+  },
+  "hairline": {
+    "light": "#f1f1f1",
+    "dark": "#242424"
+  },
+  "aura-1": {
+    "light": "#ff8a4d",
+    "dark": "#ff8a4d"
+  },
+  "aura-2": {
+    "light": "#ffc3a0",
+    "dark": "#e8946a"
+  },
+  "aura-3": {
+    "light": "#ff9ec9",
+    "dark": "#f07fb4"
+  },
+  "aura-4": {
+    "light": "#b9a4ff",
+    "dark": "#a48bff"
+  },
+  "aura-5": {
+    "light": "#86b0ff",
+    "dark": "#6f9dff"
+  },
+  "aura-6": {
+    "light": "#7b5cf5",
+    "dark": "#8f74ff"
   }
 } as const;
 export const radius = {"xs":"4px","sm":"6px","md":"8px","lg":"12px","xl":"16px","full":"999px"} as const;

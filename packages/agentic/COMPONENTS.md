@@ -1,6 +1,6 @@
 # Components
 
-289 components, version 2.0.0. This file is made by `npm run generate`.
+291 components, version 2.1.0. This file is made by `npm run generate`.
 
 ## Agent orchestration
 
@@ -89,11 +89,13 @@
 | [Regenerate](/components/regenerate) | Asks for the answer again. | `Regenerate` from `message-actions` | Default, Icon only, Running |
 | [Copy Response](/components/copy-response) | Copies an answer and says that it did. | `CopyResponse` from `message-actions` | Default |
 | [Feedback](/components/feedback) | Thumb up or down, and what was wrong. | `Feedback` from `message-actions` | Default, Helpful, Not helpful |
+| [Agent Composer](/components/agent-composer) | Where a question begins: the text, the model, the voice and what the agent may read. | `AgentComposer` from `agent-composer` | Default, Listening, Working, Halftone, Resting |
+| [Image Processing](/components/image-processing) | A picture while it is made, from dots to the finished image and its versions. | `ImageProcessing` from `image-processing` | Default, Finished, Failed, Glow, Neutral |
 | [AI Answer](/components/ai-answer) | An answer that arrives with its sources first, citations in the text and questions to ask next. | `AiAnswer` from `ai-answer` | Default, Done, Reading the sources |
 | [Cited Answer](/components/cited-answer) | An answer to check sentence by sentence, beside the words in the source. | `CitedAnswer` from `ai-answer` | Default, All have a source |
 | [Collaboration Stream](/components/collaboration-stream) | What several agents say and do in one place, in order. | `CollaborationStream` from `ai-answer` | Default, Finished |
 | [Thinking State](/components/thinking-state) | What an agent does while you wait, with a live timer. | `ThinkingState` from `ai-answer` | Default, Finished |
-| [Voice Session](/components/voice-session) | Talking with an agent, with the real level of the sound. | `VoiceSession` from `ai-answer` | Default, Not started, Speaking, Microphone off |
+| [Voice Session](/components/voice-session) | Talking with an agent, with the real level of the sound. | `VoiceSession` from `ai-answer` | Default, Not started, Thinking, Speaking, Microphone off |
 | [Writing Assistant](/components/writing-assistant) | Changes a text in place. The old version stays until you accept. | `WritingAssistant` from `ai-answer` | Default, No connection |
 | [Away Summary](/components/away-summary) | What happened while you were gone, with what needs you first. | `AwaySummary` from `ai-answer` | Default |
 | [Prompt History](/components/prompt-history) | What you asked before, to search, pin and use again. | `PromptHistory` from `ai-answer` | Default, Empty |

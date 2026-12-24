@@ -13,7 +13,7 @@
     "$value": "#ffffff",
     "$extensions": {
       "mode": {
-        "dark": "#1b1b1b"
+        "dark": "#191919"
       }
     },
     "$description": "Cards, fields, menus"
@@ -28,24 +28,24 @@
     "$description": "Headers and quiet areas inside a card"
   },
   "sunken": {
-    "$value": "#f5f5f5",
+    "$value": "#f7f7f7",
     "$extensions": {
       "mode": {
-        "dark": "#0b0b0b"
+        "dark": "#121212"
       }
     },
     "$description": "Code, logs, tracks"
   },
   "hover": {
-    "$value": "#f3f3f3",
+    "$value": "#f6f6f6",
     "$extensions": {
       "mode": {
-        "dark": "#262626"
+        "dark": "#242424"
       }
     }
   },
   "line": {
-    "$value": "#e8e8e8",
+    "$value": "#eaeaea",
     "$extensions": {
       "mode": {
         "dark": "#303030"
@@ -53,7 +53,7 @@
     }
   },
   "line-strong": {
-    "$value": "#cfcfcf",
+    "$value": "#d4d4d4",
     "$extensions": {
       "mode": {
         "dark": "#474747"
@@ -71,7 +71,7 @@
     "$description": "Text"
   },
   "muted": {
-    "$value": "#5f5f5f",
+    "$value": "#717171",
     "$extensions": {
       "mode": {
         "dark": "#a1a1aa"
@@ -80,7 +80,7 @@
     "$description": "Second text"
   },
   "faint": {
-    "$value": "#6b6b6b",
+    "$value": "#717171",
     "$extensions": {
       "mode": {
         "dark": "#96969f"
@@ -106,10 +106,10 @@
     }
   },
   "accent": {
-    "$value": "#d02b06",
+    "$value": "#cf3417",
     "$extensions": {
       "mode": {
-        "dark": "#ff5a3a"
+        "dark": "#ff5538"
       }
     },
     "$description": "Selection, focus, the running step"
@@ -123,7 +123,7 @@
     }
   },
   "accent-soft": {
-    "$value": "#fff1ec",
+    "$value": "#fff5f2",
     "$extensions": {
       "mode": {
         "dark": "#33170f"
@@ -131,7 +131,7 @@
     }
   },
   "focus": {
-    "$value": "#d02b06",
+    "$value": "#cf3417",
     "$extensions": {
       "mode": {
         "dark": "#ff7a5c"
@@ -298,5 +298,68 @@
         "dark": "#262626"
       }
     }
+  },
+  "hairline": {
+    "$value": "#f1f1f1",
+    "$extensions": {
+      "mode": {
+        "dark": "#242424"
+      }
+    },
+    "$description": "Lines inside a card, and around quiet cards"
+  },
+  "aura-1": {
+    "$value": "#ff8a4d",
+    "$extensions": {
+      "mode": {
+        "dark": "#ff8a4d"
+      }
+    },
+    "$description": "Light around what is active: orange. Never for text"
+  },
+  "aura-2": {
+    "$value": "#ffc3a0",
+    "$extensions": {
+      "mode": {
+        "dark": "#e8946a"
+      }
+    },
+    "$description": "Light around what is active: peach. Never for text"
+  },
+  "aura-3": {
+    "$value": "#ff9ec9",
+    "$extensions": {
+      "mode": {
+        "dark": "#f07fb4"
+      }
+    },
+    "$description": "Light around what is active: pink. Never for text"
+  },
+  "aura-4": {
+    "$value": "#b9a4ff",
+    "$extensions": {
+      "mode": {
+        "dark": "#a48bff"
+      }
+    },
+    "$description": "Light around what is active: lavender. Never for text"
+  },
+  "aura-5": {
+    "$value": "#86b0ff",
+    "$extensions": {
+      "mode": {
+        "dark": "#6f9dff"
+      }
+    },
+    "$description": "Light around what is active: blue. Never for text"
+  },
+  "aura-6": {
+    "$value": "#7b5cf5",
+    "$extensions": {
+      "mode": {
+        "dark": "#8f74ff"
+      }
+    },
+    "$description": "Light around what is active: violet. Never for text"
   }
 }

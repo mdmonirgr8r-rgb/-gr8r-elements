@@ -20,13 +20,15 @@ function Run({ render, values }: { render: Demo['render']; values: AnyValues }) 
 }
 export interface StageMessage { type: 'gr8r-set'; values?: AnyValues; theme?: 'light' | 'dark'; look?: Look; still?: boolean; paused?: boolean; speed?: number; replay?: number }
 /** The page inside the preview frame. It has a real window size, so media queries behave as on the device. */
-export function Stage({ id, module, start, theme, look: firstLook = 'clean', still }: { id: string; module: string; start: AnyValues; theme?: string; look?: Look; still?: boolean }) {
+export function Stage({ id, module, start, theme, look: firstLook = 'clean', still, open }: { id: string; module: string; start: AnyValues; theme?: string; look?: Look; still?: boolean; /** Opens what waits behind the first button, for pictures of menus and dialogs. */ open?: boolean }) {
   const { demo, failed, retry } = useDemo(id, module),
     [values, set] = useState(start),
     [look, setLook] = useState<Look>(firstLook),
     [turn, setTurn] = useState(0),
     box = useRef<HTMLDivElement>(null);
-  const tell = () => { if (parent !== window && box.current) parent.postMessage({ type: 'gr8r-height', height: box.current.scrollHeight }, location.origin); };
+  /* What the component needs with the space around it. The ground itself fills the whole window. */
+  const inner = useRef<HTMLDivElement>(null), height = () => { const b = box.current!, i = inner.current; if (!i) return b.scrollHeight; const s = getComputedStyle(b); return Math.ceil(i.scrollHeight + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)); };
+  const tell = () => { if (parent !== window && box.current) parent.postMessage({ type: 'gr8r-height', height: height() }, location.origin); };
   useEffect(() => {
     const root = document.documentElement, dark = (v: string) => root.classList.toggle('dark', v === 'dark');
     if (theme) dark(theme);
@@ -55,15 +57,28 @@ export function Stage({ id, module, start, theme, look: firstLook = 'clean', sti
     const b = box.current;
     if (!b || parent === window) return;
     const o = new ResizeObserver(tell);
-    o.observe(b);
+    o.observe(inner.current ?? b);
     return () => o.disconnect();
   }, [demo]);
+  useEffect(() => {
+    if (!demo || !open) return;
+    const t = setTimeout(() => {
+      const e = box.current?.querySelector<HTMLElement>('button, a, [role=combobox], input, [data-state]'), o = { bubbles: true, cancelable: true, pointerType: 'mouse', button: 0 } as const; if (!e) return;
+      const r = e.getBoundingClientRect(), at = { ...o, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+      if (id === 'menu') { (box.current?.querySelector('[data-state]') ?? e).dispatchEvent(new MouseEvent('contextmenu', at)); return; }
+      for (const n of ['pointerover', 'pointerenter', 'pointermove']) e.dispatchEvent(new PointerEvent(n, at)); e.dispatchEvent(new MouseEvent('mouseover', at));
+      if (id === 'tooltip' || id === 'hover-card' || id === 'mobile-navigation') return;
+      if (id === 'dropdown' || id === 'select') { e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return; }
+      e.dispatchEvent(new PointerEvent('pointerdown', at)); e.dispatchEvent(new PointerEvent('pointerup', at)); if (e.getAttribute('data-state') !== 'open') e.click();
+    }, 350);
+    return () => clearTimeout(t);
+  }, [demo, open, id]);
   const width = demo?.width ? { width: demo.width, maxWidth: '100%' } : { maxWidth: '100%' };
   return (
-    <div ref={box} data-g-style={look} data-ready={demo ? '' : undefined} className={demo?.bleed ? 'min-h-dvh bg-g-bg font-g-sans text-[16px] text-g-ink' : `flex min-h-64 items-center justify-center p-4 font-g-sans text-[16px] text-g-ink sm:p-10 ${look === 'classic' ? 'bg-g-raised' : 'bg-g-bg'}`}>
+    <div ref={box} data-g-style={look} data-ready={demo ? '' : undefined} className={demo?.bleed ? 'min-h-dvh bg-g-bg font-g-sans text-[16px] text-g-ink' : `flex min-h-dvh items-center justify-center p-4 font-g-sans text-[16px] text-g-ink sm:p-10 ${look === 'classic' ? 'bg-g-sunken' : 'bg-g-raised'}`}>
       {failed && <ErrorState message="This preview did not load. Check the connection." onRetry={retry} />}
       {demo && (demo.bleed ? <Live key={turn} demo={demo} values={values} /> : (
-        <div className="flex w-full min-w-0 justify-center">
+        <div ref={inner} className="flex w-full min-w-0 justify-center">
           <div className="min-w-0" style={width}>
             <Framed demo={demo}><Live key={turn} demo={demo} values={values} /></Framed>
           </div>

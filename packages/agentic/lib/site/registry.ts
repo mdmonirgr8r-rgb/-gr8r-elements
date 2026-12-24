@@ -102,6 +102,8 @@ const file = (u: Unit) => ({
   type: u.path.startsWith('lib/') ? 'registry:lib' : 'registry:ui',
   target: u.path,
 });
+/** Sample pictures live on this site. Copied code names them in full, so they also show in another project. */
+export const withPictures = (code: string, base: string) => code.replace(/(['"])\/library\//g, `$1${base}/library/`);
 export const installCommand = (id: string, base: string) => `npx shadcn@latest add ${base}/r/${id}.json`;
 
 /** The theme in the shape of a registry item: variables have their own field, only the rest is CSS. */
@@ -198,7 +200,7 @@ export function markdown(i: Item, base: string) {
     '## Import',
     code(`import { ${i.exports.join(', ')} } from '@/components/gr8r/${i.source}';`),
     '## Example',
-    code(i.code.Default),
+    code(withPictures(i.code.Default, base)),
     ...(i.props.length
       ? [
           '## Props',

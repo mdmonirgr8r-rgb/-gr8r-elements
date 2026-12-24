@@ -7,7 +7,7 @@
     },
     "surface": {
       "$type": "color",
-      "$value": "#1b1b1b",
+      "$value": "#191919",
       "$description": "Cards, fields, menus"
     },
     "raised": {
@@ -17,12 +17,12 @@
     },
     "sunken": {
       "$type": "color",
-      "$value": "#0b0b0b",
+      "$value": "#121212",
       "$description": "Code, logs, tracks"
     },
     "hover": {
       "$type": "color",
-      "$value": "#262626"
+      "$value": "#242424"
     },
     "line": {
       "$type": "color",
@@ -59,7 +59,7 @@
     },
     "accent": {
       "$type": "color",
-      "$value": "#ff5a3a",
+      "$value": "#ff5538",
       "$description": "Selection, focus, the running step"
     },
     "on-accent": {
@@ -154,6 +154,41 @@
     "grid": {
       "$type": "color",
       "$value": "#262626"
+    },
+    "hairline": {
+      "$type": "color",
+      "$value": "#242424",
+      "$description": "Lines inside a card, and around quiet cards"
+    },
+    "aura-1": {
+      "$type": "color",
+      "$value": "#ff8a4d",
+      "$description": "Light around what is active: orange. Never for text"
+    },
+    "aura-2": {
+      "$type": "color",
+      "$value": "#e8946a",
+      "$description": "Light around what is active: peach. Never for text"
+    },
+    "aura-3": {
+      "$type": "color",
+      "$value": "#f07fb4",
+      "$description": "Light around what is active: pink. Never for text"
+    },
+    "aura-4": {
+      "$type": "color",
+      "$value": "#a48bff",
+      "$description": "Light around what is active: lavender. Never for text"
+    },
+    "aura-5": {
+      "$type": "color",
+      "$value": "#6f9dff",
+      "$description": "Light around what is active: blue. Never for text"
+    },
+    "aura-6": {
+      "$type": "color",
+      "$value": "#8f74ff",
+      "$description": "Light around what is active: violet. Never for text"
     }
   }
 }

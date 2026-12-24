@@ -10,7 +10,7 @@ import { bool, demo, num, pick, statuses, text } from '@/demos/kit';
 
 export default {
   'agent-network': demo({ height: num(440, 240, 700, 20) }, (v) => <AgentNetwork label="Research team" height={v.height} agents={team} links={[{ from: 'planner', to: 'scout' }, { from: 'planner', to: 'checker', status: 'waiting' }, { from: 'planner', to: 'writer' }, { from: 'planner', to: 'coder', status: 'running' }, { from: 'scout', to: 'checker' }]} />, { width: 900 }),
-  'agent-graph': demo({ direction: pick(['down', 'right']) }, (v) => <AgentGraph label="How the report is made" direction={v.direction} nodes={flowNodes} edges={flowEdges} height={460} />, { width: 900, states: { Sideways: { direction: 'right' } } }),
+  'agent-graph': demo({ direction: pick(['down', 'right']) }, (v) => <AgentGraph label="How the report is made" direction={v.direction} nodes={flowNodes.slice(1)} edges={flowEdges.slice(1)} height={460} />, { width: 900, states: { Sideways: { direction: 'right' } } }),
   'agent-workflow': demo({ direction: pick(['right', 'down']), view: pick(['auto', 'canvas', 'list']), edit: bool(true) }, (v) => {
     const [nodes, setNodes] = useState(flowNodes);
     const [edges, setEdges] = useState(flowEdges);

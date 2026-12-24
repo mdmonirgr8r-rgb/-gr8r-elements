@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { exampleCode } from '@/lib/site/example';
-import { byId } from '@/lib/site/registry';
+import { byId, withPictures } from '@/lib/site/registry';
+import { siteUrl } from '@/lib/server/site-url';
 
 const Body = z.object({
   id: z.string().max(60),
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
     i = b.success ? byId.get(b.data.id) : undefined;
   if (!b.success || !i) return Response.json({ error: 'Unknown component or settings' }, { status: 400 });
   try {
-    return Response.json({ code: b.data.values ? await exampleCode(i.example, b.data.values) : i.code.Default });
+    return Response.json({ code: withPictures(b.data.values ? await exampleCode(i.example, b.data.values) : i.code.Default, await siteUrl()) });
   } catch {
     return Response.json({ error: 'These settings could not be written as code' }, { status: 422 });
   }

@@ -2,6 +2,14 @@
 
 All notable changes. The rules are in [Versions and support](VERSIONING.md).
 
+## 2.1.0
+
+- Two new components: Agent Composer and Image Processing. There are 291.
+- Light around what is active: `Aura`, `Mist` and `Halftone` in `aura.tsx`, with six new colors `aura-1` to `aura-6`. They move only a transform and stand still with reduced motion.
+- Quieter colors: second text #717171, lines #EAEAEA, a new `hairline`, dark cards on #191919, accent #CF3417 for text on light.
+- Voice Session has an orb that follows the level of the sound. AI Answer and the active node of a workflow show the light while they work.
+- `AgentAvatar` shows a ring while an agent runs and a check when it is done. A picture that does not load falls back to the icon.
+
 ## 2.0.0
 
 - 148 new components, so there are 289, in 11 categories. Every old address still works.
