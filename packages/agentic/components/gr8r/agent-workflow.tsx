@@ -9,6 +9,7 @@ import { Segmented } from '@/components/gr8r/tabs';
 import { bounds, connect, layered, NODE_H, NODE_W, radial, type Point } from '@/lib/gr8r/graph';
 import { useControlled, useSize } from '@/lib/gr8r/hooks';
 import { STATUS, TONE, type Agent, type AgentStatus } from '@/lib/gr8r/types';
+import { Tether } from '@/components/gr8r/tether';
 import { cn } from '@/lib/gr8r/utils';
 
 export interface WorkflowNodeData {
@@ -90,23 +91,16 @@ export function WorkflowEdge({
   width = NODE_W,
   height = NODE_H,
 }: WorkflowEdgeProps) {
-  const { d } = connect(from, to, width, height),
+  const c = connect(from, to, width, height),
     s = STATUS[status];
   return (
-    <g fill="none">
-      <path
-        d={d}
-        strokeWidth={selected ? 2.5 : 1.75}
-        className={cn(
-          'transition-[stroke] duration-(--g-duration-slow)',
-          selected ? 'stroke-g-accent' : status === 'idle' ? 'stroke-g-line-strong' : TONE[s.tone].stroke,
-        )}
-        strokeOpacity={status === 'success' && !selected ? 0.55 : 1}
-        strokeDasharray={status === 'cancelled' ? '3 5' : undefined}
-        markerEnd="url(#g-arrow)"
-      />
-      {s.live && <path d={d} strokeWidth="4.5" strokeLinecap="round" strokeDasharray="0.1 13.9" className={cn('animate-g-beads', TONE[s.tone].stroke)} />}
-    </g>
+    <Tether
+      line={c}
+      className={selected ? 'text-g-accent' : status === 'idle' ? 'text-g-faint' : TONE[s.tone].text}
+      quiet={status === 'idle' && !selected}
+      broken={status === 'cancelled'}
+      live={!!s.live}
+    />
   );
 }
 const edgeStatus = (e: WorkflowEdgeData, by: Map<string, WorkflowNodeData>): AgentStatus => {
@@ -460,7 +454,7 @@ export function AgentWorkflow({
     return (
       <div
         className={cn(
-          'grid min-h-40 place-items-center rounded-g-lg border border-g-line bg-g-surface p-6 text-g-body-sm text-g-muted',
+          'grid min-h-40 place-items-center g-plate p-6 text-g-body-sm text-g-muted',
           className,
         )}
       >
@@ -470,9 +464,9 @@ export function AgentWorkflow({
   return (
     <section
       aria-label={label}
-      className={cn('flex min-w-0 flex-col overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel min-w-0', className)}
     >
-      <header className="flex flex-wrap items-center gap-2 border-b border-g-line px-3 py-2">
+      <header className="flex flex-wrap items-center gap-2 py-1 pr-1 pl-2">
         <h3 className="min-w-0 flex-1 basis-32 truncate pl-1 text-g-label text-g-ink">{label}</h3>
         {toolbar}
         <Segmented

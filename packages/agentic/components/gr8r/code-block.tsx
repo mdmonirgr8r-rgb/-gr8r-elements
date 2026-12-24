@@ -85,8 +85,8 @@ export function CodeBlock({
   const { copy, copied, failed } = useCopy(),
     [wrap, setWrap] = useState(startWrap);
   return (
-    <figure className={cn('min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}>
-      <figcaption className="flex min-h-10 items-center gap-1 border-b border-g-line bg-g-raised pr-1.5 pl-4">
+    <figure className={cn('g-panel min-w-0', className)}>
+      <figcaption className="flex min-h-8 items-center gap-1 pr-0.5 pl-3">
         <span className="min-w-0 flex-1 truncate font-g-mono text-g-data text-g-muted">{title ?? lang}</span>
         {actions}
         <IconButton
@@ -155,9 +155,9 @@ export function CopyCommand({ command, managers = false, className }: CopyComman
     [m, setM] = useState<keyof typeof MANAGER>('npm'),
     text = managers ? command.replace(/^npx\b/, MANAGER[m]) : command;
   return (
-    <div className={cn('min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}>
+    <div className={cn('g-panel min-w-0', className)}>
       {managers && (
-        <div className="border-b border-g-line bg-g-raised px-2 py-1.5">
+        <div data-bar className="px-0.5 py-0.5">
           <Segmented
             size="sm"
             label="Package manager"

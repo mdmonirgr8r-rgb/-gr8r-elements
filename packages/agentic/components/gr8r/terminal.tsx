@@ -35,9 +35,9 @@ export function Terminal({
   return (
     <section
       aria-label={title}
-      className={cn('min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel min-w-0', className)}
     >
-      <header className="flex min-h-10 items-center gap-2 border-b border-g-line bg-g-raised pr-1.5 pl-4">
+      <header className="flex min-h-8 items-center gap-2 pr-0.5 pl-3">
         {status && <StatusGlyph status={status} size="sm" label={STATUS[status].label} />}
         <span className="min-w-0 flex-1 truncate text-g-label text-g-ink">{title}</span>
         {exitCode !== undefined && (

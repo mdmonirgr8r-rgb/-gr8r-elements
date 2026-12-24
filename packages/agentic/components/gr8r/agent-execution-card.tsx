@@ -76,10 +76,9 @@ export function AgentExecutionCard({
   return (
     <article
       aria-label={title}
-      className={cn('@container min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel @container min-w-0', className)}
     >
-      <div className="p-4">
-        <div className="flex items-start gap-3">
+      <header className="flex items-center gap-3 px-2 py-1.5">
           <AgentAvatar agent={agent} size={36} decorative />
           <div className="min-w-0 flex-1">
             <p className="text-g-caption break-words text-g-muted">{agent.name}</p>
@@ -88,8 +87,9 @@ export function AgentExecutionCard({
           <div className="flex shrink-0 items-center">
             <Controls status={status} {...act} />
           </div>
-        </div>
-        <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1" aria-live="polite">
+      </header>
+      <div className="p-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1" aria-live="polite">
           <AgentStatus status={status} />
           {now && live && <span className="min-w-0 truncate text-g-body-sm text-g-muted">{now}</span>}
           {time !== undefined && (
@@ -110,7 +110,7 @@ export function AgentExecutionCard({
         )}
       </div>
       {!!facts?.length && (
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-g-line px-4 py-3 @md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 px-4 py-3 @md:grid-cols-4">
           {facts.map((f) => (
             <div key={f.label} className="min-w-0">
               <dt className="text-g-caption text-g-muted">{f.label}</dt>
@@ -122,7 +122,7 @@ export function AgentExecutionCard({
       {steps.length > 0 && (
         <Collapsible
           defaultOpen={defaultOpen}
-          className="border-t border-g-line px-4 py-2.5"
+          className="px-4 py-2.5"
           summary={
             <span className="text-g-body-sm text-g-muted">
               {done} of {steps.length} steps
@@ -172,7 +172,7 @@ export function CompactExecutionCard({
   return (
     <article
       aria-label={title}
-      className={cn('flex min-w-0 items-center gap-1 rounded-g-lg border border-g-line bg-g-surface p-2.5', className)}
+      className={cn('flex min-w-0 items-center gap-1 g-plate p-2.5', className)}
     >
       {onOpen ? (
         <button

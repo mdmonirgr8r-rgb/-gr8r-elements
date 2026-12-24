@@ -5,7 +5,7 @@ import { NOTES as BASE, type Note } from './notes';
 import { MORE } from './notes-more';
 import { PRODUCT } from './product';
 
-export const VERSION = '2.2.0';
+export const VERSION = '3.0.0';
 export const CATEGORIES = {
   agents: 'Agent orchestration', conversation: 'Conversation', approvals: 'Human in the loop', reasoning: 'Reasoning and decisions', memory: 'Memory and context', models: 'Models and inference',
   tools: 'Tools and integrations', workflow: 'Workflow and automation', analytics: 'Analytics', core: 'Core UI', security: 'Security and trust',

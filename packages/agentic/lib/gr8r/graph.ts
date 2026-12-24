@@ -120,7 +120,7 @@ export function bounds(pos: ReadonlyMap<string, Point>, w = NODE_W, h = NODE_H) 
   return { x, y, width: Math.max(...p.map((q) => q.x)) + w - x, height: Math.max(...p.map((q) => q.y)) + h - y };
 }
 /** A curve from the edge of one box to the edge of another, leaving on the side that faces the target. */
-export function connect(a: Point, b: Point, w = NODE_W, h = NODE_H): { d: string; mid: Point } {
+export function connect(a: Point, b: Point, w = NODE_W, h = NODE_H): { d: string; mid: Point; /** Where it leaves and where it arrives. */ p: Point; q: Point; /** The way it runs. */ side: boolean; sign: number } {
   const dx = b.x - a.x,
     dy = b.y - a.y,
     side = Math.abs(dx) >= w * 0.9 || Math.abs(dx) > Math.abs(dy) * 2,
@@ -133,6 +133,10 @@ export function connect(a: Point, b: Point, w = NODE_W, h = NODE_H): { d: string
       ? `M${p.x} ${p.y}C${p.x + k} ${p.y} ${q.x - k} ${q.y} ${q.x} ${q.y}`
       : `M${p.x} ${p.y}C${p.x} ${p.y + k} ${q.x} ${q.y - k} ${q.x} ${q.y}`,
     mid: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 },
+    p,
+    q,
+    side,
+    sign: s,
   };
 }
 /** Would this edge close a loop? */

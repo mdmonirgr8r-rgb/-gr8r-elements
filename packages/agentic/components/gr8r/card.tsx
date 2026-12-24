@@ -21,29 +21,22 @@ export function Card({
   children,
   ...rest
 }: CardProps) {
+  const head = !!(title || actions);
+  /* Without words above or below it is one plate. With them the plate stands in a tray. */
+  if (!head && !footer) return <As className={cn('g-plate @container overflow-hidden text-g-ink', !flush && 'p-4', className)} {...rest}>{children}</As>;
   return (
-    <As
-      className={cn(
-        '@container min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface text-g-ink',
-        className,
-      )}
-      {...rest}
-    >
-      {(title || actions) && (
-        <header
-          className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3', flush && 'border-b border-g-line')}
-        >
+    <As className={cn('g-panel text-g-ink', className)} {...rest}>
+      {head && (
+        <header className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2 py-1.5 pr-1.5 pl-3">
           <div className="min-w-0 flex-1">
-            {title && <h3 className="text-g-h6 break-words">{title}</h3>}
-            {description && <p className="mt-0.5 text-g-caption text-g-muted">{description}</p>}
+            {title && <h3 className="text-g-label break-words">{title}</h3>}
+            {description && <p className="text-g-caption text-g-muted">{description}</p>}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
+          {actions && <div className="flex max-w-full flex-wrap items-center gap-1.5">{actions}</div>}
         </header>
       )}
-      <div className={cn('min-w-0', !flush && (title || actions ? 'px-4 pb-4' : 'p-4'))}>{children}</div>
-      {footer && (
-        <footer className="border-t border-g-line bg-g-raised px-4 py-2.5 text-g-caption text-g-muted">{footer}</footer>
-      )}
+      <div className={cn('@container min-w-0 overflow-hidden', !flush && 'p-4')}>{children}</div>
+      {footer && <footer className="px-3 py-1.5 text-g-caption text-g-muted">{footer}</footer>}
     </As>
   );
 }

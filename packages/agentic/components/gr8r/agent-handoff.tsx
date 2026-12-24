@@ -35,7 +35,7 @@ export function AgentHandoff({ from, to, reason, context, state = 'done', classN
     <div
       role="group"
       aria-label={`Handoff from ${from.name} to ${to.name}, ${{ pending: 'not started', moving: 'in progress', done: 'done' }[state]}`}
-      className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}
+      className={cn('@container min-w-0 g-plate p-4', className)}
     >
       <div className="grid items-center gap-2 @sm:grid-cols-[minmax(0,auto)_minmax(40px,1fr)_minmax(0,auto)] @sm:gap-4">
         {side(from, state !== 'done')}

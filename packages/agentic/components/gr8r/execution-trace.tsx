@@ -61,9 +61,9 @@ export function ExecutionTrace({ spans, title = 'Trace', onSelect, className }: 
   return (
     <section
       aria-label={title}
-      className={cn('@container min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel @container min-w-0', className)}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-g-line bg-g-raised px-4 py-2">
+      <header className="flex items-center justify-between gap-3 px-3 py-1.5">
         <h4 className="min-w-0 truncate text-g-label text-g-ink">{title}</h4>
         <span className="shrink-0 font-g-mono text-g-data text-g-muted tabular-nums">{formatDuration(total)}</span>
       </header>

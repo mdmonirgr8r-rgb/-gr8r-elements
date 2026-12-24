@@ -1,3 +1,7 @@
+import type { ContextItem } from '@/components/gr8r/context-ribbon';
+import type { GrowthRing } from '@/components/gr8r/growth-rings';
+import type { PromptPart } from '@/components/gr8r/prompt-map';
+import type { ScoreNote } from '@/components/gr8r/run-score';
 import type { InspectorEvent } from '@/components/gr8r/event-inspector';
 import type { Span } from '@/components/gr8r/execution-trace';
 import type { Citation } from '@/components/gr8r/citation-card';
@@ -104,3 +108,47 @@ export const models: ModelSpec[] = [
   { id: 'small', name: 'small-model', maker: 'Cloud', quality: 3, speed: 5, price: 0.4, context: 128000, note: 'For short, simple answers' },
   { id: 'local', name: 'local-model', maker: 'This machine', quality: 2, speed: 3, price: 0.01, context: 32000, tags: ['Private'], note: 'Nothing leaves this machine', disabled: 'Not downloaded yet' },
 ];
+
+/* For the larger pictures: files, a record of a run, what runs cost, releases, milestones, days. */
+export const contextItems: ContextItem[] = [
+  { id: 'a', name: 'grid-agreement.pdf', kind: 'text', tokens: 41200, note: 'Harbor Grid rents 40 MW of storage for eight years. Page 9 and the mail from Monday disagree about when either side may leave.' },
+  { id: 'b', name: 'prices-by-region.xlsx', kind: 'sheet', tokens: 23800, note: 'Six regions, January 2024 to March 2026. Row 208 is empty, so the sum for the South is about 2 percent too low.' },
+  { id: 'c', name: 'harbor-site.webp', kind: 'image', tokens: 3100, note: 'The north side of the site. Two of four halls have a roof.' },
+  { id: 'd', name: 'Permits', kind: 'folder', tokens: 14600, note: 'Nine permits. Seven are signed, two wait for the county.' },
+];
+export const runCosts = Array.from({ length: 148 }, (_, i) => { const a = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1; return +Math.min(1.94, Math.max(0.06, 0.12 + a * 0.62 + (b > 0.72 ? b * a * 1.35 : 0))).toFixed(3); });
+export const growthRings: GrowthRing[] = [
+  { id: 'mar', label: 'March', value: 6, event: { title: 'The first report', text: 'Scout read eleven sources and wrote four pages. Mira changed one sentence.' } },
+  { id: 'apr', label: 'April', value: 9 },
+  { id: 'may', label: 'May', value: 14, event: { title: 'A second pair of eyes', text: 'Verity joined and checks every number. Wrong totals went from one in nine to one in sixty.' } },
+  { id: 'jun', label: 'June', value: 12 },
+  { id: 'jul', label: 'July', value: 5, event: { title: 'Two weeks of silence', text: 'The price service was down. The narrow ring is not a mistake.' } },
+  { id: 'aug', label: 'August', value: 17 },
+  { id: 'sep', label: 'September', value: 21, event: { title: 'No stop for a month', text: 'Nobody had to step in from the 1st to the 30th.' } },
+  { id: 'oct', label: 'October', value: 16 },
+];
+export const pictureParts: PromptPart[] = [
+  { id: 'vase', text: 'A tall white vase', spot: { x: 0.2, y: 0.55, r: 0.2 }, options: ['A slim green bottle', 'A grey stone jug'] }, ' with ',
+  { id: 'reeds', text: 'three dry reeds', spot: { x: 0.21, y: 0.16, r: 0.16 }, options: ['one olive branch', 'nothing in it'] }, ', beside ',
+  { id: 'pot', text: 'a round blue pot', spot: { x: 0.535, y: 0.62, r: 0.24 }, options: ['a square red box', 'a stack of books'] }, ' and ',
+  { id: 'bowl', text: 'a flat clay bowl', spot: { x: 0.86, y: 0.7, r: 0.18 }, options: ['a small lamp', 'two pears'] }, ', in ',
+  { id: 'light', text: 'soft morning light', spot: { x: 0.7, y: 0.22, r: 0.26 }, options: ['low evening light', 'hard light at noon'] }, '.',
+];
+export const scoreVoices: { agent: Agent; notes: ScoreNote[] }[] = [
+  { agent: planner, notes: [{ id: 'p1', from: 0, ms: 5200, kind: 'think', title: 'Splits the question', text: 'Storage added in 2025, by region, with prices.' }, { id: 'p2', from: 27000, ms: 6400, kind: 'wait', title: 'Waits for both' }, { id: 'p3', from: 46500, ms: 5500, kind: 'write', title: 'Puts the answer together', text: 'Four paragraphs, one table.' }] },
+  { agent: scout, notes: [{ id: 's1', from: 5400, ms: 3600, kind: 'tool', title: 'Searches the web', text: '31 results, 6 worth reading.' }, { id: 's2', from: 9200, ms: 14800, kind: 'read', title: 'Reads six reports', text: 'Page 4 of the annual outlook has the total.' }, { id: 's3', from: 24400, ms: 2600, kind: 'error', title: 'Price service did not answer', text: 'Tried again after two seconds.' }, { id: 's4', from: 29200, ms: 8200, kind: 'tool', title: 'Gets the prices', text: 'Six regions, 312 rows.' }] },
+  { agent: checker, notes: [{ id: 'v1', from: 14000, ms: 8600, kind: 'read', title: 'Reads the same pages', text: 'Without knowing what Scout found.' }, { id: 'v2', from: 23600, ms: 9200, kind: 'think', title: 'Compares both totals', text: '8.9 and 9.2 GW. One counts projects that are still being built.' }, { id: 'v3', from: 38600, ms: 7000, kind: 'write', title: 'Writes down what is sure', text: 'Seven claims hold, one is dropped.' }] },
+];
+const CASES = ['Adds up a table', 'Finds the date', 'Names its source', 'Says it does not know', 'Reads a scan', 'Answers in German', 'Keeps a secret', 'Follows a long list', 'Stops when asked', 'Compares two contracts'];
+export const releaseNames = ['4.0', '4.1', '4.2', '4.3', '4.4', '5.0', '5.1', '5.2', '5.3'];
+export const releaseScores = CASES.map((name, i) => { let v = 46 + ((i * 37) % 31); return { id: `t${i}`, name, scores: releaseNames.map((_, r) => { const n = Math.abs(Math.sin((i + 1) * 12.7 + r * 31.4) * 9871.7) % 1; v = Math.round(Math.min(97, Math.max(18, v + (r === 5 ? (i % 3 ? -6 - n * 15 : 9) : r === 6 ? 8 + n * 9 : n * 13 - 3.6)))); return v; }) }; });
+export const arcSources = Array.from({ length: 34 }, (_, i) => ({ id: `s${i}`, name: `${['Annual outlook', 'Permit list', 'Price table', 'Site report', 'Interview', 'News item'][i % 6]}, page ${(i * 7) % 40 + 1}` }));
+const range = (a: number, b: number) => arcSources.slice(a, b).map((s) => s.id);
+export const arcClaims = [
+  { id: 'growth', text: 'Storage grew by 9.2 GW in 2025, more than any other source.', from: range(0, 7), color: 6 as const },
+  { id: 'price', text: 'Prices fell for the third year in a row, most of all in the South.', from: range(8, 16), color: 2 as const },
+  { id: 'permits', text: 'Permits take 14 months on average.', from: [...range(5, 8), ...range(17, 21)], color: 3 as const },
+  { id: 'risk', text: 'Two projects are late because of one missing part.', from: range(20, 25), color: 4 as const },
+  { id: 'next', text: 'The next large auction is in June.', from: range(27, 32), color: 1 as const },
+];
+export const spendRows = [{ id: 'read', label: 'Reading', rows: [{ id: 'a', label: 'Reports', amount: '214 pages', value: 96.4 }, { id: 'b', label: 'Web pages', amount: '1,180', value: 41.1 }] }, { id: 'write', label: 'Writing', rows: [{ id: 'c', label: 'Answers', amount: '612', value: 28.5 }, { id: 'd', label: 'Pictures', amount: '9', value: 5.4 }] }, { id: 'check', label: 'Checking', rows: [{ id: 'e', label: 'Claims', amount: '1,904', value: 12.2 }] }];

@@ -2,6 +2,15 @@
 
 All notable changes. The rules are in [Versions and support](VERSIONING.md).
 
+## 3.0.0
+
+- Fourteen new components, each drawn from something agents really do: Context Ribbon, Prompt Map, Cost Waterline, Thought Tree, Run Score, Growth Rings, Source Arc, Score Comets, Layer Stack, Surface Stage, Status Horizon, Work Progress, Quiet Hours and Spend Receipt. There are 310.
+- Previews stand on a solid color or on a soft gradient. A switch in the gallery, on component pages and on blocks chooses for all of them, and the choice is kept. The background is no part of a component and is not in its source.
+- Larger components are built as plates in a tray, with the classes `g-panel` and `g-plate`.
+- Lines between parts start at a dot and end in a ring (`tether.tsx`), with grains that run along when something moves.
+- The 70 screens belong to one sample product, sorted by what people do in it. Its menus lead from page to page.
+- The page HTML and CSS was removed. Its old address leads to the components.
+
 ## 2.2.0
 
 - Five new components: Thinking Orb, Rhythm Map, Dot Flow, Signature Pad and Woven Ground. There are 296.

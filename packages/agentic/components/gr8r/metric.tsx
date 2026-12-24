@@ -80,7 +80,7 @@ export function MetricCard({
 }: MetricCardProps) {
   const good = change === undefined || Math.abs(change) < 0.0005 ? null : change > 0 !== lessIsBetter;
   return (
-    <div className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}>
+    <div className={cn('@container min-w-0 g-plate p-4', className)}>
       <p className="text-g-body-sm break-words text-g-muted">{label}</p>
       {loading ? (
         <div
@@ -136,7 +136,7 @@ export function KpiCard({
 }: KpiCardProps) {
   const ok = lessIsBetter ? value <= target : value >= target;
   return (
-    <div className={cn('min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}>
+    <div className={cn('min-w-0 g-plate p-4', className)}>
       <div className="flex items-start justify-between gap-3">
         <p className="min-w-0 text-g-body-sm break-words text-g-muted">{label}</p>
         <span

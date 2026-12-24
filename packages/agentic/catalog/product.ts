@@ -1,6 +1,8 @@
 import type { Category } from './index';
 export const PRODUCT: Partial<Record<Category, string>> = {
   conversation: `
+context-ribbon|Context Ribbon|signature|context-ribbon|ContextRibbon|A message that shows what the model has to hold. Every file is a piece of the ribbon, as long as it is heavy.|attachments,upload,tokens|i|memory|3.0.0
+prompt-map|Prompt Map|signature|prompt-map|PromptMap|A picture and its sentence. Rest on words to see where they ended up, change one, and only that is drawn again.|image generation,inpainting|i|models|3.0.0
 agent-response|Agent Response|execution|agent-response|AgentResponse|A complete answer: reasoning, work, text, sources and actions.||i|
 chat-interface|AI Chat Interface|conversation|chat|ChatInterface|A whole conversation. It follows new text until you scroll up, and it does not know who answers.||i|
 user-message|User Message|conversation|chat|UserMessage|What a person wrote, with files.||s|
@@ -30,6 +32,7 @@ prompt-history|Prompt History|dialogue-more|ai-answer|PromptHistory|What you ask
 prompt-library|Prompt Library|dialogue-more|ai-answer|PromptLibrary|Prompts to start from, with fields for the open words.|templates|i||2.0.0
 `,
   approvals: `
+cost-waterline|Cost Waterline|signature|cost-waterline|CostWaterline|Past runs as a coast. Pull the water to a limit and see which runs would have stopped.|budget,spending limit|i|analytics|3.0.0
 signature-pad|Signature Pad|dialogue-more|signature-pad|SignaturePad|Sign by hand or by name. A line that is erased turns to dust, melts or runs back.|sign,consent|i|security|2.2.0
 approval-card|Approval Card|review|approval|ApprovalCard|An agent asks before it acts, with the exact facts that are approved.||i|
 permission-request|Permission Request|review|approval|PermissionRequest|Access to something: once, always or not. Says what it does not include.||i|security
@@ -60,6 +63,7 @@ memory-panel|Memory Panel|reasoning|memory|MemoryPanel|What an agent remembers a
 source-map|Source Map|reasoning|memory|SourceMap|Which part of a result rests on which source.|provenance,lineage|i||2.0.0
 `,
   models: `
+thought-tree|Thought Tree|signature|thought-tree|ThoughtTree|How hard a model should think, as a tree that grows with the effort.|reasoning effort,slider|i|reasoning|3.0.0
 agent-model-indicator|Agent Model Indicator|identity|agent-status|AgentModelIndicator|The model behind an agent and how full its context is.||s|agents
 model-comparison|Model Comparison|charts|agent-analytics|ModelComparison|Your own measurements, model by model.||i|analytics
 fallback-chain|Fallback Chain|reasoning|model-tools|FallbackChain|Which model was asked first, and who answered when it could not.|retry|s||2.0.0
@@ -102,6 +106,9 @@ tool-call-lens|Tool Call Lens|workflow-more|tool-access|ToolCallLens|Many tool c
 tool-calls-network|Tool Calls Network|workflow-more|tool-access|ToolCallsNetwork|Which agents call which tools, and how often.|graph|i||2.0.0
 `,
   workflow: `
+run-score|Run Score|signature|run-score|RunScore|A run written down like music. Every agent has its lines, and a needle plays it back.|run details,trace,replay|i|agents|3.0.0
+layer-stack|Layer Stack|signature|layer-stack|LayerStack|How a system works, taken apart into sheets. What gets through rises to the next one.|pipeline,infrastructure|i||3.0.0
+surface-stage|Surface Stage|signature|surface-stage|SurfaceStage|Where an agent meets people. One conversation changes its form with the place.|channel,deploy|i|conversation|3.0.0
 agent-workflow|Flow Builder|orchestration|agent-workflow|AgentWorkflow|A canvas for steps: pan, zoom, pinch, select, move and connect, also with the keyboard. A list on phones.|Agent Workflow|i|agents
 workflow-node|Workflow Node|orchestration|agent-workflow|WorkflowNode|One step, on a canvas or on its own.||s|
 workflow-edge|Workflow Edge|orchestration|agent-workflow|WorkflowEdge|The line between two steps. It moves while work passes along.||a|
@@ -131,6 +138,9 @@ scheduled-runs|Scheduled Runs|workflow-more|run-time|ScheduledRuns|What starts b
 workflow-run-timeline|Workflow Run Timeline|workflow-more|run-time|WorkflowRunTimeline|The last runs of one workflow, so an unusual one is seen at once.|history|i|analytics|2.0.0
 `,
   analytics: `
+score-comets|Score Comets|signature|score-comets|ScoreComets|Every test is a comet: the head is its score now, the tail shows where it came from.|evals,regression|i||3.0.0
+source-arc|Source Arc|signature|source-arc|SourceArc|Each sentence of an answer reaches for its sources on an arc.|lineage,provenance|i|memory|3.0.0
+spend-receipt|Spend Receipt|signature|spend-receipt|SpendReceipt|What work cost, printed like a receipt that can be folded.|cost,bill|i||3.0.0
 rhythm-map|Rhythm Map|analytics-more|rhythm-map|RhythmMap|A week by the hour that builds itself out of dust: as a grid, a clock or hills.|heatmap,best time|a||2.2.0
 dot-flow|Dot Flow|analytics-more|dot-flow|DotFlow|What flows from where to where. Streams of dots that are as wide as their amount.|sankey,stream|a|workflow|2.2.0
 metric-card|Metric Card|charts|metric|MetricCard,NumberRoll|A number, how it changed, and its course.||a|

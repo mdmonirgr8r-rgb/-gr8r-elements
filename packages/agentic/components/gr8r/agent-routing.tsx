@@ -20,7 +20,7 @@ export function AgentRouting({ request, candidates, chosen, className }: AgentRo
   return (
     <section
       aria-label="Routing"
-      className={cn('min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}
+      className={cn('min-w-0 g-plate p-4', className)}
     >
       <p className="text-g-caption text-g-muted">Request</p>
       <p className="mt-0.5 text-g-body break-words text-g-ink">{request}</p>
@@ -73,7 +73,7 @@ export function AgentDependencies({ items, label = 'Dependencies', className }: 
   return (
     <ul
       aria-label={label}
-      className={cn('min-w-0 divide-y divide-g-line rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('min-w-0 divide-y divide-g-line g-plate', className)}
     >
       {items.map((i) => {
         const open = (i.needs ?? []).filter((n) => by.get(n)?.status !== 'success'),
@@ -111,7 +111,7 @@ export function AgentCollaboration({ goal, members, shared, className }: AgentCo
   return (
     <section
       aria-label={goal}
-      className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}
+      className={cn('@container min-w-0 g-plate p-4', className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="min-w-0 flex-1 basis-48 text-g-h6 break-words text-g-ink">{goal}</h3>

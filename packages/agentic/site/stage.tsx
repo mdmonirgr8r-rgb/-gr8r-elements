@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { entries } from '@/catalog';
-import { Weave, type WeaveFlow, type WeaveTone } from '@/components/gr8r/weave';
-import { seedOf } from '@/lib/gr8r/canvas';
+import { random, seedOf } from '@/lib/gr8r/canvas';
 import { ErrorState } from '@/components/gr8r/empty-state';
 import { ErrorBoundary } from '@/components/gr8r/error-boundary';
 import { defaults, type AnyValues, type Demo } from '@/demos/kit';
@@ -21,14 +20,15 @@ export function Live({ demo, values }: { demo: Demo; values?: AnyValues }) {
 function Run({ render, values }: { render: Demo['render']; values: AnyValues }) {
   return <>{render(values)}</>;
 }
-export interface StageMessage { type: 'gr8r-set'; values?: AnyValues; theme?: 'light' | 'dark'; look?: Look; still?: boolean; paused?: boolean; speed?: number; replay?: number; ground?: boolean }
+export interface StageMessage { type: 'gr8r-set'; values?: AnyValues; theme?: 'light' | 'dark'; look?: Look; still?: boolean; paused?: boolean; speed?: number; replay?: number; ground?: Backdrop; glow?: boolean }
 /** The page inside the preview frame. It has a real window size, so media queries behave as on the device. */
-export function Stage({ id, module, start, theme, look: firstLook = 'clean', still, open, woven }: { id: string; module: string; start: AnyValues; theme?: string; look?: Look; still?: boolean; /** Opens what waits behind the first button, for pictures of menus and dialogs. */ open?: boolean; /** Shows the woven ground. */ woven?: boolean }) {
+export function Stage({ id, module, start, theme, look: firstLook = 'clean', still, open, backdrop = 'solid', glow: firstGlow = false }: { id: string; module: string; start: AnyValues; theme?: string; look?: Look; still?: boolean; /** Opens what waits behind the first button, for pictures of menus and dialogs. */ open?: boolean; /** What stands behind the component. */ backdrop?: Backdrop; glow?: boolean }) {
   const { demo, failed, retry } = useDemo(id, module),
     [values, set] = useState(start),
     [look, setLook] = useState<Look>(firstLook),
     [turn, setTurn] = useState(0),
-    [ground, setGround] = useState(!!woven),
+    [ground, setGround] = useState(backdrop),
+    [glow, setGlow] = useState(firstGlow),
     box = useRef<HTMLDivElement>(null);
   /* What the component needs with the space around it. The ground itself fills the whole window. */
   const inner = useRef<HTMLDivElement>(null), height = () => { const b = box.current!, i = inner.current; if (!i) return b.scrollHeight; const s = getComputedStyle(b); return Math.ceil(i.scrollHeight + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)); };
@@ -43,7 +43,8 @@ export function Stage({ id, module, start, theme, look: firstLook = 'clean', sti
       if (m.values) set(m.values);
       if (m.theme) dark(m.theme);
       if (m.look) setLook(m.look);
-      if (m.ground !== undefined) setGround(m.ground);
+      if (m.ground) setGround(m.ground);
+      if (m.glow !== undefined) setGlow(m.glow);
       if (m.replay !== undefined) setTurn(m.replay);
       root.classList.toggle('still', !!m.still);
       root.classList.toggle('paused', !!m.paused);
@@ -80,8 +81,8 @@ export function Stage({ id, module, start, theme, look: firstLook = 'clean', sti
   }, [demo, open, id]);
   const width = demo?.width ? { width: demo.width, maxWidth: '100%' } : { maxWidth: '100%' };
   return (
-    <div ref={box} data-g-style={look} data-ready={demo ? '' : undefined} className={demo?.bleed ? 'min-h-dvh bg-g-bg font-g-sans text-[16px] text-g-ink' : `relative flex min-h-dvh items-center justify-center p-4 font-g-sans text-[16px] text-g-ink sm:p-10 ${look === 'classic' ? 'bg-g-sunken' : 'bg-g-raised'}`}>
-      {ground && demo && !demo.bleed && <Ground id={id} moving={!still} />}
+    <div ref={box} data-g-style={look} data-ready={demo ? '' : undefined} className={demo?.bleed ? 'min-h-dvh bg-g-bg font-g-sans text-[16px] text-g-ink' : `relative flex min-h-dvh items-center justify-center p-4 font-g-sans text-[16px] text-g-ink sm:p-10`}>
+      {!demo?.bleed && <Ground id={id} mode={ground} glow={glow} moving={!still} />}
       {failed && <ErrorState message="This preview did not load. Check the connection." onRetry={retry} />}
       {demo && (demo.bleed ? <Live key={turn} demo={demo} values={values} /> : (
         <div ref={inner} className="relative flex w-full min-w-0 justify-center">
@@ -103,9 +104,19 @@ export function Framed({ demo, children }: { demo: Demo; children: React.ReactNo
   const tray = demo.width && demo.width >= 360 && !demo.bare && !plate;
   return <div ref={box} className={tray ? 'g-tray' : plate === 'thin' ? 'rounded-g-lg bg-g-surface' : plate ? 'rounded-g-xl border border-g-line bg-g-surface p-3 shadow-g-1 sm:p-5' : 'min-w-0'}>{children}</div>;
 }
-const TONES: Record<string, readonly WeaveTone[]> = { agents: ['dusk', 'sea'], conversation: ['rose', 'dusk'], approvals: ['ember', 'rose'], reasoning: ['dusk', 'ember'], memory: ['moss', 'sea'], models: ['sea', 'dusk'], tools: ['slate', 'sea'], workflow: ['sea', 'moss'], analytics: ['dusk', 'ember', 'rose'], core: ['slate', 'rose', 'sea', 'moss', 'ember'], security: ['moss', 'ember'] }, FLOWS: readonly WeaveFlow[] = ['grass', 'waves', 'swirl', 'dunes', 'rain'], KIND = new Map(entries.map((e) => [e.id, e.category]));
-/** Every component has a ground of its own: the color says the category, the weave is drawn from its name. */
-export function Ground({ id, moving = false }: { id: string; moving?: boolean }) {
-  const s = seedOf(id), t = TONES[KIND.get(id) ?? 'core'] ?? TONES.core;
-  return <Weave seed={id} tone={t[Math.floor(s * 997) % t.length]} flow={FLOWS[Math.floor(s * 7919) % FLOWS.length]} moving={moving} strength={0.9} className="animate-g-in opacity-80 dark:opacity-90" />;
+const n = (k: number) => `var(--g-aura-${k})`, KIND = new Map(entries.map((e) => [e.id, e.category]));
+/** Three colors for each area. The first carries the picture, the others answer it. */
+const LIGHTS: Record<string, readonly (readonly [number, number, number])[]> = { agents: [[4, 5, 3], [5, 4, 7]], conversation: [[3, 4, 2], [2, 3, 5]], approvals: [[2, 3, 8], [2, 8, 5]], reasoning: [[4, 2, 5], [5, 4, 3]], memory: [[7, 5, 8], [7, 8, 4]], models: [[5, 7, 4], [5, 4, 2]], tools: [[5, 7, 2], [2, 5, 4]], workflow: [[7, 5, 4], [5, 7, 2]], analytics: [[4, 3, 2], [2, 4, 5]], core: [[5, 4, 2], [3, 2, 4], [7, 8, 5]], security: [[7, 8, 2], [8, 7, 5]] };
+export type Backdrop = 'solid' | 'gradient';
+/** The space behind a component. It is no part of the component and never comes with its source. */
+export function Ground({ id, mode, glow = false, moving = false }: { id: string; mode: Backdrop; /** Light around the component. Only with a gradient. */ glow?: boolean; moving?: boolean }) {
+  if (mode === 'solid') return <span aria-hidden data-mode="solid" className="g-canvas" />;
+  const f = random(seedOf(id)), l = LIGHTS[KIND.get(id) ?? ''] ?? Object.values(LIGHTS).flat(), [a, b, c] = l[Math.floor(f() * l.length)], at = (from: number, to: number) => Math.round(from + f() * (to - from)), flip = f() > 0.5,
+    spot = (w: number, h: number, x: number, y: number, color: number, much: number) => `radial-gradient(${w}% ${h}% at ${flip ? 100 - x : x}% ${y}% in oklab, color-mix(in oklab, ${n(color)} ${much}%, transparent), transparent 100%)`;
+  return (
+    <span aria-hidden data-mode="gradient" data-moving={moving} className="g-canvas">
+      <span className="g-sky" style={{ backgroundImage: [spot(at(38, 52), at(42, 58), at(14, 30), at(70, 90), b, 74), spot(at(40, 56), at(46, 60), at(72, 90), at(14, 34), c, 70), spot(at(80, 100), at(70, 95), at(30, 60), at(0, 24), a, 62), `linear-gradient(${at(120, 200)}deg in oklab, color-mix(in oklab, ${n(a)} 40%, var(--g-canvas)), color-mix(in oklab, ${n(b)} 30%, var(--g-canvas)))`].join(', ') }} />
+      {glow && <span className="g-glow" style={{ background: `linear-gradient(${at(90, 160)}deg in oklab, ${n(a)}, ${n(c)})` }} />}
+    </span>
+  );
 }

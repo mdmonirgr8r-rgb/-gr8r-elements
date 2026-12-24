@@ -61,7 +61,7 @@ export function AgentProfile({ agent, stats, actions, className }: AgentProfileP
   return (
     <article
       aria-label={agent.name}
-      className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface p-5', className)}
+      className={cn('@container min-w-0 g-plate p-5', className)}
     >
       <div className="flex flex-col gap-4 @md:flex-row @md:items-start">
         <AgentAvatar agent={agent} status={agent.status} size={56} decorative />
@@ -114,7 +114,7 @@ export interface AgentAssignmentProps {
 /** Who works on what, and who asked for it. */
 export function AgentAssignment({ task, agent, by, due, status = agent.status, className }: AgentAssignmentProps) {
   return (
-    <div className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}>
+    <div className={cn('@container min-w-0 g-plate p-4', className)}>
       <p className="text-g-h6 break-words text-g-ink">{task}</p>
       <div className="mt-3 flex flex-col gap-2.5 @sm:flex-row @sm:items-center @sm:gap-3">
         {by && (

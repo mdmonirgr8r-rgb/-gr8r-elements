@@ -33,7 +33,7 @@ export function EventInspector({ events, title = 'Events', timeZone, height = 36
   return (
     <section
       aria-label={title}
-      className={cn('@container min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('@container min-w-0 overflow-hidden g-plate', className)}
     >
       <div className="@xl:grid @xl:grid-cols-[minmax(200px,2fr)_3fr]">
         <ul

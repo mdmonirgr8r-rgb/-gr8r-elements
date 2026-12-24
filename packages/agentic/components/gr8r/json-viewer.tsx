@@ -186,9 +186,9 @@ export function JsonViewer({
   return (
     <section
       aria-label={title}
-      className={cn('@container min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel @container min-w-0', className)}
     >
-      <header className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 border-b border-g-line bg-g-raised py-1 pr-1.5 pl-4">
+      <header className="flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1 pr-0.5 pl-3">
         <h4 className="min-w-0 flex-1 truncate text-g-label text-g-ink">{title}</h4>
         {searchable && (
           <input

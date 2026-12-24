@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AppShell, type AppShellProps } from '@/components/gr8r/app-shell';
 import type { NavGroup } from '@/components/gr8r/navigation';
 import { ProfileMenu } from '@/components/gr8r/overlays';
+import { LiveNow } from '@/screens/parts';
 
 /* One sample product for all example screens, so that its menu leads to real pages. */
 export const NAV: NavGroup[] = [
@@ -18,5 +19,5 @@ export function Account({ compact }: { compact?: boolean }) {
 }
 /** The frame of the sample product. */
 export function App({ at, children, ...p }: Partial<Omit<AppShellProps, 'current' | 'children'>> & { at: string; children: ReactNode }) {
-  return <AppShell brand={<Brand />} groups={NAV} footer={<Account />} current={`/preview/${at}`} {...p}>{children}</AppShell>;
+  return <AppShell brand={<Brand />} groups={NAV} variant="inset" live={<LiveNow />} footer={<Account />} current={`/preview/${at}`} {...p}>{children}</AppShell>;
 }

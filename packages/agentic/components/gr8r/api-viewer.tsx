@@ -15,6 +15,7 @@ function Headers({ value }: { value: Record<string, string> }) {
   const l = Object.entries(redactHeaders(value));
   return (
     <Collapsible
+      className="px-3 py-2"
       summary={
         <span className="text-g-body-sm text-g-muted">
           {l.length} {l.length === 1 ? 'header' : 'headers'}
@@ -59,16 +60,16 @@ export function ApiRequestViewer({
   return (
     <section
       aria-label={`Request ${method} ${url}`}
-      className={cn('grid min-w-0 gap-3 rounded-g-lg border border-g-line bg-g-surface p-4', className)}
+      className={cn('g-panel min-w-0', className)}
     >
-      <p className="flex min-w-0 items-start gap-2.5">
+      <p data-bar className="flex min-w-0 items-start gap-2.5 px-2 py-1.5">
         <Badge tone="running">{method}</Badge>
         <span className="min-w-0 font-g-mono text-g-code break-all text-g-ink">{url}</span>
       </p>
       {headers && <Headers value={headers} />}
       {body !== undefined && <JsonViewer title="Body" value={body} maxHeight={260} />}
       {curl && (
-        <Collapsible summary={<span className="text-g-body-sm text-g-muted">As a curl command</span>}>
+        <Collapsible className="px-3 py-2" summary={<span className="text-g-body-sm text-g-muted">As a curl command</span>}>
           <CodeBlock className="mt-2" title="curl" lang="bash" code={cmd} />
         </Collapsible>
       )}
@@ -88,9 +89,9 @@ export function ApiResponseViewer({ status, statusText, duration, headers, body,
   return (
     <section
       aria-label={`Response ${status}`}
-      className={cn('grid min-w-0 gap-3 rounded-g-lg border border-g-line bg-g-surface p-4', className)}
+      className={cn('g-panel min-w-0', className)}
     >
-      <p className="flex flex-wrap items-center gap-2.5">
+      <p data-bar className="flex flex-wrap items-center gap-2.5 px-2 py-1.5">
         <Badge
           tone={tone}
           icon={status >= 400 ? 'close' : 'check'}

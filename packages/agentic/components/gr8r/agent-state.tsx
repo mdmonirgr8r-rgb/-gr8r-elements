@@ -33,7 +33,7 @@ function State({
   return (
     <div
       role={status === 'error' ? 'alert' : 'status'}
-      className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface p-3.5', className)}
+      className={cn('@container min-w-0 g-plate p-3.5', className)}
     >
       <div className="flex min-w-0 items-start gap-3">
         {agent ? (

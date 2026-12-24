@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { CATEGORIES, GLYPH_MAP, GLYPHS, renderIcon, searchGlyphs, STYLE_INFO, STYLES, type StyleId } from '@gr8rstudio/core';
 import { avatarId, seeded } from '@/lib/content/avatars';
 import { AGENTIC } from '@/lib/content/agentic';
-import { SNIPPETS } from '@/lib/content/components';
 import { CURATED, EDITOR, RELEASE, STAFF } from '@/lib/content/curated';
 import { ILLUSTRATIONS } from '@/lib/content/illustrations';
 import { MODELS } from '@/lib/content/models';
@@ -31,7 +30,7 @@ function Results({ q, type, style, cat }: { q: string; type: T; style: StyleId |
   if (want('Illustrations')) rest.push(...ILLUSTRATIONS.filter((i) => has(q, i.name, i.style, 'illustration', ...i.tags)).map((i) => ({ kind: 'illustration' as const, id: i.id })));
   if (want('3D Assets')) rest.push(...MODELS.filter((m) => has(q, m.name, m.kind, m.material, '3d')).map((m) => ({ kind: '3d' as const, id: m.id })));
   if (want('Avatars') && has(q, 'avatar person people profile user')) rest.push(...Array.from({ length: type === 'Avatars' ? 24 : 4 }, (_, i) => ({ kind: 'avatar' as const, id: avatarId(seeded(i + 1, i % 3)) })));
-  if (want('Components')) rest.push(...AGENTIC.filter((s) => has(q, s.name, s.group, s.note, 'component agentic')).map((s) => ({ kind: 'component' as const, id: s.id })), ...SNIPPETS.filter((s) => has(q, s.name, s.group, s.note, 'component')).map((s) => ({ kind: 'component' as const, id: s.id })));
+  if (want('Components')) rest.push(...AGENTIC.filter((s) => has(q, s.name, s.group, s.note, 'component agentic')).map((s) => ({ kind: 'component' as const, id: s.id })));
   if (want('Palettes')) rest.push(...PALETTES.filter((p) => has(q, p.name, p.use, 'palette color')).map((p) => ({ kind: 'palette' as const, id: p.id })));
   if (want('Templates')) rest.push(...TEMPLATES.filter((t) => has(q, t.name, t.group, 'template')).map((t) => ({ kind: 'template' as const, id: t.id })));
   const s = style || 'line', params = new URLSearchParams({ ...(q && { q }), ...(cat && { category: cat }), ...(style && { style }) });

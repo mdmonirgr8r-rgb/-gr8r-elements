@@ -1,6 +1,8 @@
 import type { Category } from './index';
 export const CORE: Partial<Record<Category, string>> = {
   core: `
+work-progress|Work Progress|signature|work-progress|WorkProgress|Progress that looks like the work: pages are marked, beads moved, strands braided.|loading,bar|a||3.0.0
+quiet-hours|Quiet Hours|signature|quiet-hours|QuietHours|A time without agents. Pull both ends along the way of the sun.|range,do not disturb,schedule|i||3.0.0
 code-block|Code Block|developer|code-block|CodeBlock|Code with colors, line numbers, marked lines, wrap and copy.||i|
 syntax-highlight|Syntax Highlighting|developer|code-block|SyntaxHighlight|Only the colored code, for use inside other components.||i|
 code-tabs|Code Tabs|developer|code-block|CodeTabs|Several files in one place.||i|

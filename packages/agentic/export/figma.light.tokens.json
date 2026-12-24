@@ -20,6 +20,11 @@
       "$value": "#f7f7f7",
       "$description": "Code, logs, tracks"
     },
+    "well": {
+      "$type": "color",
+      "$value": "#f1f1f0",
+      "$description": "The tray that plates stand in"
+    },
     "hover": {
       "$type": "color",
       "$value": "#f6f6f6"
@@ -224,6 +229,24 @@
       "$type": "color",
       "$value": "#8a68ea",
       "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "guest-1": {
+      "$type": "color",
+      "$value": "#f4d53a",
+      "$description": "Pointer of a guest"
+    },
+    "guest-2": {
+      "$type": "color",
+      "$value": "#f48ad6"
+    },
+    "guest-3": {
+      "$type": "color",
+      "$value": "#7db6ff"
+    },
+    "canvas": {
+      "$type": "color",
+      "$value": "#e1e2e5",
+      "$description": "The solid space behind a component. Never the color of a surface"
     }
   }
 }

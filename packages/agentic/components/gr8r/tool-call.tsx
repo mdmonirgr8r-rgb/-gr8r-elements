@@ -42,9 +42,9 @@ export function ToolOutput({ value, title = 'Output', maxHeight = 320, className
   return (
     <section
       aria-label={title}
-      className={cn('min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel min-w-0', className)}
     >
-      <h4 className="border-b border-g-line bg-g-raised px-4 py-2 text-g-label text-g-ink">{title}</h4>
+      <h4 data-bar className="px-3 py-1.5 text-g-label text-g-ink">{title}</h4>
       <pre
         tabIndex={0}
         style={{ maxHeight }}
@@ -125,7 +125,7 @@ function ToolCard({
   return (
     <article
       aria-label={`${k.label} ${c.name}, ${STATUS[c.status].label}`}
-      className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel @container min-w-0', className)}
     >
       <Collapsible
         defaultOpen={defaultOpen ?? c.status === 'error'}
@@ -161,7 +161,7 @@ function ToolCard({
           )}
         </div>
       </Collapsible>
-      {actions && <div className="flex flex-wrap gap-2 border-t border-g-line px-3.5 py-3">{actions}</div>}
+      {actions && <footer className="flex flex-wrap gap-2 p-1.5">{actions}</footer>}
     </article>
   );
 }

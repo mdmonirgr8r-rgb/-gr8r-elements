@@ -41,7 +41,7 @@ export function ImageProcessing({
     now = images.find((i) => i.id === at) ?? images[0],
     seen = Math.max(0, (p - 0.3) / 0.7);
   return (
-    <figure className={cn('@container min-w-0 rounded-g-xl border border-g-line bg-g-surface p-1.5 text-g-ink shadow-g-1', className)}>
+    <figure className={cn('@container min-w-0 g-plate p-1.5 text-g-ink', className)}>
       <div className="relative aspect-square overflow-hidden rounded-g-lg bg-g-raised">
         {!done && !error && effect === 'halftone' && (
           <span className="absolute inset-0" style={{ opacity: 1 - seen * 0.9 }}>

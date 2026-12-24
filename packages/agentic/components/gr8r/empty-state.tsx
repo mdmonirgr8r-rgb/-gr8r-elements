@@ -40,7 +40,7 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   return (
-    <div role="alert" className={cn('flex gap-3 rounded-g-lg border border-g-line bg-g-surface p-4', className)}>
+    <div role="alert" className={cn('flex gap-3 g-plate p-4', className)}>
       <Icon name="alert-triangle" size={18} className="mt-px text-g-error" />
       <div className="min-w-0 flex-1">
         <p className="text-g-h6 text-g-ink">{title}</p>

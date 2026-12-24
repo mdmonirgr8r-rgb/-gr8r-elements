@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/gr8r/icon';
+import { Tether } from '@/components/gr8r/tether';
 import { bounds, connect, layered, radial } from '@/lib/gr8r/graph';
 import { useControlled, useSize } from '@/lib/gr8r/hooks';
 import { TONE, type Tone } from '@/lib/gr8r/types';
@@ -33,7 +34,7 @@ export function NodeMap({ label, nodes, edges, layout = 'right', width = 150, he
         <div className="relative mx-auto" style={{ width: W * k, height: H * k }}>
           <div className="absolute top-0 left-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${k})` }}>
             <svg aria-hidden width={W} height={H} className="absolute inset-0 overflow-visible">
-              {edges.map((e, i) => { const p = pos.get(e.from), q = pos.get(e.to); if (!p || !q) return null; const c = connect({ x: p.x - b.x + pad, y: p.y - b.y + pad }, { x: q.x - b.x + pad, y: q.y - b.y + pad }, width, height), s = e.tone ? TONE[e.tone].stroke : 'stroke-g-line-strong'; return <g key={i} className={cn('transition-opacity duration-(--g-duration-base)', !near(e) && 'opacity-20')}><path d={c.d} fill="none" strokeWidth={e.active ? 3.4 : 1.5} strokeDasharray={e.active ? '0.1 6.9' : e.dashed ? '5 5' : undefined} strokeLinecap={e.active ? 'round' : undefined} className={cn(s, e.active && 'animate-g-beads')} /></g>; })}
+              {edges.map((e, i) => { const p = pos.get(e.from), q = pos.get(e.to); if (!p || !q) return null; const c = connect({ x: p.x - b.x + pad, y: p.y - b.y + pad }, { x: q.x - b.x + pad, y: q.y - b.y + pad }, width, height), s = e.tone ? TONE[e.tone].text : 'text-g-faint'; return <g key={i} className={cn('transition-opacity duration-(--g-duration-base)', !near(e) && 'opacity-20')}><Tether line={c} size={0.72} className={s} quiet={!e.tone && !e.active} broken={e.dashed} live={e.active} /></g>; })}
             </svg>
             <ul>{nodes.map((n) => { const p = pos.get(n.id)!, t = TONE[n.tone ?? 'idle'], sh = n.shape ?? 'box', El = can ? 'button' : 'div'; return <li key={n.id} className={cn('absolute transition-opacity duration-(--g-duration-base)', focus && n.id !== focus && !linked.has(n.id) && 'opacity-35')} style={{ left: p.x - b.x + pad, top: p.y - b.y + pad, width, height }}>
               <El {...(can ? { type: 'button' as const, 'aria-pressed': now === n.id, onClick: () => pick(now === n.id ? '' : n.id) } : {})} onPointerEnter={(e) => e.pointerType === 'mouse' && setOver(n.id)} onPointerLeave={() => setOver('')} className={cn('relative flex size-full min-w-0 items-center gap-2 border px-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-g-focus', can && 'cursor-pointer', sh === 'pill' || sh === 'circle' ? 'justify-center rounded-g-full text-center' : sh === 'bar' ? 'justify-center rounded-g-xs text-center' : 'rounded-g-md', n.tone && n.tone !== 'idle' ? cn(t.soft, t.border) : 'border-g-line-strong bg-g-surface', sh === 'diamond' && 'rounded-g-xl border-dashed', n.faded && 'border-dashed bg-transparent opacity-60', now === n.id && 'ring-2 ring-g-focus')}>

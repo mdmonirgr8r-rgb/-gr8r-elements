@@ -56,11 +56,11 @@ export function ChartFrame({
   return (
     <figure
       aria-labelledby={id}
-      className={cn('@container min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}
+      className={cn('g-panel @container min-w-0', className)}
     >
-      <figcaption className="mb-3 flex flex-wrap items-start gap-x-3 gap-y-2">
+      <figcaption className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2 py-1 pr-1 pl-3">
         <div className="min-w-0 flex-1 basis-40">
-          <p id={id} className="text-g-h6 break-words text-g-ink">
+          <p id={id} className="text-g-label break-words text-g-ink">
             {title}
           </p>
           {description && <p className="text-g-caption text-g-muted">{description}</p>}
@@ -79,6 +79,7 @@ export function ChartFrame({
           />
         )}
       </figcaption>
+      <div className="p-4">
       {loading ? (
         <Skeleton lines={5} label={`Loading ${title}`} />
       ) : empty ? (
@@ -136,6 +137,7 @@ export function ChartFrame({
           {children}
         </>
       )}
+      </div>
     </figure>
   );
 }

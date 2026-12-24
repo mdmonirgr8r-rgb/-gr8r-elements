@@ -135,7 +135,7 @@ for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'ki
       if (i.from === '@/demos/data') pull(u);
       else if (!i.from.startsWith('@/demos/')) imports[u] = i;
     }
-    for (const u of used) if (helpers.has(u)) { const h = helpers.get(u)!; need[u] = { text: h.getText(sf), uses: [...idents(h)].filter((x) => x !== u) }; for (const x of idents(h)) { const i = imp.get(x); if (i && !i.from.startsWith('@/demos/')) imports[x] = i; } }
+    for (const u of used) if (helpers.has(u)) { const h = helpers.get(u)!; need[u] = { text: h.getText(sf), uses: [...idents(h)].filter((x) => x !== u) }; for (const x of idents(h)) { const i = imp.get(x); if (i?.from === '@/demos/data') pull(x); else if (i && !i.from.startsWith('@/demos/')) imports[x] = i; } }
     const block = ts.isBlock(fn.body);
     examples.set((p.name as ts.Identifier | ts.StringLiteral).text, {
       body: block ? (fn.body as ts.Block).statements.map((s) => s.getText(sf)).join('\n') : fn.body.getText(sf),

@@ -36,6 +36,15 @@
     },
     "$description": "Code, logs, tracks"
   },
+  "well": {
+    "$value": "#f1f1f0",
+    "$extensions": {
+      "mode": {
+        "dark": "#121213"
+      }
+    },
+    "$description": "The tray that plates stand in"
+  },
   "hover": {
     "$value": "#f6f6f6",
     "$extensions": {
@@ -424,5 +433,24 @@
       }
     },
     "$description": "For bars and marks without text on them, 3 to 1"
+  },
+  "guest-1": {
+    "$value": "#f4d53a",
+    "$description": "Pointer of a guest"
+  },
+  "guest-2": {
+    "$value": "#f48ad6"
+  },
+  "guest-3": {
+    "$value": "#7db6ff"
+  },
+  "canvas": {
+    "$value": "#e1e2e5",
+    "$extensions": {
+      "mode": {
+        "dark": "#2b2c2f"
+      }
+    },
+    "$description": "The solid space behind a component. Never the color of a surface"
   }
 }

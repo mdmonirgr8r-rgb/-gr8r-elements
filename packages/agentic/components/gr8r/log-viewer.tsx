@@ -75,9 +75,9 @@ export function LogViewer({
   return (
     <section
       aria-label={title}
-      className={cn('@container min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel @container min-w-0', className)}
     >
-      <header className="flex flex-wrap items-center gap-2 border-b border-g-line bg-g-raised p-2 pl-4">
+      <header className="flex flex-wrap items-center gap-2 p-1 pl-3">
         <h4 className="mr-auto text-g-label text-g-ink">
           {title} <span className="font-normal text-g-muted tabular-nums">{list.length.toLocaleString('en-US')}</span>
         </h4>

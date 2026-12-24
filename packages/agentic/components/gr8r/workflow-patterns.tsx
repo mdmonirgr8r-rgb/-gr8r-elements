@@ -180,7 +180,7 @@ export function ConditionalFlow({ rules, match = 'all', then, otherwise, classNa
   const known = rules.length > 0 && rules.every((r) => r.result !== undefined),
     yes = match === 'all' ? rules.every((r) => r.result) : rules.some((r) => r.result);
   return (
-    <section aria-label="Rules" className={cn('min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}>
+    <section aria-label="Rules" className={cn('min-w-0 g-plate p-4', className)}>
       <p className="text-g-body-sm text-g-muted">If {match === 'all' ? 'all of these are' : 'one of these is'} true</p>
       <ul className="mt-2 grid gap-1.5">
         {rules.map((r) => (

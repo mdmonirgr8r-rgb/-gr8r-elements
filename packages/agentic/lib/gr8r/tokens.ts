@@ -16,6 +16,10 @@ export const colors = {
     "light": "#f7f7f7",
     "dark": "#121212"
   },
+  "well": {
+    "light": "#f1f1f0",
+    "dark": "#121213"
+  },
   "hover": {
     "light": "#f6f6f6",
     "dark": "#242424"
@@ -199,9 +203,25 @@ export const colors = {
   "thinking-bar": {
     "light": "#8a68ea",
     "dark": "#9c82ee"
+  },
+  "guest-1": {
+    "light": "#f4d53a",
+    "dark": "#f4d53a"
+  },
+  "guest-2": {
+    "light": "#f48ad6",
+    "dark": "#f48ad6"
+  },
+  "guest-3": {
+    "light": "#7db6ff",
+    "dark": "#7db6ff"
+  },
+  "canvas": {
+    "light": "#e1e2e5",
+    "dark": "#2b2c2f"
   }
 } as const;
-export const radius = {"xs":"4px","sm":"6px","md":"8px","lg":"12px","xl":"16px","full":"999px"} as const;
+export const radius = {"xs":"4px","sm":"6px","md":"10px","lg":"14px","xl":"20px","full":"999px"} as const;
 export const space = {"0":"0px","1":"4px","2":"8px","3":"12px","4":"16px","5":"20px","6":"24px","8":"32px","10":"40px","12":"48px","16":"64px"} as const;
 export const breakpoint = {"sm":640,"md":768,"lg":1024,"xl":1280} as const;
 export const duration = {"fast":120,"base":180,"slow":320,"pulse":1600} as const;

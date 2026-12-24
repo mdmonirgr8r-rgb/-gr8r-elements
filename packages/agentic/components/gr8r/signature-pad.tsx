@@ -50,7 +50,7 @@ export function SignaturePad({ name, note, picture, value = [], onChange, onSign
   const at = (e: React.PointerEvent): [number, number] => { const r = e.currentTarget.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; }, tell = () => onChange?.(lines.current.map((l) => l.map((p) => [...p] as [number, number])));
   const erase = () => { act.current = { what: kind, from: -1 }; setFull(false); setDone(false); onChange?.([]); }, ready = typing ? typed.trim().length > 1 : full;
   return (
-    <section aria-label={`Signature of ${name}`} className={cn('@container min-w-0 rounded-g-xl border border-g-line bg-g-surface p-1.5 text-g-ink shadow-g-1', className)}>
+    <section aria-label={`Signature of ${name}`} className={cn('@container min-w-0 g-plate p-1.5 text-g-ink', className)}>
       <div className="relative h-44 overflow-hidden rounded-g-lg">
         <p className="absolute top-3 left-4 text-g-caption text-g-muted">{done ? 'Signed' : typing ? 'Write your full name' : 'Sign here'}</p>
         {typing ? (

@@ -159,8 +159,7 @@ export function ApprovalCard({
     <section
       aria-label={`Approval: ${title}`}
       className={cn(
-        '@container min-w-0 rounded-g-lg border bg-g-surface',
-        decision ? 'border-g-line' : 'border-g-line-strong shadow-g-1',
+        'g-panel @container min-w-0',
         className,
       )}
     >
@@ -191,7 +190,7 @@ export function ApprovalCard({
         )}
         {risk && <RiskIndicator risk={risk} reason={riskReason} className="mt-3" />}
       </div>
-      <div className="border-t border-g-line px-4 py-3">
+      <footer className="px-2 py-2">
         {decision ? (
           <div role="status">
             <AgentStatus status={decision.verdict === 'approved' ? 'success' : 'error'}>
@@ -203,7 +202,7 @@ export function ApprovalCard({
         ) : (
           <ApproveReject {...act} />
         )}
-      </div>
+      </footer>
     </section>
   );
 }
@@ -232,11 +231,11 @@ export function PermissionRequest({
     <section
       aria-label={`${agent.name} asks to use ${resource}`}
       className={cn(
-        '@container min-w-0 rounded-g-lg border border-g-line-strong bg-g-surface p-4 shadow-g-1',
+        'g-panel @container min-w-0',
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <header className="flex min-w-0 items-center gap-3 px-2.5 py-2">
         <span className="flex shrink-0 items-center gap-1.5">
           <AgentAvatar agent={agent} size={32} decorative />
           <Icon name="plus" size={12} className="text-g-faint" />
@@ -247,8 +246,8 @@ export function PermissionRequest({
         <h3 className="min-w-0 text-g-h6 break-words text-g-ink">
           {agent.name} wants to use {resource}
         </h3>
-      </div>
-      <ul className="mt-3 grid gap-1.5">
+      </header>
+      <ul className="grid gap-2 p-4">
         {scopes.map((s) => (
           <li
             key={s.label}
@@ -264,7 +263,7 @@ export function PermissionRequest({
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex flex-col gap-2 @sm:flex-row">
+      <footer className="flex flex-col gap-2 p-2 @sm:flex-row">
         <Button variant="primary" onClick={() => onAllow('once')}>
           Allow once
         </Button>
@@ -272,7 +271,7 @@ export function PermissionRequest({
         <Button variant="ghost" onClick={onDeny}>
           Do not allow
         </Button>
-      </div>
+      </footer>
     </section>
   );
 }
@@ -300,9 +299,9 @@ export function ReviewCard({
   return (
     <section
       aria-label={`Review: ${title}`}
-      className={cn('@container min-w-0 overflow-hidden rounded-g-lg border border-g-line bg-g-surface', className)}
+      className={cn('g-panel @container min-w-0', className)}
     >
-      <header className="flex min-w-0 items-center gap-3 border-b border-g-line px-4 py-3">
+      <header className="flex min-w-0 items-center gap-3 px-2.5 py-2">
         {author && <AgentAvatar agent={author} size={28} />}
         <h3 className="min-w-0 flex-1 text-g-h6 break-words text-g-ink">{title}</h3>
       </header>
@@ -328,7 +327,7 @@ export function ReviewCard({
           ))}
         </ul>
       )}
-      <footer className="border-t border-g-line px-4 py-3">
+      <footer className="px-2 py-2">
         {decision ? (
           <AgentStatus status={decision.verdict === 'approved' ? 'success' : 'error'}>
             {decision.verdict === 'approved' ? 'Accepted' : 'Sent back'}

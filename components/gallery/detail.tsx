@@ -5,6 +5,7 @@ import { CodeBlock, CopyCommand } from '@/components/gr8r/code-block';
 import type { Note } from '@/catalog/notes';
 import { copyText } from '@/lib/export';
 import { local, track } from '@/lib/client/app';
+import { view } from '@/lib/client/theme';
 import { defaults, type AnyValues, type Control } from '@/demos/kit';
 import type { Prop } from '@/lib/site/registry';
 import { useDemo } from '@/site/load-demo';
@@ -12,7 +13,8 @@ import { CollectMenu, FavoriteButton } from '../library/marks';
 import { I, Segmented, Switch } from '../ui';
 import { Canvas } from './canvas';
 import { LAYERS, Properties, type InspectOptions } from './inspector';
-import { Bar, fullscreen, GroundTool, LookSwitch, Rule, showAbove, Side, SizeTools, Split, ThemeTool, Tool, useStage, VIEWS } from './tools';
+import { ground, FitPreview } from './preview';
+import { BackdropSwitch, Bar, fullscreen, LookSwitch, Rule, showAbove, Side, SizeTools, Split, ThemeTool, Tool, useStage, VIEWS } from './tools';
 import type { Info } from './measure';
 
 export interface DetailItem { id: string; ref: string; name: string; module: string; category: string; description: string; aliases: string[]; states: string[]; code: Record<string, string>; props: { component: string; props: Prop[] }[]; notes: Note; command: string; importLine: string; path: string; source: string; files: string[]; packages: string[]; interactions: string[]; since: string; interaction: string; related: { id: string; name: string; description: string }[]; screens: { id: string; name: string }[]; prev?: { id: string; name: string }; next?: { id: string; name: string } }
@@ -29,25 +31,41 @@ export function Detail({ item }: { item: DetailItem }) {
   const [tab, setTab] = useState<'preview' | 'code'>('preview'), [inspect, setInspect] = useState(false), [opt, setOpt] = useState<InspectOptions>(LAYERS), [info, setInfo] = useState<Info | null>(null), [replay, setReplay] = useState(0), [paused, setPaused] = useState(false), [still, setStill] = useState(false), [speed, setSpeed] = useState(1), [code, setCode] = useState(item.code.Default), [codeErr, setCodeErr] = useState(''), [live, setLive] = useState(''), [panel, setPanel] = useState(true), full = useRef<HTMLDivElement>(null);
   /* On a small screen the settings would cover the preview, so they wait for their button. */
   useEffect(() => { if (!matchMedia('(min-width: 1280px)').matches) setPanel(false); }, []);
+  /* A wide component gets the whole width first. */
+  useEffect(() => { if (demo?.width && demo.width >= 800) setPanel(false); }, [demo]);
   useEffect(() => { local.set((x) => ({ recentComponents: [item.ref, ...x.recentComponents.filter((i) => i !== item.ref)].slice(0, 24) })); }, [item.ref]);
   useEffect(() => { if (tab !== 'code') return; if (!changed) { setCode(item.code.Default); setCodeErr(''); return; } const c = new AbortController(), t = setTimeout(() => { fetch('/api/components/code', { method: 'POST', body: JSON.stringify({ id: item.id, values }), headers: { 'Content-Type': 'application/json' }, signal: c.signal }).then(async (r) => { const j = await r.json(); if (r.ok) { setCode(j.code); setCodeErr(''); } else setCodeErr(j.error); }).catch((e) => { if (e.name !== 'AbortError') setCodeErr('The code did not load. The usual example is shown.'); }); }, 200); return () => { clearTimeout(t); c.abort(); }; }, [tab, values, changed, item]);
   const state = item.states.find((x) => x !== 'Default' && demo && JSON.stringify({ ...start, ...demo.states[x] }) === JSON.stringify(values)) ?? (changed ? 'own' : 'Default'), phone = s.width > 0 && s.width < 600 ? 'phone' : s.width >= 600 && s.width < 1000 ? 'tablet' : '';
   const reset = () => { setOver({}); setPaused(false); setStill(false); setSpeed(1); setInspect(false); setInfo(null); s.setWidth(0); setReplay((n) => n + 1); };
   const settings = demo && <div className="grid gap-4 p-4">{Object.entries(demo.controls).map(([k, c]) => <Setting key={k} name={k} c={c} value={values[k]} set={(v) => setOver((o) => ({ ...o, [k]: v }))} />)}{!Object.keys(demo.controls).length && <p className="hint">This one has nothing to set.</p>}<div className="-mx-4 grid gap-3 border-t border-hairline px-4 pt-4"><p className="text-xs font-medium">Speed of the motion</p><Segmented label="Speed" value={speed} options={[[0.25, '¼×'], [0.5, '½×'], [1, '1×']]} onChange={(v) => { setSpeed(v); if (v !== 1) setReplay((n) => n + 1); }} /><Switch label="Reduced motion" checked={still} onChange={setStill} /></div>{changed && <button className="btn btn-line btn-sm" onClick={() => setOver({})}>Reset the settings</button>}</div>;
-  const side = inspect ? <Side label="Inspector" title={info ? info.words || `<${info.kind}>` : 'Inspect'} note={info ? `${info.words ? `${info.kind}, ` : ''}${Math.round(info.box.w)} × ${Math.round(info.box.h)}` : live} onClose={() => { setInspect(false); setInfo(null); setPanel(false); }}><Properties info={info} options={opt} onOptions={setOpt} /></Side> : panel && <Side label="Settings" title="Settings" note={live} onClose={() => setPanel(false)}>{settings}</Side>;
+  const tabs = <Segmented label="Show in this column" value={inspect ? 'inspect' : 'set'} options={[['set', <span key="s" className="flex items-center gap-1.5"><I n="sliders" size={14} />Configure</span>], ['inspect', <span key="i" className="flex items-center gap-1.5"><I n="ruler" size={14} />Measure</span>]]} onChange={(v) => { setInspect(v === 'inspect'); setInfo(null); setPanel(true); }} />;
+  const side = inspect ? <Side tabs={tabs} label="Inspector" title={info ? info.words || `<${info.kind}>` : 'Inspect'} note={info ? `${info.words ? `${info.kind}, ` : ''}${Math.round(info.box.w)} × ${Math.round(info.box.h)}` : live} onClose={() => { setInspect(false); setInfo(null); setPanel(false); }}><Properties info={info} options={opt} onOptions={setOpt} /></Side> : panel && <Side tabs={tabs} label="Settings" title="Settings" note={live} onClose={() => setPanel(false)}>{settings}</Side>;
   return (
     <>
       <section aria-label="Live preview" ref={full} className="scroll-mt-16 overflow-x-clip rounded-2xl border border-line bg-canvas [&:fullscreen]:overflow-auto [&:fullscreen]:rounded-none">
         <Bar
           left={<><Segmented label="View" value={tab} options={VIEWS} onChange={setTab} />{tab === 'preview' && item.states.length > 1 && <select aria-label="State" className="field !h-8 !w-auto max-w-[168px] text-xs" value={state} onChange={(e) => setOver(e.target.value === 'Default' ? {} : { ...demo?.states[e.target.value] })}>{item.states.map((x) => <option key={x}>{x}</option>)}{state === 'own' && <option value="own">Your settings</option>}</select>}</>}
-          center={tab === 'preview' && <><LookSwitch /><ThemeTool s={s} /><GroundTool /></>}
+          center={tab === 'preview' && <><LookSwitch /><ThemeTool s={s} /><BackdropSwitch short /></>}
           right={<>{tab === 'preview' && <><SizeTools s={s} /><Rule /><Tool n="undo" label="Reset the preview" onClick={reset} /><Tool n="refresh" label="Play again" onClick={() => setReplay((n) => n + 1)} /><Tool n={paused ? 'play' : 'pause'} label={paused ? 'Go on' : 'Pause the motion'} on={paused} onClick={() => setPaused(!paused)} className="max-sm:hidden" /><Tool n="expand" label="Full screen" onClick={() => fullscreen(full.current)} /><Rule /><Tool n="ruler" label="Inspect" on={inspect} onClick={() => { setInspect(!inspect); setInfo(null); if (!inspect) showAbove(full.current); }} /><Tool n="sliders" label="Settings" on={panel && !inspect} onClick={() => { const open = inspect || !panel; setPanel(open); setInspect(false); setInfo(null); if (open) showAbove(full.current); }} /></>}<Tool n="copy" label={tab === 'code' ? 'Copy the example' : 'Copy the source'} end onClick={async () => { if (await copyText(tab === 'code' ? code : item.source, tab === 'code' ? 'Example copied' : `${item.path.split('/').pop()} copied`)) track('copy', [{ kind: 'component', id: item.ref }], 'react'); }} /></>}
         />
-        {tab === 'preview' ? <Split side={side}><Canvas ground id={item.id} name={item.name} values={values} dark={s.dark} look={s.look} width={s.width} onWidth={s.setWidth} device={phone} still={still} paused={paused} speed={speed} replay={replay} inspect={inspect ? opt : null} info={info} onInfo={setInfo} onSize={(w, h) => setLive(`${w} × ${h}`)} /></Split>
+        {tab === 'preview' ? <Split side={side}><Canvas id={item.id} name={item.name} values={values} dark={s.dark} look={s.look} width={s.width} onWidth={s.setWidth} device={phone} still={still} paused={paused} speed={speed} replay={replay} inspect={inspect ? opt : null} info={info} onInfo={setInfo} onSize={(w, h) => setLive(`${w} × ${h}`)} /></Split>
           : <Code item={item} example={code} changed={changed} error={codeErr} />}
+        {tab === 'preview' && item.states.length > 1 && <Strip item={item} at={state} pick={(x) => { setOver(x === 'Default' ? {} : { ...demo?.states[x] }); setReplay((n) => n + 1); }} />}
       </section>
       <Sections item={item} pick={(v) => { setOver(v); setTab('preview'); full.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }} demo={demo} />
     </>
+  );
+}
+/** All variants side by side, live in small. Arrows and the arrow keys go through them. */
+function Strip({ item, at, pick }: { item: DetailItem; at: string; pick: (state: string) => void }) {
+  const row = useRef<HTMLDivElement>(null), look = view.use((s) => s.look), i = item.states.indexOf(at), n = item.states.length, go = (k: number, focus = false) => { const x = (k + n) % n; pick(item.states[x]); const e = row.current?.children[x] as HTMLElement | undefined; e?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); if (focus) e?.querySelector<HTMLElement>('button[role=radio]')?.focus({ preventScroll: true }); };
+  return (
+    <div className="flex items-center gap-3 rounded-b-2xl border-t border-hairline bg-canvas p-3">
+      <div className="grid shrink-0 gap-1 max-sm:hidden"><Tool n="chevron-left" label="Variant before" onClick={() => go((i < 0 ? 0 : i) - 1)} /><Tool n="chevron-right" label="Next variant" onClick={() => go(i + 1)} /></div>
+      <div ref={row} role="radiogroup" aria-label="Variants" className="flex min-w-0 flex-1 gap-2.5 overflow-x-auto p-0.5 [scrollbar-width:none]" onKeyDown={(e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); go((i < 0 ? 0 : i) + d, true); }}>
+        {item.states.map((x, k) => { const on = x === at; return <div key={x} className="group/v relative w-[168px] shrink-0"><div aria-hidden inert data-g-style={look} className={`still relative h-[104px] overflow-clip rounded-xl border transition-colors ${ground} ${on ? 'border-ink' : 'border-hairline group-hover/v:border-line-strong'}`}><FitPreview id={item.id} module={item.module} roomy={false} moving={false} step={k} small /></div><button role="radio" aria-checked={on} tabIndex={on || (i < 0 && !k) ? 0 : -1} onClick={() => go(k)} className={`mt-1 flex h-6 w-full cursor-pointer items-center gap-1.5 rounded-md px-1 text-left text-xs outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-accent ${on ? 'font-medium text-ink' : 'text-muted'}`}><span aria-hidden className={`size-1.5 rounded-full ${on ? 'bg-accent' : 'bg-line-strong'}`} /><span className="truncate">{x}</span></button></div>; })}
+      </div>
+    </div>
   );
 }
 /** The files as they are copied. The example follows the settings of the preview. */

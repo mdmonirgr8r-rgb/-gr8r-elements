@@ -1,6 +1,8 @@
 import type { Category } from './index';
 export const AGENTS: Partial<Record<Category, string>> = {
   agents: `
+growth-rings|Growth Rings|signature|growth-rings|GrowthRings|The work of an agent as the rings of a tree, with a color for what should be remembered.|achievements,history|i|analytics|3.0.0
+status-horizon|Status Horizon|signature|status-horizon|StatusHorizon|The state of an agent as a horizon: waves, handwriting, a flag that calls you, a sun.|ambient,display|a||3.0.0
 agent-avatar|Agent Avatar|identity|agent-avatar|AgentAvatar|A square picture for an agent, with a notch where its state sits. People are round, agents are square.||s|
 agent-profile|Agent Profile|identity|agent-profile|AgentProfile|Everything about one agent: what it is for, what it may use, how it does.||s|
 agent-identity-card|Agent Identity Card|identity|agent-profile|AgentIdentityCard|Who an agent is, on two lines. Can be a choice in a list.||s|

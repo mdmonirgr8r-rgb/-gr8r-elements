@@ -15,6 +15,7 @@ export const rgba = (c: Rgb, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const parse = (v: string): Rgb => {
   const h = v.trim();
   if (/^#[0-9a-f]{6}/i.test(h)) return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as unknown as Rgb;
+  if (/^#[0-9a-f]{3}$/i.test(h)) return [1, 2, 3].map((i) => parseInt(h[i] + h[i], 16)) as unknown as Rgb;
   const n = h.match(/[\d.]+/g);
   return n && n.length >= 3 ? [+n[0], +n[1], +n[2]] : [128, 128, 128];
 };

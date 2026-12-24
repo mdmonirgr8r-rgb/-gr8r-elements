@@ -108,6 +108,16 @@ export const css: Record<string, any> = {
   '@media (forced-colors: active)': { '.g-shimmer': { color: 'CanvasText' } },
   /* The weave of the library on a bar: small light dots. */
   '.g-weft': { 'background-image': 'radial-gradient(circle, rgb(255 255 255 / 0.38) 0.8px, transparent 1.15px)', 'background-size': '5px 5px' },
+  '@keyframes g-grain': { from: { 'stroke-dashoffset': '0.5' }, to: { 'stroke-dashoffset': '0' } },
+  '.animate-g-grain': { animation: 'g-grain 1.5s linear infinite' },
+  /* A receipt leaves the printer line by line. */
+  '@keyframes g-print': { from: { 'clip-path': 'inset(0 0 100% 0)', transform: 'translateY(-10px)' }, to: { 'clip-path': 'inset(0 0 0 0)', transform: 'none' } },
+  '.animate-g-print': { animation: 'g-print 1.1s steps(18) both' },
+  /* A place in time, dragged. Only the grip is seen. */
+  '.g-scrub': { appearance: 'none', background: 'transparent', cursor: 'ew-resize', 'border-radius': '6px' },
+  '.g-scrub:focus-visible': { outline: '2px solid var(--g-focus)', 'outline-offset': '-2px' },
+  '.g-scrub::-webkit-slider-thumb': { appearance: 'none', width: '14px', height: '14px', 'border-radius': '50%', background: 'var(--g-ink)', border: '3px solid var(--g-surface)', 'box-shadow': '0 0 0 1px var(--g-line-strong)' },
+  '.g-scrub::-moz-range-thumb': { width: '8px', height: '8px', 'border-radius': '50%', background: 'var(--g-ink)', border: '3px solid var(--g-surface)', 'box-shadow': '0 0 0 1px var(--g-line-strong)' },
   '@keyframes g-orbit': { from: { transform: 'translate(-50%, -50%) rotate(0deg)' }, to: { transform: 'translate(-50%, -50%) rotate(360deg)' } },
   '@keyframes g-drift': { from: { transform: 'translate3d(-6%, -4%, 0) scale(1)' }, to: { transform: 'translate3d(7%, 6%, 0) scale(1.14)' } },
   '@keyframes g-breathe': { '0%, 100%': { opacity: '0.45' }, '50%': { opacity: '1' } },
@@ -127,15 +137,38 @@ export const css: Record<string, any> = {
   '.g-halftone': { position: 'absolute', inset: '0', overflow: 'hidden', 'border-radius': 'inherit', 'pointer-events': 'none', mask: 'radial-gradient(circle, #000 1.15px, transparent 1.5px) 0 0 / 7px 7px' },
   '.g-halftone::before': { content: '""', position: 'absolute', inset: '-20%', background: 'radial-gradient(26% 30% at 36% 36%, var(--g-aura-6), transparent), radial-gradient(20% 24% at 58% 52%, var(--g-aura-3), transparent), radial-gradient(20% 22% at 44% 68%, var(--g-aura-1), transparent), radial-gradient(22% 24% at 62% 30%, var(--g-aura-5), transparent)', animation: 'g-drift 5s ease-in-out infinite alternate' },
   /* Two ways to present a component. Clean is flat: lines, no shadows. Classic is layered: a tray, a raised panel, softer lines. */
-  "[data-g-style='clean']": { '--g-shadow-1': 'none', '--g-tray': 'transparent', '--g-tray-pad': '0px', '--g-tray-line': 'transparent', '--g-tray-shadow': 'none' },
-  "[data-g-style='classic']": { '--g-raised': '#fafafa', '--g-tray': '#f6f6f6', '--g-tray-pad': '6px', '--g-tray-line': '#e6e6e6', '--g-tray-shadow': '0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -14px rgb(0 0 0 / 0.18)', '--g-shadow-1': '0 1px 1px rgb(0 0 0 / 0.04), 0 3px 8px -3px rgb(0 0 0 / 0.1)' },
-  ".dark [data-g-style='classic'], .dark[data-g-style='classic']": { '--g-surface': '#202020', '--g-raised': '#1a1a1a', '--g-hover': '#2b2b2b', '--g-tray': '#0c0c0c', '--g-tray-line': '#2c2c2c', '--g-tray-shadow': '0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 32px -16px rgb(0 0 0 / 0.8)', '--g-shadow-1': '0 1px 0 rgb(255 255 255 / 0.05) inset, 0 2px 6px rgb(0 0 0 / 0.35)' },
-  '.g-tray': { 'max-width': '100%', padding: 'var(--g-tray-pad, 0px)', 'border-radius': 'calc(12px + var(--g-tray-pad, 0px))', background: 'var(--g-tray, transparent)', 'box-shadow': '0 0 0 1px var(--g-tray-line, transparent), var(--g-tray-shadow, 0 0 transparent)' },
+  "[data-g-style='clean']": { '--g-glass': 'none', '--g-shadow-1': 'none', '--g-tray': 'transparent', '--g-tray-pad': '0px', '--g-tray-line': 'transparent', '--g-tray-shadow': 'none', '--g-plate-line': 'rgb(0 0 0 / 0.055)', '--g-plate-shadow': '0 1px 2px rgb(0 0 0 / 0.05)', '--g-panel-shadow': 'none' },
+  /* The same values where no style is chosen. */
+  ':where(:root)': { '--g-muted-well': '#686868', '--g-plate-line': 'rgb(0 0 0 / 0.055)', '--g-plate-shadow': '0 1px 2px rgb(0 0 0 / 0.05)', '--g-panel-shadow': 'none' },
+  ':where(.dark)': { '--g-muted-well': '#a1a1aa', '--g-plate-line': 'rgb(255 255 255 / 0.07)', '--g-plate-shadow': '0 1px 0 rgb(255 255 255 / 0.03) inset' },
+  ".dark [data-g-style='clean'], .dark[data-g-style='clean']": { '--g-plate-line': 'rgb(255 255 255 / 0.07)', '--g-plate-shadow': '0 1px 0 rgb(255 255 255 / 0.03) inset' },
+  "[data-g-style='classic']": { '--g-glass': 'blur(14px) saturate(1.5)', '--g-raised': '#fafafa', '--g-tray': 'rgb(255 255 255 / 0.55)', '--g-tray-pad': '7px', '--g-tray-line': 'rgb(255 255 255 / 0.75)', '--g-panel': 'rgb(244 244 243 / 0.86)', '--g-panel-shadow': '0 1px 0 rgb(255 255 255 / 0.9) inset', '--g-plate-line': 'rgb(0 0 0 / 0.05)', '--g-plate-shadow': '0 1px 0 rgb(255 255 255) inset, 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 14px -8px rgb(0 0 0 / 0.16)', '--g-tray-shadow': '0 0 0 2px rgb(0 0 0 / 0.045), 0 24px 48px -24px rgb(0 0 0 / 0.32)', '--g-shadow-1': '0 1px 1px rgb(0 0 0 / 0.04), 0 3px 8px -3px rgb(0 0 0 / 0.1)' },
+  ".dark [data-g-style='classic'], .dark[data-g-style='classic']": { '--g-surface': '#202020', '--g-raised': '#1a1a1a', '--g-hover': '#2b2b2b', '--g-tray': 'rgb(20 20 22 / 0.55)', '--g-tray-line': 'rgb(255 255 255 / 0.12)', '--g-panel': 'rgb(14 14 15 / 0.86)', '--g-panel-shadow': '0 1px 0 rgb(255 255 255 / 0.06) inset', '--g-plate-line': 'rgb(255 255 255 / 0.08)', '--g-plate-shadow': '0 1px 0 rgb(255 255 255 / 0.06) inset, 0 8px 18px -10px rgb(0 0 0 / 0.7)', '--g-tray-shadow': '0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 32px -16px rgb(0 0 0 / 0.8)', '--g-shadow-1': '0 1px 0 rgb(255 255 255 / 0.05) inset, 0 2px 6px rgb(0 0 0 / 0.35)' },
+  '.g-tray': { 'max-width': '100%', padding: 'var(--g-tray-pad, 0px)', 'border-radius': 'calc(18px + var(--g-tray-pad, 0px))', background: 'var(--g-tray, transparent)', 'backdrop-filter': 'var(--g-glass, none)', 'box-shadow': '0 0 0 1px var(--g-tray-line, transparent), var(--g-tray-shadow, 0 0 transparent)' },
+  /* The way every larger component is built: plates in a tray. Headers and footers lie on the tray, each part of the content is a plate of its own. */
+  '.g-plate, .g-panel > :not(header, figcaption, footer, [data-bar], .sr-only, .g-aura, .g-panel, .g-plate)': { 'border-width': '0', 'border-radius': '13px', background: 'var(--g-surface)', 'box-shadow': '0 0 0 1px var(--g-plate-line), var(--g-plate-shadow)' },
+  '.g-plate': { 'border-radius': '16px' },
+  '.g-panel': { '--g-muted': 'var(--g-muted-well)', '--g-faint': 'var(--g-muted-well)', display: 'flex', 'flex-direction': 'column', gap: '5px', padding: '5px', 'border-radius': '18px', border: '1px solid var(--g-line)', background: 'var(--g-panel, var(--g-well))', 'box-shadow': 'var(--g-panel-shadow)' },
+  '.g-panel > *': { 'min-width': '0' },
+  '.g-panel > :is(header, figcaption, footer, [data-bar])': { 'border-width': '0', background: 'none', 'box-shadow': 'none' },
+  '.g-panel .g-panel': { padding: '3px', gap: '3px', 'border-radius': '12px', 'box-shadow': 'none' },
+  '.g-panel .g-panel > :not(header, figcaption, footer, [data-bar], .sr-only, .g-aura, .g-panel, .g-plate)': { 'border-radius': '9px' },
+  '.g-panel .g-plate': { 'border-radius': '12px' },
+  /* The space behind a component in the library: one plain color, or soft light that comes from four sides. */
+  '.g-canvas': { position: 'absolute', inset: '0', 'pointer-events': 'none', background: 'var(--g-canvas)', overflow: 'hidden' },
+  '.g-canvas > .g-sky, .g-canvas > .g-glow': { position: 'absolute', inset: '-18%' },
+  '.g-canvas > .g-glow': { inset: '14% 10%', 'border-radius': '50%', filter: 'blur(56px)', opacity: '0.75' },
+  '.dark .g-canvas > .g-glow': { opacity: '0.34' },
+  '.dark .g-canvas > .g-sky': { opacity: '0.62' },
+  ".g-canvas[data-moving='true'] > .g-sky": { animation: 'g-sky 16s ease-in-out infinite alternate' },
+  '@keyframes g-sky': { from: { transform: 'translate3d(0, 0, 0) scale(1)' }, to: { transform: 'translate3d(4%, -5%, 0) scale(1.14)' } },
+  ".g-canvas::after": { content: '""', position: 'absolute', inset: '0', opacity: '0', 'background-image': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")`, 'mix-blend-mode': 'overlay' },
+  ".g-canvas[data-mode='gradient']::after": { opacity: '0.4' },
   '@media (prefers-contrast: more)': {
     ':root, .dark': { '--g-line': 'var(--g-faint)', '--g-line-strong': 'var(--g-muted)' },
   },
   '@media (prefers-reduced-motion: reduce)': {
-    "[class*='animate-g-'], [data-g-motion], .g-aura::before, .g-mist::before, .g-halftone::before, .g-shimmer": {
+    "[class*='animate-g-'], [data-g-motion], .g-aura::before, .g-mist::before, .g-halftone::before, .g-sky, .g-shimmer": {
       'animation-duration': '0.01ms !important',
       'animation-iteration-count': '1 !important',
       'transition-duration': '0.01ms !important',

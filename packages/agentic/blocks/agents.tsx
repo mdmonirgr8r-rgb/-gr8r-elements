@@ -26,7 +26,7 @@ import { TreeView } from '@/components/gr8r/tree-view';
 import { checker, coder, planner, runs, scout, searchCall, steps, team, writer } from '@/demos/data';
 import { cn } from '@/lib/gr8r/utils';
 import { Account, Brand } from '@/screens/shared';
-const box = 'h-[560px] w-full max-w-[280px] overflow-hidden rounded-g-lg border border-g-line bg-g-surface [&>*]:h-full [&>*]:w-full';
+const box = 'g-plate mx-auto h-[560px] w-[280px] max-w-full overflow-hidden [&>*]:h-full [&>*]:w-full';
 export function AgentOpsSidebar() {
   return <div className={box}><DesktopSidebar current="#runs" header={<Brand name="Operations" />} footer={<Account />} groups={[{ items: [{ href: '#runs', label: 'Runs', icon: 'activity', badge: 4 }, { href: '#queue', label: 'Queue', icon: 'list', badge: 12 }, { href: '#failed', label: 'Failed', icon: 'alert-triangle', badge: 2 }] }, { label: 'Agents', items: team.map((a) => ({ href: `#${a.id}`, label: a.name, icon: a.icon })) }]} /></div>;
 }

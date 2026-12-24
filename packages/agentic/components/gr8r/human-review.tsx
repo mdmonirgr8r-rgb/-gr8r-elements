@@ -17,7 +17,7 @@ export interface AgentDecisionProps {
 /** A decision that can be checked: the choice, the reason, and what was turned down. */
 export function AgentDecision({ agent, choice, reason, confidence, alternatives, className }: AgentDecisionProps) {
   return (
-    <article className={cn('min-w-0 rounded-g-lg border border-g-line bg-g-surface p-4', className)}>
+    <article className={cn('min-w-0 g-plate p-4', className)}>
       <div className="flex min-w-0 items-start gap-3">
         <AgentAvatar agent={agent} size={32} decorative />
         <div className="min-w-0 flex-1">

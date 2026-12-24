@@ -158,7 +158,7 @@ export function MobileAgentTimeline({ steps, title, ...rest }: MobileAgentTimeli
   if (!cur) return null;
   return (
     <Collapsible
-      className="rounded-g-lg border border-g-line bg-g-surface p-3"
+      className="g-plate p-3"
       summary={
         <span className="flex min-w-0 items-center gap-3">
           <StatusGlyph status={cur.status} size="lg" label={STATUS[cur.status].label} />

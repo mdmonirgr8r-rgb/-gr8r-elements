@@ -1,11 +1,13 @@
 # Components
 
-296 components, version 2.2.0. This file is made by `npm run generate`.
+310 components, version 3.0.0. This file is made by `npm run generate`.
 
 ## Agent orchestration
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Growth Rings](/components/growth-rings) | The work of an agent as the rings of a tree, with a color for what should be remembered. | `GrowthRings` from `growth-rings` | Default, A quiet month |
+| [Status Horizon](/components/status-horizon) | The state of an agent as a horizon: waves, handwriting, a flag that calls you, a sun. | `StatusHorizon` from `status-horizon` | Default, Writing, Needs a person, Done |
 | [Agent Avatar](/components/agent-avatar) | A square picture for an agent, with a notch where its state sits. People are round, agents are square. | `AgentAvatar` from `agent-avatar` | Default, Without status, Waiting, Failed, Small |
 | [Agent Profile](/components/agent-profile) | Everything about one agent: what it is for, what it may use, how it does. | `AgentProfile` from `agent-profile` | Default, Long name |
 | [Agent Identity Card](/components/agent-identity-card) | Who an agent is, on two lines. Can be a choice in a list. | `AgentIdentityCard` from `agent-profile` | Default, Selected, Long name |
@@ -74,6 +76,8 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Context Ribbon](/components/context-ribbon) | A message that shows what the model has to hold. Every file is a piece of the ribbon, as long as it is heavy. | `ContextRibbon` from `context-ribbon` | Default, Too much, No files |
+| [Prompt Map](/components/prompt-map) | A picture and its sentence. Rest on words to see where they ended up, change one, and only that is drawn again. | `PromptMap` from `prompt-map` | Default |
 | [Agent Response](/components/agent-response) | A complete answer: reasoning, work, text, sources and actions. | `AgentResponse` from `agent-response` | Default, Thinking, Writing, Failed, Stopped |
 | [AI Chat Interface](/components/chat-interface) | A whole conversation. It follows new text until you scroll up, and it does not know who answers. | `ChatInterface` from `chat` | Default, Empty, Failed |
 | [User Message](/components/user-message) | What a person wrote, with files. | `UserMessage` from `chat` | Default, With a file, Long text, One long word |
@@ -106,6 +110,7 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Cost Waterline](/components/cost-waterline) | Past runs as a coast. Pull the water to a limit and see which runs would have stopped. | `CostWaterline` from `cost-waterline` | Default, Too tight, Room to spare |
 | [Signature Pad](/components/signature-pad) | Sign by hand or by name. A line that is erased turns to dust, melts or runs back. | `SignaturePad` from `signature-pad` | Default, Empty |
 | [Approval Card](/components/approval-card) | An agent asks before it acts, with the exact facts that are approved. | `ApprovalCard` from `approval` | Default, Approved, Rejected, Cannot be undone, Long title |
 | [Permission Request](/components/permission-request) | Access to something: once, always or not. Says what it does not include. | `PermissionRequest` from `approval` | Default, Ask every time |
@@ -158,6 +163,7 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Thought Tree](/components/thought-tree) | How hard a model should think, as a tree that grows with the effort. | `ThoughtTree` from `thought-tree` | Default, Light, Deepest |
 | [Agent Model Indicator](/components/agent-model-indicator) | The model behind an agent and how full its context is. | `AgentModelIndicator` from `agent-status` | Default, Name only, Long name |
 | [Model Comparison](/components/model-comparison) | Your own measurements, model by model. | `ModelComparison` from `agent-analytics` | Default |
 | [Fallback Chain](/components/fallback-chain) | Which model was asked first, and who answered when it could not. | `FallbackChain` from `model-tools` | Default, Still asking |
@@ -206,6 +212,9 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Run Score](/components/run-score) | A run written down like music. Every agent has its lines, and a needle plays it back. | `RunScore` from `run-score` | Default, At the start, When it failed |
+| [Layer Stack](/components/layer-stack) | How a system works, taken apart into sheets. What gets through rises to the next one. | `LayerStack` from `layer-stack` | Default, Only the best, The page |
+| [Surface Stage](/components/surface-stage) | Where an agent meets people. One conversation changes its form with the place. | `SurfaceStage` from `surface-stage` | Default, Messages, Terminal, Phone call |
 | [Flow Builder](/components/agent-workflow) | A canvas for steps: pan, zoom, pinch, select, move and connect, also with the keyboard. A list on phones. | `AgentWorkflow` from `agent-workflow` | Default, Read only, As a list |
 | [Workflow Node](/components/workflow-node) | One step, on a canvas or on its own. | `WorkflowNode` from `agent-workflow` | Default, Selected, Waiting, Failed, Long title |
 | [Workflow Edge](/components/workflow-edge) | The line between two steps. It moves while work passes along. | `WorkflowEdge` from `agent-workflow` | Default, Open, Done, Failed, Cancelled, Selected |
@@ -238,6 +247,9 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Score Comets](/components/score-comets) | Every test is a comet: the head is its score now, the tail shows where it came from. | `ScoreComets` from `score-comets` | Default, A good release, Latest |
+| [Source Arc](/components/source-arc) | Each sentence of an answer reaches for its sources on an arc. | `SourceArc` from `source-arc` | Default, One sentence |
+| [Spend Receipt](/components/spend-receipt) | What work cost, printed like a receipt that can be folded. | `SpendReceipt` from `spend-receipt` | Default |
 | [Rhythm Map](/components/rhythm-map) | A week by the hour that builds itself out of dust: as a grid, a clock or hills. | `RhythmMap` from `rhythm-map` | Default, Clock, Hills |
 | [Dot Flow](/components/dot-flow) | What flows from where to where. Streams of dots that are as wide as their amount. | `DotFlow` from `dot-flow` | Default, Follow the files, Follow the answers |
 | [Metric Card](/components/metric-card) | A number, how it changed, and its course. | `MetricCard, NumberRoll` from `metric` | Default, Loading, Large number, Down |
@@ -271,6 +283,8 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Work Progress](/components/work-progress) | Progress that looks like the work: pages are marked, beads moved, strands braided. | `WorkProgress` from `work-progress` | Default, Adding up the tables, Joining the notes, Drawing the cover, Writing the draft, Sending the results |
+| [Quiet Hours](/components/quiet-hours) | A time without agents. Pull both ends along the way of the sun. | `QuietHours` from `quiet-hours` | Default, A long evening |
 | [Code Block](/components/code-block) | Code with colors, line numbers, marked lines, wrap and copy. | `CodeBlock` from `code-block` | Default, Marked line, Wrapped |
 | [Syntax Highlighting](/components/syntax-highlight) | Only the colored code, for use inside other components. | `SyntaxHighlight` from `code-block` | Default, JSON, Python, Shell |
 | [Code Tabs](/components/code-tabs) | Several files in one place. | `CodeTabs` from `code-block` | Default |
