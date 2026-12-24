@@ -1,6 +1,6 @@
 # Components
 
-291 components, version 2.1.0. This file is made by `npm run generate`.
+296 components, version 2.2.0. This file is made by `npm run generate`.
 
 ## Agent orchestration
 
@@ -53,7 +53,7 @@
 | [Agent Mailroom](/components/agent-mailroom) | What agents write to each other, filtered by agent. | `AgentMailroom` from `agent-records` | Default, All read |
 | [Agent Metro Map](/components/agent-metro-map) | Streams of work as metro lines that cross where one needs the other. | `AgentMetroMap` from `agent-maps` | Default, All done |
 | [Agent Monitor](/components/agent-monitor) | Agents that run right now, and how busy each was. | `AgentMonitor` from `agent-boards` | Default, Quiet |
-| [Agent Org Chart](/components/agent-org-chart) | Who gives work to whom. | `AgentOrgChart` from `agent-maps` | Default, Only to read |
+| [Agent Org Chart](/components/agent-org-chart) | A team of agents as a chart: follow a line, open one, fold a team. | `AgentOrgChart` from `agent-org-chart` | Default, Waits for you, One failed |
 | [Agent Overlap Map](/components/agent-overlap-map) | What more than one agent touched, where changes can collide. | `AgentOverlapMap` from `agent-maps` | Default, Nothing shared |
 | [Agent Plan](/components/agent-plan) | What an agent is going to do, to change before it starts. | `AgentPlan` from `agent-records` | Default, Running |
 | [Agent Queue](/components/agent-queue) | What runs and what waits, in an order you can change. | `AgentQueue` from `agent-boards` | Default, One at a time |
@@ -91,6 +91,7 @@
 | [Feedback](/components/feedback) | Thumb up or down, and what was wrong. | `Feedback` from `message-actions` | Default, Helpful, Not helpful |
 | [Agent Composer](/components/agent-composer) | Where a question begins: the text, the model, the voice and what the agent may read. | `AgentComposer` from `agent-composer` | Default, Listening, Working, Halftone, Resting |
 | [Image Processing](/components/image-processing) | A picture while it is made, from dots to the finished image and its versions. | `ImageProcessing` from `image-processing` | Default, Finished, Failed, Glow, Neutral |
+| [Thinking Orb](/components/thinking-orb) | A ball of dots with a movement for every kind of work. It leans toward the pointer. | `ThinkingOrb, DotOrb` from `dot-orb` | Default, Searching, Composing, Solving, In color, Failed |
 | [AI Answer](/components/ai-answer) | An answer that arrives with its sources first, citations in the text and questions to ask next. | `AiAnswer` from `ai-answer` | Default, Done, Reading the sources |
 | [Cited Answer](/components/cited-answer) | An answer to check sentence by sentence, beside the words in the source. | `CitedAnswer` from `ai-answer` | Default, All have a source |
 | [Collaboration Stream](/components/collaboration-stream) | What several agents say and do in one place, in order. | `CollaborationStream` from `ai-answer` | Default, Finished |
@@ -105,6 +106,7 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Signature Pad](/components/signature-pad) | Sign by hand or by name. A line that is erased turns to dust, melts or runs back. | `SignaturePad` from `signature-pad` | Default, Empty |
 | [Approval Card](/components/approval-card) | An agent asks before it acts, with the exact facts that are approved. | `ApprovalCard` from `approval` | Default, Approved, Rejected, Cannot be undone, Long title |
 | [Permission Request](/components/permission-request) | Access to something: once, always or not. Says what it does not include. | `PermissionRequest` from `approval` | Default, Ask every time |
 | [Action Confirmation](/components/action-confirmation) | The last question before something happens. A dialog on large screens, a sheet on phones. | `ActionConfirmation` from `action-confirmation` | Default, Write to confirm |
@@ -213,7 +215,7 @@
 | [Sequential Execution](/components/sequential-execution) | Tasks one after the other, side by side when there is room. | `SequentialExecution` from `workflow-patterns` | Default, Waiting, Failed |
 | [Execution Playback](/components/execution-playback) | Plays a finished run again on its workflow. | `ExecutionPlayback` from `execution-playback` | Default |
 | [Workflow Minimap](/components/workflow-minimap) | The whole workflow in small. Drag to move the view. | `WorkflowMinimap` from `agent-workflow` | Default |
-| [Cache Flow](/components/cache-flow) | How many requests the cache answered, and what that saved. | `CacheFlow` from `flow-maps` | Default, Nothing cached |
+| [Cache Flow](/components/cache-flow) | How many requests the cache answered, as dots on their way. Follow one source. | `CacheFlow` from `flow-maps` | Default, Nothing cached, Almost all |
 | [Critical Path](/components/critical-path) | The chain of steps that decides how long a run takes. | `CriticalPath` from `run-time` | Default, Another path |
 | [Delegate Board](/components/delegate-board) | Gives tasks to agents, with the best fit suggested. | `DelegateBoard` from `run-time` | Default, Nothing suggested |
 | [Diff Timeline](/components/diff-timeline) | How much was added and removed at each step. | `DiffTimeline` from `run-time` | Default |
@@ -236,6 +238,8 @@
 
 | Component | What it is | Import | States |
 | --- | --- | --- | --- |
+| [Rhythm Map](/components/rhythm-map) | A week by the hour that builds itself out of dust: as a grid, a clock or hills. | `RhythmMap` from `rhythm-map` | Default, Clock, Hills |
+| [Dot Flow](/components/dot-flow) | What flows from where to where. Streams of dots that are as wide as their amount. | `DotFlow` from `dot-flow` | Default, Follow the files, Follow the answers |
 | [Metric Card](/components/metric-card) | A number, how it changed, and its course. | `MetricCard, NumberRoll` from `metric` | Default, Loading, Large number, Down |
 | [KPI Card](/components/kpi-card) | A number and the goal it should reach. | `KpiCard` from `metric` | Default, On target |
 | [Line Chart](/components/line-chart) | Change over time, with a limit line when you need one. | `LineChart` from `chart` | Default, With a limit, Loading, Empty |
@@ -284,6 +288,7 @@
 | [Tabs](/components/tabs) | Views of the same thing, and a control for a few settings. | `Tabs, Segmented` from `tabs` | Default, Segmented |
 | [Badge](/components/badge) | A short label. | `Badge` from `badge` | Default, Long text |
 | [Avatar](/components/avatar) | A person, as a picture or initials. | `Avatar` from `avatar` | Default |
+| [Woven Ground](/components/woven-ground) | A ground of fine woven dots for the space behind a card. Every name gives another picture. | `Weave` from `weave` | Default, Waves, Swirl, Rain, Dunes |
 | [Card](/components/card) | The container of the library. | `Card` from `card` | Default, Without description |
 | [Data Table](/components/table) | A sortable table that becomes a list in a narrow box. | `Table` from `table` | Default, Empty |
 | [Context Menu](/components/menu) | Actions on right click, the menu key or a long press. | `Menu` from `menu` | Default |

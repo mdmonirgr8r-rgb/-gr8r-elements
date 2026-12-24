@@ -28,9 +28,11 @@ export function StatusGlyph({ status, size = 'md', label, className }: StatusGly
       style={{ width: px, height: px }}
     >
       {s.live && (
-        <svg viewBox="0 0 24 24" className="absolute inset-0 size-full animate-g-spin" fill="none">
-          <circle cx="12" cy="12" r="10.6" stroke="currentColor" strokeOpacity=".2" strokeWidth="2" />
-          <path d="M12 1.4a10.6 10.6 0 0 1 10.6 10.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <svg viewBox="0 0 24 24" className="absolute inset-0 size-full animate-g-spin" style={{ animationDuration: '1.6s' }}>
+          {/* A ring of dots, the smallest member of the family of orbs. */}
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+            <circle key={i} cx={(12 + 10 * Math.cos((i / 10) * Math.PI * 2)).toFixed(2)} cy={(12 + 10 * Math.sin((i / 10) * Math.PI * 2)).toFixed(2)} r={(0.8 + i * 0.1).toFixed(2)} fill="currentColor" opacity={(0.18 + i * 0.09).toFixed(2)} />
+          ))}
         </svg>
       )}
       {status === 'running' ? (
@@ -59,7 +61,7 @@ export function AgentStatus({ status, children, size = 'md', className, ...rest 
       {...rest}
     >
       <StatusGlyph status={status} size="sm" />
-      <span className="min-w-0 truncate font-medium">{children ?? STATUS[status].label}</span>
+      <span className={cn('min-w-0 truncate font-medium', STATUS[status].live && 'g-shimmer')}>{children ?? STATUS[status].label}</span>
     </span>
   );
 }

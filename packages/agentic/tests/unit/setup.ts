@@ -11,3 +11,6 @@ if (typeof window !== 'undefined') {
   Element.prototype.releasePointerCapture ??= () => {};
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 }
+
+/* jsdom has no canvas. The drawings are checked in a browser, tests/e2e. */
+HTMLCanvasElement.prototype.getContext = (() => null) as never;

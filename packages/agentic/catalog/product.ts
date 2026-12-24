@@ -18,6 +18,7 @@ copy-response|Copy Response|conversation|message-actions|CopyResponse|Copies an 
 feedback|Feedback|conversation|message-actions|Feedback|Thumb up or down, and what was wrong.||i|
 agent-composer|Agent Composer|dialogue-more|agent-composer|AgentComposer|Where a question begins: the text, the model, the voice and what the agent may read.|prompt box,chat input|a|agents|2.1.0
 image-processing|Image Processing|dialogue-more|image-processing|ImageProcessing|A picture while it is made, from dots to the finished image and its versions.|image generation,progress|a|models|2.1.0
+thinking-orb|Thinking Orb|dialogue-more|dot-orb|ThinkingOrb,DotOrb|A ball of dots with a movement for every kind of work. It leans toward the pointer.|loader,orb,status|a|agents|2.2.0
 ai-answer|AI Answer|dialogue-more|ai-answer|AiAnswer|An answer that arrives with its sources first, citations in the text and questions to ask next.|search answer,streaming|a||2.0.0
 cited-answer|Cited Answer|dialogue-more|ai-answer|CitedAnswer|An answer to check sentence by sentence, beside the words in the source.|grounding,evidence|i|memory|2.0.0
 collaboration-stream|Collaboration Stream|dialogue-more|ai-answer|CollaborationStream|What several agents say and do in one place, in order.|multi-agent chat|a|agents|2.0.0
@@ -29,6 +30,7 @@ prompt-history|Prompt History|dialogue-more|ai-answer|PromptHistory|What you ask
 prompt-library|Prompt Library|dialogue-more|ai-answer|PromptLibrary|Prompts to start from, with fields for the open words.|templates|i||2.0.0
 `,
   approvals: `
+signature-pad|Signature Pad|dialogue-more|signature-pad|SignaturePad|Sign by hand or by name. A line that is erased turns to dust, melts or runs back.|sign,consent|i|security|2.2.0
 approval-card|Approval Card|review|approval|ApprovalCard|An agent asks before it acts, with the exact facts that are approved.||i|
 permission-request|Permission Request|review|approval|PermissionRequest|Access to something: once, always or not. Says what it does not include.||i|security
 action-confirmation|Action Confirmation|review|action-confirmation|ActionConfirmation|The last question before something happens. A dialog on large screens, a sheet on phones.||i|
@@ -109,7 +111,7 @@ parallel-execution|Parallel Execution|orchestration|workflow-patterns|ParallelEx
 sequential-execution|Sequential Execution|orchestration|workflow-patterns|SequentialExecution|Tasks one after the other, side by side when there is room.||s|
 execution-playback|Execution Playback|orchestration|execution-playback|ExecutionPlayback|Plays a finished run again on its workflow.||a|
 workflow-minimap|Workflow Minimap|orchestration|agent-workflow|WorkflowMinimap|The whole workflow in small. Drag to move the view.||i|
-cache-flow|Cache Flow|workflow-more|flow-maps|CacheFlow|How many requests the cache answered, and what that saved.|sankey|s|analytics|2.0.0
+cache-flow|Cache Flow|workflow-more|flow-maps|CacheFlow|How many requests the cache answered, as dots on their way. Follow one source.|sankey|a|analytics|2.0.0
 critical-path|Critical Path|workflow-more|run-time|CriticalPath|The chain of steps that decides how long a run takes.|bottleneck|s|analytics|2.0.0
 delegate-board|Delegate Board|workflow-more|run-time|DelegateBoard|Gives tasks to agents, with the best fit suggested.|assign|i|agents|2.0.0
 diff-timeline|Diff Timeline|workflow-more|run-time|DiffTimeline|How much was added and removed at each step.|changes|i||2.0.0
@@ -129,6 +131,8 @@ scheduled-runs|Scheduled Runs|workflow-more|run-time|ScheduledRuns|What starts b
 workflow-run-timeline|Workflow Run Timeline|workflow-more|run-time|WorkflowRunTimeline|The last runs of one workflow, so an unusual one is seen at once.|history|i|analytics|2.0.0
 `,
   analytics: `
+rhythm-map|Rhythm Map|analytics-more|rhythm-map|RhythmMap|A week by the hour that builds itself out of dust: as a grid, a clock or hills.|heatmap,best time|a||2.2.0
+dot-flow|Dot Flow|analytics-more|dot-flow|DotFlow|What flows from where to where. Streams of dots that are as wide as their amount.|sankey,stream|a|workflow|2.2.0
 metric-card|Metric Card|charts|metric|MetricCard,NumberRoll|A number, how it changed, and its course.||a|
 kpi-card|KPI Card|charts|metric|KpiCard|A number and the goal it should reach.||i|
 line-chart|Line Chart|charts|chart|LineChart|Change over time, with a limit line when you need one.||i|

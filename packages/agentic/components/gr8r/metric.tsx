@@ -1,9 +1,8 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Sparkline } from '@/components/gr8r/chart';
 import { Icon } from '@/components/gr8r/icon';
 import { Progress } from '@/components/gr8r/progress';
-import { useReducedMotion } from '@/lib/gr8r/hooks';
 import { cn, formatNumber } from '@/lib/gr8r/utils';
 
 export interface NumberRollProps {
@@ -12,35 +11,29 @@ export interface NumberRollProps {
   /** Milliseconds */ duration?: number;
   className?: string;
 }
-/** Counts from the old number to the new one. The first number stands still. */
+/** Digits that roll to their next place, like on a counter. The first number stands still. */
 export function NumberRoll({ value, format = formatNumber, duration = 500, className }: NumberRollProps) {
-  const still = useReducedMotion(),
-    [now, set] = useState(value),
-    at = useRef(value);
-  useEffect(() => {
-    const from = at.current;
-    if (from === value) return;
-    if (still) {
-      at.current = value;
-      set(value);
-      return;
-    }
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (t: number) => {
-      const p = Math.min(1, Math.max(0, (t - t0) / duration)),
-        e = 1 - (1 - p) ** 3;
-      at.current = p === 1 ? value : from + (value - from) * e;
-      set(at.current);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, duration, still]);
+  const text = format(value);
   return (
-    <span className={cn('tabular-nums', className)}>
-      <span aria-hidden>{format(Number.isInteger(value) ? Math.round(now) : now)}</span>
-      <span className="sr-only">{format(value)}</span>
+    <span className={cn('inline-flex items-baseline tabular-nums', className)}>
+      <span aria-hidden className="inline-flex items-baseline">
+        {[...text].map((c, i) => {
+          const k = text.length - i;
+          return /\d/.test(c) ? (
+            <span key={k} className="relative block overflow-hidden" style={{ height: '1.25em', lineHeight: '1.25em', marginBlock: '-0.125em' }}>
+              <span className="invisible">{c}</span>
+              <span className="absolute inset-x-0 top-0 grid transition-transform ease-g-out motion-reduce:transition-none" style={{ transform: `translateY(${-10 * +c}%)`, transitionDuration: `${duration + (k % 4) * 60}ms` }}>
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                  <span key={n} className="text-center">{n}</span>
+                ))}
+              </span>
+            </span>
+          ) : (
+            <span key={`${k}${c}`} className="whitespace-pre">{c}</span>
+          );
+        })}
+      </span>
+      <span className="sr-only">{text}</span>
     </span>
   );
 }

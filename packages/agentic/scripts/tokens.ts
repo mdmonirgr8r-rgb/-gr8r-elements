@@ -63,7 +63,7 @@ for (const [k, t] of ease) theme[`ease-g-${k}`] = bezier(t.$value);
 for (const [k, t] of dur) light[`g-duration-${k}`] = String(t.$value);
 for (const [k, t] of z) light[`g-z-${k}`] = String(t.$value);
 for (const [k, t] of [...size, ...layout]) light[`g-size-${k}`] = String(t.$value);
-for (const n of ['pulse', 'sweep', 'caret', 'in', 'up', 'sheet', 'drawer', 'flow', 'spin'])
+for (const n of ['pulse', 'sweep', 'caret', 'in', 'up', 'sheet', 'drawer', 'flow', 'spin', 'beads', 'word', 'draw', 'rise', 'grow'])
   theme[`animate-g-${n}`] = {
     pulse: 'g-pulse var(--g-duration-pulse) ease-in-out infinite',
     sweep: 'g-sweep 1.4s linear infinite',
@@ -74,6 +74,11 @@ for (const n of ['pulse', 'sweep', 'caret', 'in', 'up', 'sheet', 'drawer', 'flow
     drawer: 'g-drawer var(--g-duration-slow) cubic-bezier(0.32, 0.72, 0, 1)',
     flow: 'g-flow 0.9s linear infinite',
     spin: 'g-spin 1s linear infinite',
+    beads: 'g-beads 0.8s linear infinite',
+    word: 'g-word 480ms cubic-bezier(0.23, 1, 0.32, 1) backwards',
+    draw: 'g-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) backwards',
+    rise: 'g-rise 620ms cubic-bezier(0.23, 1, 0.32, 1) backwards',
+    grow: 'g-grow 720ms cubic-bezier(0.23, 1, 0.32, 1) backwards',
   }[n]!;
 const v = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, x]) => [`--${k}`, x]));
 /** The same rules as an object, in the shape that a shadcn registry item takes. */
@@ -92,6 +97,17 @@ export const css: Record<string, any> = {
   '@keyframes g-sheet': { from: { transform: 'translateY(100%)' } },
   '@keyframes g-drawer': { from: { transform: 'translateX(var(--g-from, 100%))' } },
   '@keyframes g-flow': { to: { 'stroke-dashoffset': '-14' } },
+  '@keyframes g-beads': { to: { 'stroke-dashoffset': '-14' } },
+  '@keyframes g-word': { from: { opacity: '0.18', filter: 'blur(3px)' } },
+  '@keyframes g-draw': { from: { 'stroke-dashoffset': '1' }, to: { 'stroke-dashoffset': '0' } },
+  '@keyframes g-rise': { from: { transform: 'scaleY(0)', opacity: '0.4' } },
+  '@keyframes g-grow': { from: { transform: 'scaleX(0)' } },
+  '@keyframes g-shimmer': { from: { 'background-position': '130% 0' }, to: { 'background-position': '-60% 0' } },
+  /* Words that are still becoming true. A light runs over them. */
+  '.g-shimmer': { background: 'linear-gradient(100deg, var(--g-muted) 38%, var(--g-ink) 50%, var(--g-muted) 62%) 130% 0 / 240% 100%', '-webkit-background-clip': 'text', 'background-clip': 'text', color: 'transparent', animation: 'g-shimmer 2.4s linear infinite' },
+  '@media (forced-colors: active)': { '.g-shimmer': { color: 'CanvasText' } },
+  /* The weave of the library on a bar: small light dots. */
+  '.g-weft': { 'background-image': 'radial-gradient(circle, rgb(255 255 255 / 0.38) 0.8px, transparent 1.15px)', 'background-size': '5px 5px' },
   '@keyframes g-orbit': { from: { transform: 'translate(-50%, -50%) rotate(0deg)' }, to: { transform: 'translate(-50%, -50%) rotate(360deg)' } },
   '@keyframes g-drift': { from: { transform: 'translate3d(-6%, -4%, 0) scale(1)' }, to: { transform: 'translate3d(7%, 6%, 0) scale(1.14)' } },
   '@keyframes g-breathe': { '0%, 100%': { opacity: '0.45' }, '50%': { opacity: '1' } },
@@ -119,7 +135,7 @@ export const css: Record<string, any> = {
     ':root, .dark': { '--g-line': 'var(--g-faint)', '--g-line-strong': 'var(--g-muted)' },
   },
   '@media (prefers-reduced-motion: reduce)': {
-    "[class*='animate-g-'], [data-g-motion], .g-aura::before, .g-mist::before, .g-halftone::before": {
+    "[class*='animate-g-'], [data-g-motion], .g-aura::before, .g-mist::before, .g-halftone::before, .g-shimmer": {
       'animation-duration': '0.01ms !important',
       'animation-iteration-count': '1 !important',
       'transition-duration': '0.01ms !important',

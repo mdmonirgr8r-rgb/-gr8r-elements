@@ -2,6 +2,15 @@
 
 All notable changes. The rules are in [Versions and support](VERSIONING.md).
 
+## 2.2.0
+
+- Five new components: Thinking Orb, Rhythm Map, Dot Flow, Signature Pad and Woven Ground. There are 296.
+- Dots are now the material of the library. `useCanvas` in `lib/gr8r/canvas.ts` draws them: sharp, in the colors of the theme, at rest outside the window, and one still picture with reduced motion.
+- Agent Org Chart is drawn as a chart with tasks, cost, details and teams that fold. It moved to `agent-org-chart.tsx`, and `OrgMember` has new optional fields.
+- Cache Flow and Token Flow show streams of dots that can be followed. `CacheFlow` takes `sources`, `models` and `errorRate`.
+- Charts draw themselves in, digits roll, and areas and bars carry a fine weave. New data colors, checked for color blindness.
+- Bars use the softer `success-bar`, `error-bar`, `waiting-bar`, `running-bar` and `thinking-bar`.
+
 ## 2.1.0
 
 - Two new components: Agent Composer and Image Processing. There are 291.

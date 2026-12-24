@@ -38,13 +38,13 @@ export function Progress({
         aria-valuemax={100}
         aria-valuenow={p === undefined ? undefined : Math.round(p)}
         aria-valuetext={text || 'In progress'}
-        className={cn('overflow-hidden rounded-g-full bg-g-sunken', size === 'sm' ? 'h-1' : 'h-1.5')}
+        className={cn('overflow-hidden rounded-g-full', size === 'sm' ? 'h-1 bg-g-line' : 'h-1.5 bg-[radial-gradient(circle,var(--g-line-strong)_0.9px,transparent_1.2px)] bg-size-[6px_6px] bg-center')}
       >
         <div
           className={cn(
-            'h-full rounded-g-full transition-[width] duration-(--g-duration-slow) ease-g-out',
+            'h-full rounded-g-full transition-[width] duration-(--g-duration-slow) ease-g-out origin-left',
             tone === 'accent' ? 'bg-g-accent' : TONE[tone].solid,
-            p === undefined && 'w-1/3 animate-g-sweep',
+            p === undefined ? 'w-1/3 animate-g-sweep' : 'animate-g-grow',
           )}
           style={p === undefined ? undefined : { width: `${p}%` }}
         />

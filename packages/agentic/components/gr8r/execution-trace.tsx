@@ -116,7 +116,7 @@ export function ExecutionTrace({ spans, title = 'Trace', onSelect, className }: 
             </span>
             <span aria-hidden className="relative block h-2 rounded-g-xs bg-g-sunken @lg:h-3.5">
               <span
-                className={cn('absolute inset-y-0 min-w-[3px] rounded-g-xs', TONE[STATUS[s.status].tone].solid)}
+                className={cn('absolute inset-y-0 min-w-[3px] rounded-g-xs', TONE[STATUS[s.status].tone].bar)}
                 style={{ left: `${Math.min(99, (s.start / total) * 100)}%`, width: `${(s.duration / total) * 100}%` }}
               />
             </span>

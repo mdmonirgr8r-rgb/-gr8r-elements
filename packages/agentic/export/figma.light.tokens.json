@@ -128,16 +128,16 @@
     },
     "data-1": {
       "$type": "color",
-      "$value": "#2a6fdb",
+      "$value": "#5f57e0",
       "$description": "Checked with the palette validator, in this order"
     },
     "data-2": {
       "$type": "color",
-      "$value": "#cc420b"
+      "$value": "#e0672c"
     },
     "data-3": {
       "$type": "color",
-      "$value": "#12866a"
+      "$value": "#14907c"
     },
     "data-4": {
       "$type": "color",
@@ -145,7 +145,7 @@
     },
     "data-5": {
       "$type": "color",
-      "$value": "#7a4fd0"
+      "$value": "#8a5cd6"
     },
     "data-6": {
       "$type": "color",
@@ -189,6 +189,41 @@
       "$type": "color",
       "$value": "#7b5cf5",
       "$description": "Light around what is active: violet. Never for text"
+    },
+    "aura-7": {
+      "$type": "color",
+      "$value": "#8fd6bd",
+      "$description": "Light around what is active: sea green. Never for text"
+    },
+    "aura-8": {
+      "$type": "color",
+      "$value": "#c9e39a",
+      "$description": "Light around what is active: leaf. Never for text"
+    },
+    "success-bar": {
+      "$type": "color",
+      "$value": "#2f9e74",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "error-bar": {
+      "$type": "color",
+      "$value": "#e0564a",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "waiting-bar": {
+      "$type": "color",
+      "$value": "#c98217",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "running-bar": {
+      "$type": "color",
+      "$value": "#4a7df0",
+      "$description": "For bars and marks without text on them, 3 to 1"
+    },
+    "thinking-bar": {
+      "$type": "color",
+      "$value": "#8a68ea",
+      "$description": "For bars and marks without text on them, 3 to 1"
     }
   }
 }

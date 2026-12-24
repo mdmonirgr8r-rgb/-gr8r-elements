@@ -1,7 +1,7 @@
 'use client';
 import { type ReactNode, useState } from 'react';
 import { ActionConfirmation } from '@/components/gr8r/action-confirmation';
-import { AgentOrgChart } from '@/components/gr8r/agent-maps';
+import { AgentOrgChart } from '@/components/gr8r/agent-org-chart';
 import { AgentIdentityCard } from '@/components/gr8r/agent-profile';
 import { StatusGlyph } from '@/components/gr8r/agent-status';
 import { UsageMeter } from '@/components/gr8r/analytics-more';

@@ -180,6 +180,7 @@ function Plot({
   actions,
   className,
 }: ChartProps & { type: 'line' | 'area' | 'bar'; stacked?: boolean }) {
+  const uid = useId().replace(/[^\w]/g, '');
   const [ref, size] = useSize<HTMLDivElement>(),
     [at, setAt] = useState<number | null>(null),
     W = Math.max(160, size.width || 600),
@@ -346,6 +347,16 @@ function Plot({
               </text>
             ) : null,
           )}
+          <defs>
+            <pattern id={`${uid}-weft`} width="5" height="5" patternUnits="userSpaceOnUse">
+              <circle cx="2.5" cy="2.5" r="0.85" fill="#fff" fillOpacity=".36" />
+            </pattern>
+            {s.map((z) => (
+              <pattern key={z.key} id={`${uid}-dots-${z.c}`} width="5" height="5" patternUnits="userSpaceOnUse">
+                <circle cx="2.5" cy="2.5" r="0.95" className={SERIES.fill[z.c - 1]} fillOpacity=".5" />
+              </pattern>
+            ))}
+          </defs>
           {type === 'bar' && at !== null && (
             <rect x={L + band * at} y={T} width={band} height={ih} className="fill-g-hover" />
           )}
@@ -353,11 +364,11 @@ function Plot({
             s.map((z, k) =>
               data.map((_, i) => {
                 const d = bar(i, k);
-                return d && <path key={`${z.key}${i}`} d={d} className={SERIES.fill[z.c - 1]} />;
+                return d && <g key={`${z.key}${i}`} className={cn('animate-g-rise transition-opacity duration-(--g-duration-fast)', at !== null && at !== i && 'opacity-35')} style={{ transformOrigin: `0 ${T + ih}px`, animationDelay: `${i * 45}ms` }}><path d={d} className={SERIES.fill[z.c - 1]} /><path d={d} fill={`url(#${uid}-weft)`} /></g>;
               }),
             )}
           {type === 'area' &&
-            s.map((z, k) => <path key={z.key} d={area(k)} className={SERIES.fill[z.c - 1]} fillOpacity={0.12} />)}
+            s.map((z, k) => <path key={z.key} d={area(k)} fill={`url(#${uid}-dots-${z.c})`} className="animate-g-in" style={{ animationDuration: '900ms', animationDelay: '350ms', animationFillMode: 'backwards' }} />)}
           {type !== 'bar' && at !== null && (
             <line x1={x(at)} x2={x(at)} y1={T} y2={T + ih} className="stroke-g-line-strong" strokeWidth="1" />
           )}
@@ -390,7 +401,9 @@ function Plot({
                 <path
                   d={path(k)}
                   fill="none"
-                  className={SERIES.stroke[z.c - 1]}
+                  pathLength={1}
+                  strokeDasharray="1 1"
+                  className={cn(SERIES.stroke[z.c - 1], 'animate-g-draw')}
                   strokeWidth="2"
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -477,7 +490,9 @@ export function Sparkline({ values, label, width = 96, height = 28, className }:
       <path
         d={`M${p.map((q) => q.map((n) => n.toFixed(1)).join(' ')).join('L')}`}
         fill="none"
-        className="stroke-g-faint"
+        pathLength={1}
+        strokeDasharray="1 1"
+        className="animate-g-draw stroke-g-faint"
         strokeWidth="1.5"
         strokeLinejoin="round"
         strokeLinecap="round"

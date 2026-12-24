@@ -117,23 +117,23 @@ export const colors = {
     "dark": "#391613"
   },
   "data-1": {
-    "light": "#2a6fdb",
-    "dark": "#4f8ff0"
+    "light": "#5f57e0",
+    "dark": "#857dfa"
   },
   "data-2": {
-    "light": "#cc420b",
-    "dark": "#e2622c"
+    "light": "#e0672c",
+    "dark": "#e2723c"
   },
   "data-3": {
-    "light": "#12866a",
-    "dark": "#1fa07f"
+    "light": "#14907c",
+    "dark": "#27a58c"
   },
   "data-4": {
     "light": "#b8860b",
     "dark": "#b98a1e"
   },
   "data-5": {
-    "light": "#7a4fd0",
+    "light": "#8a5cd6",
     "dark": "#9474e6"
   },
   "data-6": {
@@ -171,6 +171,34 @@ export const colors = {
   "aura-6": {
     "light": "#7b5cf5",
     "dark": "#8f74ff"
+  },
+  "aura-7": {
+    "light": "#8fd6bd",
+    "dark": "#3fae8c"
+  },
+  "aura-8": {
+    "light": "#c9e39a",
+    "dark": "#8fb85a"
+  },
+  "success-bar": {
+    "light": "#2f9e74",
+    "dark": "#3fae83"
+  },
+  "error-bar": {
+    "light": "#e0564a",
+    "dark": "#e8685c"
+  },
+  "waiting-bar": {
+    "light": "#c98217",
+    "dark": "#d99a35"
+  },
+  "running-bar": {
+    "light": "#4a7df0",
+    "dark": "#6a97f5"
+  },
+  "thinking-bar": {
+    "light": "#8a68ea",
+    "dark": "#9c82ee"
   }
 } as const;
 export const radius = {"xs":"4px","sm":"6px","md":"8px","lg":"12px","xl":"16px","full":"999px"} as const;

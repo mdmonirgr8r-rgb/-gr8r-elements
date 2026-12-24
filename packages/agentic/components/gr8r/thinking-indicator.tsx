@@ -2,20 +2,22 @@
 import type { ReactNode } from 'react';
 import { Collapsible } from '@/components/gr8r/collapsible';
 import { StatusGlyph } from '@/components/gr8r/agent-status';
+import { DotOrb, type OrbVerb } from '@/components/gr8r/dot-orb';
 import { useElapsed } from '@/lib/gr8r/hooks';
 import { cn, formatDuration } from '@/lib/gr8r/utils';
 
 export interface ThinkingIndicatorProps {
+  /** What it does. The dots move in another way for each. */ verb?: OrbVerb;
   /** Say what is going on when you know it. */ label?: string;
   /** When it began. Shows the time after three seconds. */ since?: number;
   className?: string;
 }
-export function ThinkingIndicator({ label = 'Thinking', since, className }: ThinkingIndicatorProps) {
+export function ThinkingIndicator({ label = 'Thinking', verb = 'thinking', since, className }: ThinkingIndicatorProps) {
   const ms = useElapsed(since !== undefined, since);
   return (
-    <div role="status" className={cn('flex min-w-0 items-center gap-2.5 text-g-body-sm text-g-thinking', className)}>
-      <StatusGlyph status="thinking" size="sm" />
-      <span className="min-w-0 truncate">{label}</span>
+    <div role="status" className={cn('flex min-w-0 items-center gap-2.5 text-g-body-sm text-g-ink', className)}>
+      <DotOrb verb={verb} size={28} />
+      <span className="g-shimmer min-w-0 truncate">{label}</span>
       {ms > 3000 && (
         <span aria-hidden className="font-g-mono text-g-data text-g-faint tabular-nums">
           {formatDuration(Math.floor(ms / 1000) * 1000)}

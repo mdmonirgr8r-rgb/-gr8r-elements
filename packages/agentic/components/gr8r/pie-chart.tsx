@@ -81,10 +81,11 @@ function Round({
                   onPointerLeave={() => setOn(null)}
                   className={cn(
                     SERIES.fill[x.c - 1],
-                    'stroke-g-surface transition-opacity duration-(--g-duration-fast)',
+                    'animate-g-in stroke-g-surface transition-[opacity,transform] duration-(--g-duration-base) ease-g-out',
                     on !== null && on !== i && 'opacity-35',
                   )}
                   strokeWidth="1.2"
+                  style={{ animationDelay: `${i * 90}ms`, animationFillMode: 'backwards', animationDuration: '420ms', transform: on === i && l.length > 1 ? `translate(${(Math.sin((s + e) / 2) * 1.8).toFixed(2)}px, ${(-Math.cos((s + e) / 2) * 1.8).toFixed(2)}px)` : undefined }}
                   strokeLinejoin="round"
                 />
               );

@@ -105,7 +105,7 @@ export function WorkflowEdge({
         strokeDasharray={status === 'cancelled' ? '3 5' : undefined}
         markerEnd="url(#g-arrow)"
       />
-      {s.live && <path d={d} strokeWidth="1.75" strokeDasharray="6 8" className="animate-g-flow stroke-g-surface" />}
+      {s.live && <path d={d} strokeWidth="4.5" strokeLinecap="round" strokeDasharray="0.1 13.9" className={cn('animate-g-beads', TONE[s.tone].stroke)} />}
     </g>
   );
 }

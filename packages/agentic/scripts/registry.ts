@@ -128,7 +128,7 @@ for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'ki
       }
       need[n] = { text: c.text, uses: [...c.uses] };
     };
-    for (const u of used) if (own.has(u)) { const d = own.get(u)!; for (const x of idents(d)) if (imp.get(x)?.from === '@/demos/data') pull(x); need[u] = { text: `const ${d.getText(sf)};`, uses: [...idents(d)].filter((x) => x !== u) }; }
+    for (const u of used) if (own.has(u)) { const d = own.get(u)!; for (const x of idents(d)) { const i = imp.get(x); if (i?.from === '@/demos/data') pull(x); else if (i && !i.from.startsWith('@/demos/')) imports[x] = i; } need[u] = { text: `const ${d.getText(sf)};`, uses: [...idents(d)].filter((x) => x !== u) }; }
     for (const u of used) {
       const i = imp.get(u);
       if (!i) continue;

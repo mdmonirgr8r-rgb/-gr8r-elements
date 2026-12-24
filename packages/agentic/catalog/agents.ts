@@ -48,7 +48,7 @@ agent-loop|Agent Loop|agents-more|agent-maps|AgentLoop|An agent goes round until
 agent-mailroom|Agent Mailroom|agents-more|agent-records|AgentMailroom|What agents write to each other, filtered by agent.|messages|i||2.0.0
 agent-metro-map|Agent Metro Map|agents-more|agent-maps|AgentMetroMap|Streams of work as metro lines that cross where one needs the other.|subway|i||2.0.0
 agent-monitor|Agent Monitor|agents-more|agent-boards|AgentMonitor|Agents that run right now, and how busy each was.|live|i|analytics|2.0.0
-agent-org-chart|Agent Org Chart|agents-more|agent-maps|AgentOrgChart|Who gives work to whom.|hierarchy|i||2.0.0
+agent-org-chart|Agent Org Chart|agents-more|agent-org-chart|AgentOrgChart|A team of agents as a chart: follow a line, open one, fold a team.|hierarchy|a||2.0.0
 agent-overlap-map|Agent Overlap Map|agents-more|agent-maps|AgentOverlapMap|What more than one agent touched, where changes can collide.|conflicts,matrix|s||2.0.0
 agent-plan|Agent Plan|agents-more|agent-records|AgentPlan|What an agent is going to do, to change before it starts.|todo,steps|i|approvals|2.0.0
 agent-queue|Agent Queue|agents-more|agent-boards|AgentQueue|What runs and what waits, in an order you can change.|backlog|i||2.0.0

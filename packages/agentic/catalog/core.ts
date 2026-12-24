@@ -18,6 +18,7 @@ tooltip|Tooltip|core|tooltip|Tooltip|A short explanation on hover and focus.||i|
 tabs|Tabs|core|tabs|Tabs,Segmented|Views of the same thing, and a control for a few settings.||i|
 badge|Badge|core|badge|Badge|A short label.||s|
 avatar|Avatar|core|avatar|Avatar|A person, as a picture or initials.||s|
+woven-ground|Woven Ground|core-more|weave|Weave|A ground of fine woven dots for the space behind a card. Every name gives another picture.|background,dither|a||2.2.0
 card|Card|core|card|Card|The container of the library.||s|
 table|Data Table|core|table|Table|A sortable table that becomes a list in a narrow box.|Table|i|
 menu|Context Menu|core|menu|Menu|Actions on right click, the menu key or a long press.|Menu|i|

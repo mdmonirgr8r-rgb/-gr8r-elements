@@ -29,11 +29,12 @@ export const STATUS: Record<AgentStatus, { label: string; icon: IconName; tone: 
   cancelled: { label: 'Cancelled', icon: 'stop', tone: 'idle' },
 };
 /** Class names are written out in full, because Tailwind only finds whole names. */
-export const TONE: Record<Tone, { text: string; soft: string; solid: string; border: string; stroke: string }> = {
+export const TONE: Record<Tone, { text: string; soft: string; solid: string; /** Like solid, softer. For bars without text on them. */ bar: string; border: string; stroke: string }> = {
   idle: {
     text: 'text-g-idle',
     soft: 'bg-g-idle-soft',
     solid: 'bg-g-idle',
+    bar: 'bg-g-idle',
     border: 'border-g-idle',
     stroke: 'stroke-g-idle',
   },
@@ -41,6 +42,7 @@ export const TONE: Record<Tone, { text: string; soft: string; solid: string; bor
     text: 'text-g-thinking',
     soft: 'bg-g-thinking-soft',
     solid: 'bg-g-thinking',
+    bar: 'bg-g-thinking-bar',
     border: 'border-g-thinking',
     stroke: 'stroke-g-thinking',
   },
@@ -48,6 +50,7 @@ export const TONE: Record<Tone, { text: string; soft: string; solid: string; bor
     text: 'text-g-running',
     soft: 'bg-g-running-soft',
     solid: 'bg-g-running',
+    bar: 'bg-g-running-bar',
     border: 'border-g-running',
     stroke: 'stroke-g-running',
   },
@@ -55,6 +58,7 @@ export const TONE: Record<Tone, { text: string; soft: string; solid: string; bor
     text: 'text-g-waiting',
     soft: 'bg-g-waiting-soft',
     solid: 'bg-g-waiting',
+    bar: 'bg-g-waiting-bar',
     border: 'border-g-waiting',
     stroke: 'stroke-g-waiting',
   },
@@ -62,6 +66,7 @@ export const TONE: Record<Tone, { text: string; soft: string; solid: string; bor
     text: 'text-g-success',
     soft: 'bg-g-success-soft',
     solid: 'bg-g-success',
+    bar: 'bg-g-success-bar',
     border: 'border-g-success',
     stroke: 'stroke-g-success',
   },
@@ -69,6 +74,7 @@ export const TONE: Record<Tone, { text: string; soft: string; solid: string; bor
     text: 'text-g-error',
     soft: 'bg-g-error-soft',
     solid: 'bg-g-error',
+    bar: 'bg-g-error-bar',
     border: 'border-g-error',
     stroke: 'stroke-g-error',
   },
