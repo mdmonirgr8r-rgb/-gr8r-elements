@@ -2,55 +2,55 @@
 export const colors = {
   "bg": {
     "light": "#ffffff",
-    "dark": "#0f0f10"
+    "dark": "#101010"
   },
   "surface": {
     "light": "#ffffff",
-    "dark": "#161617"
+    "dark": "#1b1b1b"
   },
   "raised": {
     "light": "#fafafa",
-    "dark": "#1c1c1e"
+    "dark": "#151515"
   },
   "sunken": {
-    "light": "#f4f4f5",
-    "dark": "#0b0b0c"
+    "light": "#f5f5f5",
+    "dark": "#0b0b0b"
   },
   "hover": {
-    "light": "#f3f3f4",
-    "dark": "#232326"
+    "light": "#f3f3f3",
+    "dark": "#262626"
   },
   "line": {
-    "light": "#e9e9eb",
-    "dark": "#29292c"
+    "light": "#e8e8e8",
+    "dark": "#303030"
   },
   "line-strong": {
-    "light": "#cfcfd4",
-    "dark": "#404046"
+    "light": "#cfcfcf",
+    "dark": "#474747"
   },
   "ink": {
-    "light": "#18181a",
-    "dark": "#f2f2f3"
+    "light": "#171717",
+    "dark": "#f5f5f5"
   },
   "muted": {
-    "light": "#5f5f66",
-    "dark": "#a5a5ad"
+    "light": "#5f5f5f",
+    "dark": "#a1a1aa"
   },
   "faint": {
-    "light": "#6b6b73",
-    "dark": "#8c8c95"
+    "light": "#6b6b6b",
+    "dark": "#8f8f99"
   },
   "inverse": {
-    "light": "#18181a",
-    "dark": "#f2f2f3"
+    "light": "#171717",
+    "dark": "#f5f5f5"
   },
   "on-inverse": {
     "light": "#ffffff",
-    "dark": "#141415"
+    "dark": "#141414"
   },
   "accent": {
     "light": "#d02b06",
-    "dark": "#ff6a42"
+    "dark": "#ff5a3a"
   },
   "on-accent": {
     "light": "#ffffff",
@@ -62,7 +62,7 @@ export const colors = {
   },
   "focus": {
     "light": "#d02b06",
-    "dark": "#ff7a55"
+    "dark": "#ff7a5c"
   },
   "overlay": {
     "light": "#18181a66",
@@ -141,8 +141,8 @@ export const colors = {
     "dark": "#d85a93"
   },
   "grid": {
-    "light": "#ececee",
-    "dark": "#2a2a2d"
+    "light": "#ececec",
+    "dark": "#262626"
   }
 } as const;
 export const radius = {"xs":"4px","sm":"6px","md":"8px","lg":"12px","xl":"16px","full":"999px"} as const;

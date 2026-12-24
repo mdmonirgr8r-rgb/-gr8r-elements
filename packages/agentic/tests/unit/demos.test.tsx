@@ -2,10 +2,10 @@ import { render } from '@testing-library/react';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { CATEGORIES, entries } from '@/catalog';
+import { entries } from '@/catalog';
 import { defaults, type Demo } from '@/demos/kit';
 
-const demos: Record<string, Demo> = Object.assign({}, ...(await Promise.all(Object.keys(CATEGORIES).map(async (c) => (await import(`../../demos/${c}.tsx`)).default))));
+const demos: Record<string, Demo> = Object.assign({}, ...(await Promise.all([...new Set(entries.map((e) => e.module))].map(async (c) => (await import(`../../demos/${c}.tsx`)).default))));
 describe.each(entries.map((e) => [e.id]))('%s', (id) => {
   const d = demos[id], all = Object.entries({ Default: {}, ...d.states });
   it('draws every state in the browser without a warning', () => {

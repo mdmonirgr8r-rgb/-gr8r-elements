@@ -19,6 +19,8 @@ export interface CommandMenuProps {
   onOpenChange: (open: boolean) => void;
   placeholder?: string;
   /** Key that opens it together with Ctrl or Command. An empty text turns it off. */ hotkey?: string;
+  /** One more action that knows what was typed, for example a search elsewhere. It stands last. */
+  fallback?: (query: string) => Command;
 }
 /** Finds any action by name. Fills the top of a phone screen, floats on larger ones. */
 export function CommandMenu({
@@ -27,6 +29,7 @@ export function CommandMenu({
   onOpenChange,
   placeholder = 'What do you want to do?',
   hotkey = 'k',
+  fallback,
 }: CommandMenuProps) {
   const id = useId(),
     [q, setQ] = useState(''),
@@ -50,11 +53,13 @@ export function CommandMenu({
     }
   }, [open]);
   const hits = useMemo(() => {
-    const w = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return commands.filter((c) =>
-      w.every((x) => `${c.label} ${c.group ?? ''} ${c.keywords ?? ''}`.toLowerCase().includes(x)),
-    );
-  }, [commands, q]);
+    const t = q.trim().toLowerCase(),
+      w = t.split(/\s+/).filter(Boolean),
+      rank = (c: Command) => (c.label.toLowerCase().startsWith(t) ? 0 : w.every((x) => c.label.toLowerCase().includes(x)) ? 1 : 2);
+    const found = commands.filter((c) => w.every((x) => `${c.label} ${c.group ?? ''} ${c.keywords ?? ''}`.toLowerCase().includes(x)));
+    if (w.length) found.sort((a, b) => rank(a) - rank(b));
+    return t && fallback ? [...found, fallback(q.trim())] : found;
+  }, [commands, q, fallback]);
   const groups = useMemo(() => {
       const m = new Map<string, Command[]>();
       for (const c of hits) m.set(c.group ?? '', [...(m.get(c.group ?? '') ?? []), c]);

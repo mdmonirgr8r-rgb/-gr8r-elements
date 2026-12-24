@@ -14,8 +14,8 @@ export interface Toast { id: number; text: string; tone: 'ok' | 'bad' | 'plain';
 /** Look applied across the browser, quick panel and exports. */
 export const look = createStore({ style: 'line' as StyleId, size: 32, color: '', color2: '', stroke: 0, animated: false, density: 'comfortable' as 'compact' | 'comfortable' | 'spacious', pixels: 24 as 16 | 24 | 32 }, { key: 'lumora.look', keys: ['style', 'size', 'color', 'color2', 'stroke', 'animated', 'density', 'pixels'], check: (v) => (v.style && !STYLES.includes(v.style) ? {} : v) });
 export const lookOptions = (l: ReturnType<typeof look.get>): RenderOptions => ({ style: l.style, size: l.size, color: l.color || undefined, color2: l.color2 || undefined, stroke: l.stroke || undefined, pixels: l.pixels });
-export const app = createStore({ ready: false, user: null as Account | null, favorites: [] as Ref[], collections: [] as Collection[], presets: [] as Preset[], /** False on a server without a database. */ storage: true, toasts: [] as Toast[], drawer: false });
-export const local = createStore({ recent: [] as string[], favorites: [] as Ref[], sidebar: true, emailRows: false }, { key: 'lumora.local', keys: ['recent', 'favorites', 'sidebar', 'emailRows'] });
+export const app = createStore({ ready: false, user: null as Account | null, favorites: [] as Ref[], collections: [] as Collection[], presets: [] as Preset[], /** False on a server without a database. */ storage: true, toasts: [] as Toast[], drawer: false, search: false });
+export const local = createStore({ recent: [] as string[], favorites: [] as Ref[], sidebar: true, emailRows: false, /** Components that were opened, newest first. */ recentComponents: [] as string[] }, { key: 'lumora.local', keys: ['recentComponents', 'recent', 'favorites', 'sidebar', 'emailRows'] });
 
 let n = 0;
 export function toast(text: string, tone: Toast['tone'] = 'ok', action?: Toast['action']) { const id = ++n; app.set((s) => ({ toasts: [...s.toasts.filter((t) => t.text !== text).slice(-2), { id, text, tone, action }] })); setTimeout(() => dismiss(id), action || tone === 'bad' ? 7000 : 2800); }

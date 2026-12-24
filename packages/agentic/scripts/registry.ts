@@ -5,8 +5,10 @@ import './ts5';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { withDefaultConfig } from 'react-docgen-typescript';
+import { format } from 'prettier';
 import ts from 'typescript-5';
 import { CATEGORIES, entries, NOTES, VERSION } from '../catalog/index';
+import { compositions } from '../catalog/compositions';
 import { defaults, type Demo } from '../demos/kit';
 import { exampleCode, names, type Example } from '../lib/site/example';
 import { css } from './tokens';
@@ -99,7 +101,7 @@ for (const s of data.statements)
       consts.set((d.name as ts.Identifier).text, { text: `const ${d.getText(data)};`, uses: idents(d) });
 const on = [...docs].flatMap(([c, d]) => d.props.filter((p) => p.default === 'true').map((p) => `${c}.${p.name}`));
 const examples = new Map<string, Example>();
-for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'kit.tsx')) {
+for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'kit.tsx' && !/^(screens|blocks)-/.test(x))) {
   const sf = parse(`demos/${f}`),
     imp = importsOf(sf),
     helpers = new Map<string, ts.FunctionDeclaration>();
@@ -143,7 +145,7 @@ for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'ki
 }
 const list = (
     await Promise.all(
-      Object.keys(CATEGORIES).map(async (c) =>
+      [...new Set(entries.map((e) => e.module))].map(async (c) =>
         Object.entries((await import(`../demos/${c}.tsx`)).default as Record<string, Demo>),
       ),
     )
@@ -214,12 +216,29 @@ await Promise.all(
 );
 for (const i of items) for (const k of i.uses) items.filter((x) => x.source === k).forEach((x) => x.usedBy.push(i.id));
 const versions = Object.fromEntries(Object.entries(pkg.dependencies).map(([k, v]) => [k, v]));
+/* Blocks and screens: their own file, and the components that it uses. */
+const made = new Map(entries.flatMap((e) => e.exports.map((x) => [`${e.source}/${x}`, e.id] as const)));
+const parts = Object.fromEntries(compositions.map((c) => {
+  if (ids.has(c.id)) throw new Error(`${c.id} is a component and a ${c.kind}`);
+  const all = read(c.source), sf = parse(c.source), imp = importsOf(sf), out: string[] = [], seen = new Set<string>(), used = new Set<string>();
+  /* Only the parts of the file that this one needs. */
+  const decl = new Map<string, ts.Statement>();
+  for (const st of sf.statements) { if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st)) && st.name) decl.set(st.name.text, st); if (ts.isVariableStatement(st)) for (const d of st.declarationList.declarations) for (const n of names(d.name)) decl.set(n, st); }
+  const pull = (n: string) => { const st = decl.get(n); if (seen.has(n)) return; seen.add(n); if (!st) { if (imp.has(n)) used.add(n); return; } for (const u of names(st)) if (u !== n) pull(u); const t = all.slice(st.getStart(sf), st.end); if (!out.includes(t)) out.push(t); };
+  if (!decl.has(c.export)) throw new Error(`${c.source} has no ${c.export}`);
+  pull(c.export);
+  const from = new Map<string, string[]>(); for (const n of used) { const m = imp.get(n)!; from.set(m.from, [...(from.get(m.from) ?? []), m.type ? `type ${n}` : n]); }
+  const head = [...from].sort(([a], [b]) => a.localeCompare(b)).map(([f, l]) => `import { ${l.sort().join(', ')} } from '${f}';`).join('\n');
+  return [c.id, { source: `'use client';\n${head}\n\n${out.join('\n\n')}\n`, parts: [...new Set([...used].flatMap((n) => made.get(`${imp.get(n)!.from.split('/gr8r/')[1]}/${n}`) ?? []))] }];
+}));
+for (const c of Object.values(parts)) c.source = await format(c.source, { parser: 'typescript', singleQuote: true, printWidth: 100 });
 const base = {
   version: VERSION,
   hash: '',
   categories: CATEGORIES,
   versions,
   items,
+  compositions: parts,
   units: Object.keys(files).map((f) => ({ name: unit(f), path: f, npm: graph[f].npm, uses: graph[f].local.map(unit) })),
   theme: css,
   files,

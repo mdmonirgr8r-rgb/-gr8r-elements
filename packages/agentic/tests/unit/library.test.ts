@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { entries } from '@/catalog';
-import { examples } from '@/examples/list';
+import { compositions } from '@/catalog/compositions';
 import { bounds, closesLoop, layered, radial } from '@/lib/gr8r/graph';
 import { lines, tokenize } from '@/lib/gr8r/highlight';
 import { colors } from '@/lib/gr8r/tokens';
@@ -32,5 +32,5 @@ describe('registry', () => {
   it('finds components by words', () => { expect(search('approval')[0].id).toBe('approval-card'); expect(search('timeline agent').map((i) => i.id)).toContain('agent-timeline'); expect(search('zzzz')).toEqual([]); });
   it('has the thirteen parts of the documentation in its data', () => { for (const i of registry.items) { const m = markdown(i, 'https://x.y'); for (const h of ['Installation', 'Import', 'Example', 'States', 'Responsive behavior', 'Accessibility', 'Dependencies']) expect(m, i.id).toContain(`## ${h}`); expect(i.props.length, i.id).toBeGreaterThan(0); } });
   it('keeps the product free of the site', () => { for (const [f, s] of Object.entries(registry.files)) expect(s, f).not.toMatch(/from '@\/(site|demos|app|catalog|examples|lib\/site)/); });
-  it('says truly what the example screens are made of', () => { const by = new Map(entries.flatMap((e) => e.exports.map((x) => [`${e.source}/${x}`, e.id] as const))); for (const e of examples) { const s = readFileSync(`examples/${e.id}.tsx`, 'utf8'), used = new Set([...s.matchAll(/import \{([^}]+)\} from '@\/components\/gr8r\/([^']+)'/g)].flatMap((m) => m[1].split(',').map((x) => by.get(`${m[2]}/${x.trim()}`)).filter(Boolean))); for (const c of e.components) expect(used, `${e.id}: ${c}`).toContain(c); } expect(readdirSync('examples').length).toBeGreaterThan(6); });
+  it('says truly what blocks and screens are made of', () => { expect(new Set(compositions.map((c) => c.id)).size).toBe(compositions.length); for (const c of compositions) { const r = registry.compositions[c.id]; expect(r?.parts.length, c.id).toBeGreaterThan(0); for (const p of r.parts) expect(entries.some((e) => e.id === p), `${c.id}: ${p}`).toBe(true); } });
 });

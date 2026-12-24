@@ -4,7 +4,7 @@
     "$value": "#ffffff",
     "$extensions": {
       "mode": {
-        "dark": "#0f0f10"
+        "dark": "#101010"
       }
     },
     "$description": "Page"
@@ -13,7 +13,7 @@
     "$value": "#ffffff",
     "$extensions": {
       "mode": {
-        "dark": "#161617"
+        "dark": "#1b1b1b"
       }
     },
     "$description": "Cards, fields, menus"
@@ -22,77 +22,77 @@
     "$value": "#fafafa",
     "$extensions": {
       "mode": {
-        "dark": "#1c1c1e"
+        "dark": "#151515"
       }
     },
     "$description": "Headers and quiet areas inside a card"
   },
   "sunken": {
-    "$value": "#f4f4f5",
+    "$value": "#f5f5f5",
     "$extensions": {
       "mode": {
-        "dark": "#0b0b0c"
+        "dark": "#0b0b0b"
       }
     },
     "$description": "Code, logs, tracks"
   },
   "hover": {
-    "$value": "#f3f3f4",
+    "$value": "#f3f3f3",
     "$extensions": {
       "mode": {
-        "dark": "#232326"
+        "dark": "#262626"
       }
     }
   },
   "line": {
-    "$value": "#e9e9eb",
+    "$value": "#e8e8e8",
     "$extensions": {
       "mode": {
-        "dark": "#29292c"
+        "dark": "#303030"
       }
     }
   },
   "line-strong": {
-    "$value": "#cfcfd4",
+    "$value": "#cfcfcf",
     "$extensions": {
       "mode": {
-        "dark": "#404046"
+        "dark": "#474747"
       }
     },
     "$description": "Borders of fields and buttons"
   },
   "ink": {
-    "$value": "#18181a",
+    "$value": "#171717",
     "$extensions": {
       "mode": {
-        "dark": "#f2f2f3"
+        "dark": "#f5f5f5"
       }
     },
     "$description": "Text"
   },
   "muted": {
-    "$value": "#5f5f66",
+    "$value": "#5f5f5f",
     "$extensions": {
       "mode": {
-        "dark": "#a5a5ad"
+        "dark": "#a1a1aa"
       }
     },
     "$description": "Second text"
   },
   "faint": {
-    "$value": "#6b6b73",
+    "$value": "#6b6b6b",
     "$extensions": {
       "mode": {
-        "dark": "#8c8c95"
+        "dark": "#8f8f99"
       }
     },
     "$description": "Third text, still 4.5 to 1"
   },
   "inverse": {
-    "$value": "#18181a",
+    "$value": "#171717",
     "$extensions": {
       "mode": {
-        "dark": "#f2f2f3"
+        "dark": "#f5f5f5"
       }
     },
     "$description": "Primary buttons"
@@ -101,7 +101,7 @@
     "$value": "#ffffff",
     "$extensions": {
       "mode": {
-        "dark": "#141415"
+        "dark": "#141414"
       }
     }
   },
@@ -109,7 +109,7 @@
     "$value": "#d02b06",
     "$extensions": {
       "mode": {
-        "dark": "#ff6a42"
+        "dark": "#ff5a3a"
       }
     },
     "$description": "Selection, focus, the running step"
@@ -134,7 +134,7 @@
     "$value": "#d02b06",
     "$extensions": {
       "mode": {
-        "dark": "#ff7a55"
+        "dark": "#ff7a5c"
       }
     }
   },
@@ -292,10 +292,10 @@
     }
   },
   "grid": {
-    "$value": "#ececee",
+    "$value": "#ececec",
     "$extensions": {
       "mode": {
-        "dark": "#2a2a2d"
+        "dark": "#262626"
       }
     }
   }

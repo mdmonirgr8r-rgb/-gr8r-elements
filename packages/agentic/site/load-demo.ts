@@ -1,31 +1,32 @@
 'use client';
 import { useEffect, useState } from 'react';
-import type { Category } from '@/catalog';
 import type { Demo } from '@/demos/kit';
 type Module = { default: Record<string, Demo> };
-/* One bundle for each category, loaded when it is needed. */
-const load: Record<Category, () => Promise<unknown>> = {
-  identity: () => import('@/demos/identity'),
-  execution: () => import('@/demos/execution'),
-  orchestration: () => import('@/demos/orchestration'),
-  conversation: () => import('@/demos/conversation'),
-  tools: () => import('@/demos/tools'),
-  review: () => import('@/demos/review'),
-  charts: () => import('@/demos/charts'),
-  developer: () => import('@/demos/developer'),
-  core: () => import('@/demos/core'),
-  patterns: () => import('@/demos/patterns'),
+const cache = new Map<string, Promise<Module>>();
+/** One bundle for each file in demos/, loaded when it is needed. A load that failed is tried again the next time. */
+export const loadDemos = (module: string) => {
+  let p = cache.get(module);
+  if (!p) {
+    p = import(`../demos/${module}.tsx`) as Promise<Module>;
+    p.catch(() => cache.delete(module));
+    cache.set(module, p);
+  }
+  return p;
 };
-export function useDemo(id: string, category: Category) {
-  const [d, set] = useState<Demo | null>(null);
+export function useDemo(id: string, module: string) {
+  const [d, set] = useState<Demo | null>(null),
+    [failed, setFailed] = useState(false),
+    [turn, setTurn] = useState(0);
   useEffect(() => {
     let on = true;
-    void load[category]().then((m) => {
-      if (on) set((m as Module).default[id] ?? null);
-    });
+    setFailed(false);
+    loadDemos(module).then(
+      (m) => on && set(m.default[id] ?? null),
+      () => on && setFailed(true),
+    );
     return () => {
       on = false;
     };
-  }, [id, category]);
-  return d;
+  }, [id, module, turn]);
+  return { demo: d, failed, retry: () => setTurn((n) => n + 1) };
 }

@@ -2,64 +2,64 @@
   "color": {
     "bg": {
       "$type": "color",
-      "$value": "#0f0f10",
+      "$value": "#101010",
       "$description": "Page"
     },
     "surface": {
       "$type": "color",
-      "$value": "#161617",
+      "$value": "#1b1b1b",
       "$description": "Cards, fields, menus"
     },
     "raised": {
       "$type": "color",
-      "$value": "#1c1c1e",
+      "$value": "#151515",
       "$description": "Headers and quiet areas inside a card"
     },
     "sunken": {
       "$type": "color",
-      "$value": "#0b0b0c",
+      "$value": "#0b0b0b",
       "$description": "Code, logs, tracks"
     },
     "hover": {
       "$type": "color",
-      "$value": "#232326"
+      "$value": "#262626"
     },
     "line": {
       "$type": "color",
-      "$value": "#29292c"
+      "$value": "#303030"
     },
     "line-strong": {
       "$type": "color",
-      "$value": "#404046",
+      "$value": "#474747",
       "$description": "Borders of fields and buttons"
     },
     "ink": {
       "$type": "color",
-      "$value": "#f2f2f3",
+      "$value": "#f5f5f5",
       "$description": "Text"
     },
     "muted": {
       "$type": "color",
-      "$value": "#a5a5ad",
+      "$value": "#a1a1aa",
       "$description": "Second text"
     },
     "faint": {
       "$type": "color",
-      "$value": "#8c8c95",
+      "$value": "#8f8f99",
       "$description": "Third text, still 4.5 to 1"
     },
     "inverse": {
       "$type": "color",
-      "$value": "#f2f2f3",
+      "$value": "#f5f5f5",
       "$description": "Primary buttons"
     },
     "on-inverse": {
       "$type": "color",
-      "$value": "#141415"
+      "$value": "#141414"
     },
     "accent": {
       "$type": "color",
-      "$value": "#ff6a42",
+      "$value": "#ff5a3a",
       "$description": "Selection, focus, the running step"
     },
     "on-accent": {
@@ -72,7 +72,7 @@
     },
     "focus": {
       "$type": "color",
-      "$value": "#ff7a55"
+      "$value": "#ff7a5c"
     },
     "overlay": {
       "$type": "color",
@@ -153,7 +153,7 @@
     },
     "grid": {
       "$type": "color",
-      "$value": "#2a2a2d"
+      "$value": "#262626"
     }
   }
 }

@@ -92,6 +92,11 @@ export const css: Record<string, any> = {
   '@keyframes g-sheet': { from: { transform: 'translateY(100%)' } },
   '@keyframes g-drawer': { from: { transform: 'translateX(var(--g-from, 100%))' } },
   '@keyframes g-flow': { to: { 'stroke-dashoffset': '-14' } },
+  /* Two ways to present a component. Clean is flat: lines, no shadows. Classic is layered: a tray, a raised panel, softer lines. */
+  "[data-g-style='clean']": { '--g-shadow-1': 'none', '--g-tray': 'transparent', '--g-tray-pad': '0px', '--g-tray-line': 'transparent', '--g-tray-shadow': 'none' },
+  "[data-g-style='classic']": { '--g-line': '#ebebeb', '--g-raised': '#f7f7f7', '--g-tray': '#efefef', '--g-tray-pad': '5px', '--g-tray-line': '#e2e2e2', '--g-tray-shadow': '0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -14px rgb(0 0 0 / 0.18)', '--g-shadow-1': '0 1px 1px rgb(0 0 0 / 0.04), 0 3px 8px -3px rgb(0 0 0 / 0.1)' },
+  ".dark [data-g-style='classic'], .dark[data-g-style='classic']": { '--g-line': '#2a2a2a', '--g-surface': '#202020', '--g-raised': '#1a1a1a', '--g-hover': '#2b2b2b', '--g-tray': '#0a0a0a', '--g-tray-line': '#2c2c2c', '--g-tray-shadow': '0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 32px -16px rgb(0 0 0 / 0.8)', '--g-shadow-1': '0 1px 0 rgb(255 255 255 / 0.05) inset, 0 2px 6px rgb(0 0 0 / 0.35)' },
+  '.g-tray': { 'max-width': '100%', padding: 'var(--g-tray-pad, 0px)', 'border-radius': 'calc(12px + var(--g-tray-pad, 0px))', background: 'var(--g-tray, transparent)', 'box-shadow': '0 0 0 1px var(--g-tray-line, transparent), var(--g-tray-shadow, 0 0 transparent)' },
   '@media (prefers-contrast: more)': {
     ':root, .dark': { '--g-line': 'var(--g-faint)', '--g-line-strong': 'var(--g-muted)' },
   },

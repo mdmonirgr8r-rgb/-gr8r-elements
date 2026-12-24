@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { Category } from '@/catalog';
+import { ErrorState } from '@/components/gr8r/empty-state';
 import { ErrorBoundary } from '@/components/gr8r/error-boundary';
 import { defaults, type AnyValues, type Demo } from '@/demos/kit';
 import { useDemo } from '@/site/load-demo';
 
+export type Look = 'clean' | 'classic';
 /** Demos may use hooks, so they run as a component of their own. */
 export function Live({ demo, values }: { demo: Demo; values?: AnyValues }) {
   const C = demo.render;
@@ -17,34 +18,31 @@ export function Live({ demo, values }: { demo: Demo; values?: AnyValues }) {
 function Run({ render, values }: { render: Demo['render']; values: AnyValues }) {
   return <>{render(values)}</>;
 }
+export interface StageMessage { type: 'gr8r-set'; values?: AnyValues; theme?: 'light' | 'dark'; look?: Look; still?: boolean; paused?: boolean; speed?: number; replay?: number }
 /** The page inside the preview frame. It has a real window size, so media queries behave as on the device. */
-export function Stage({
-  id,
-  category,
-  start,
-  theme,
-  still,
-}: {
-  id: string;
-  category: Category;
-  start: AnyValues;
-  theme?: string;
-  still?: boolean;
-}) {
-  const demo = useDemo(id, category),
+export function Stage({ id, module, start, theme, look: firstLook = 'clean', still }: { id: string; module: string; start: AnyValues; theme?: string; look?: Look; still?: boolean }) {
+  const { demo, failed, retry } = useDemo(id, module),
     [values, set] = useState(start),
+    [look, setLook] = useState<Look>(firstLook),
+    [turn, setTurn] = useState(0),
     box = useRef<HTMLDivElement>(null);
+  const tell = () => { if (parent !== window && box.current) parent.postMessage({ type: 'gr8r-height', height: box.current.scrollHeight }, location.origin); };
   useEffect(() => {
-    const dark = (v: string) => document.documentElement.classList.toggle('dark', v === 'dark');
+    const root = document.documentElement, dark = (v: string) => root.classList.toggle('dark', v === 'dark');
     if (theme) dark(theme);
-    if (still) document.documentElement.classList.add('still');
-    const on = (e: MessageEvent) => {
+    if (still) root.classList.add('still');
+    const on = (e: MessageEvent<StageMessage>) => {
       if (e.origin !== location.origin || e.data?.type !== 'gr8r-set') return;
-      if (e.data.values) set(e.data.values);
-      if (e.data.theme) dark(e.data.theme);
-      document.documentElement.classList.toggle('still', !!e.data.still);
-      /* The page around may have started later than this one and missed the first message. */
-      if (box.current) parent.postMessage({ type: 'gr8r-height', height: box.current.scrollHeight }, location.origin);
+      const m = e.data;
+      if (m.values) set(m.values);
+      if (m.theme) dark(m.theme);
+      if (m.look) setLook(m.look);
+      if (m.replay !== undefined) setTurn(m.replay);
+      root.classList.toggle('still', !!m.still);
+      root.classList.toggle('paused', !!m.paused);
+      /* Runs all CSS animations slower or faster, without touching the component. */
+      if (m.speed) requestAnimationFrame(() => document.getAnimations().forEach((a) => (a.playbackRate = m.speed!)));
+      tell();
     };
     addEventListener('message', on);
     if (parent !== window) parent.postMessage({ type: 'gr8r-ready' }, location.origin);
@@ -53,21 +51,25 @@ export function Stage({
   useEffect(() => {
     const b = box.current;
     if (!b || parent === window) return;
-    const o = new ResizeObserver(() =>
-      parent.postMessage({ type: 'gr8r-height', height: b.scrollHeight }, location.origin),
-    );
+    const o = new ResizeObserver(tell);
     o.observe(b);
     return () => o.disconnect();
   }, [demo]);
+  const width = demo?.width ? { width: demo.width, maxWidth: '100%' } : { maxWidth: '100%' };
   return (
-    <div ref={box} data-ready={demo ? '' : undefined} className="flex min-h-64 items-center bg-g-bg font-g-sans text-[16px] text-g-ink justify-center p-4 sm:p-8">
-      {demo && (
+    <div ref={box} data-g-style={look} data-ready={demo ? '' : undefined} className={demo?.bleed ? 'min-h-dvh bg-g-bg font-g-sans text-[16px] text-g-ink' : `flex min-h-64 items-center justify-center p-4 font-g-sans text-[16px] text-g-ink sm:p-10 ${look === 'classic' ? 'bg-g-raised' : 'bg-g-bg'}`}>
+      {failed && <ErrorState message="This preview did not load. Check the connection." onRetry={retry} />}
+      {demo && (demo.bleed ? <Live key={turn} demo={demo} values={values} /> : (
         <div className="flex w-full min-w-0 justify-center">
-          <div className="min-w-0" style={demo.width ? { width: demo.width, maxWidth: '100%' } : { maxWidth: '100%' }}>
-            <Live demo={demo} values={values} />
+          <div className="min-w-0" style={width}>
+            <Framed demo={demo}><Live key={turn} demo={demo} values={values} /></Framed>
           </div>
         </div>
-      )}
+      ))}
     </div>
   );
+}
+/** In Classic, a panel stands in a tray. Small parts such as a badge stay as they are. */
+export function Framed({ demo, children }: { demo: Demo; children: React.ReactNode }) {
+  return demo.width && demo.width >= 360 && !demo.bare ? <div className="g-tray">{children}</div> : <>{children}</>;
 }

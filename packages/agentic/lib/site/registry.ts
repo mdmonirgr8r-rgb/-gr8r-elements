@@ -1,5 +1,6 @@
 import data from '@/generated/registry.json';
 import type { Category } from '@/catalog';
+import type { Note } from '@/catalog/notes';
 import type { Example } from '@/lib/site/example';
 
 export interface Prop {
@@ -16,6 +17,10 @@ export interface Item {
   source: string;
   exports: string[];
   description: string;
+  module: string;
+  aliases: string[];
+  interaction: 'static' | 'interactive' | 'animated';
+  also: Category[];
   since: string;
   version: string;
   framework: string[];
@@ -26,7 +31,7 @@ export interface Item {
   dependencies: string[];
   uses: string[];
   usedBy: string[];
-  notes: { responsive: string; a11y: string; keys?: Record<string, string> };
+  notes: Note;
   props: { component: string; props: Prop[] }[];
   code: Record<string, string>;
   example: Example;
@@ -45,6 +50,7 @@ interface Registry {
   versions: Record<string, string>;
   items: Item[];
   units: Unit[];
+  compositions: Record<string, { source: string; parts: string[] }>;
   theme: Record<string, unknown>;
   files: Record<string, string>;
 }
@@ -59,9 +65,9 @@ export function search(query: string, category?: string, limit = 200): Item[] {
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
   return registry.items
-    .filter((i) => !category || i.category === category)
+    .filter((i) => !category || i.category === category || i.also.includes(category as Category))
     .map((i) => {
-      const name = `${i.id} ${i.name}`.toLowerCase(),
+      const name = `${i.id} ${i.name} ${i.aliases.join(' ')}`.toLowerCase(),
         all =
           `${name} ${i.description} ${registry.categories[i.category]} ${i.exports.join(' ')} ${i.states.join(' ')}`.toLowerCase();
       return {
@@ -229,4 +235,11 @@ export function markdown(i: Item, base: string) {
       .map((u) => u.path)
       .join(', ')}.`,
   ].join('\n\n');
+}
+
+/** What people look at next: the same file first, then the same category with words in common. */
+export function related(i: Item, count = 8): Item[] {
+  const words = new Set(`${i.name} ${i.description}`.toLowerCase().split(/\W+/).filter((w) => w.length > 4));
+  const score = (x: Item) => (x.source === i.source ? 6 : 0) + (x.category === i.category ? 3 : 0) + (i.uses.includes(x.source) ? 2 : 0) + `${x.name} ${x.description}`.toLowerCase().split(/\W+/).filter((w) => words.has(w)).length;
+  return registry.items.filter((x) => x !== i).map((x) => ({ x, n: score(x) })).sort((a, b) => b.n - a.n).slice(0, count).map(({ x }) => x);
 }

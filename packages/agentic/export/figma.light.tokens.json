@@ -17,40 +17,40 @@
     },
     "sunken": {
       "$type": "color",
-      "$value": "#f4f4f5",
+      "$value": "#f5f5f5",
       "$description": "Code, logs, tracks"
     },
     "hover": {
       "$type": "color",
-      "$value": "#f3f3f4"
+      "$value": "#f3f3f3"
     },
     "line": {
       "$type": "color",
-      "$value": "#e9e9eb"
+      "$value": "#e8e8e8"
     },
     "line-strong": {
       "$type": "color",
-      "$value": "#cfcfd4",
+      "$value": "#cfcfcf",
       "$description": "Borders of fields and buttons"
     },
     "ink": {
       "$type": "color",
-      "$value": "#18181a",
+      "$value": "#171717",
       "$description": "Text"
     },
     "muted": {
       "$type": "color",
-      "$value": "#5f5f66",
+      "$value": "#5f5f5f",
       "$description": "Second text"
     },
     "faint": {
       "$type": "color",
-      "$value": "#6b6b73",
+      "$value": "#6b6b6b",
       "$description": "Third text, still 4.5 to 1"
     },
     "inverse": {
       "$type": "color",
-      "$value": "#18181a",
+      "$value": "#171717",
       "$description": "Primary buttons"
     },
     "on-inverse": {
@@ -153,7 +153,7 @@
     },
     "grid": {
       "$type": "color",
-      "$value": "#ececee"
+      "$value": "#ececec"
     }
   }
 }

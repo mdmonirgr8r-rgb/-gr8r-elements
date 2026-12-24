@@ -1,0 +1,30 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { useSize } from '@/lib/gr8r/hooks';
+import type { AnyValues } from '@/demos/kit';
+import type { Look, StageMessage } from '@/site/stage';
+import type { Info } from './measure';
+import { Overlay, RULER, Rulers, type InspectOptions } from './inspector';
+
+export interface CanvasProps { id: string; name: string; values?: AnyValues; dark: boolean; look: Look; /** Width of the screen in pixels. 0 fills the canvas. */ width: number; onWidth: (n: number) => void; /** Fixed height, for whole screens. */ height?: number; still?: boolean; paused?: boolean; speed?: number; replay?: number; device?: 'phone' | 'tablet' | ''; inspect: InspectOptions | null; info: Info | null; onInfo: (i: Info | null) => void; onSize?: (w: number, h: number, k: number) => void }
+/** The component in a frame with a real window size. When the frame is wider than the page, it is shown smaller, and still laid out at full size. */
+export function Canvas({ id, name, values, dark, look, width, onWidth, height, still = false, paused = false, speed = 1, replay = 0, device = '', inspect, info, onInfo, onSize }: CanvasProps) {
+  const [box, size] = useSize<HTMLDivElement>(), frame = useRef<HTMLIFrameElement>(null), [auto, setAuto] = useState(360), [ready, setReady] = useState(0), [drag, setDrag] = useState(false), at = useRef({ x: 0, w: 0 });
+  const edge = inspect?.rulers ? RULER : 0, room = Math.max(0, size.width - edge - (device ? 24 : 0)), w = width || room, k = room && w > room ? room / w : 1, h = height ?? Math.max(260, Math.min(2000, auto));
+  useEffect(() => { onSize?.(Math.round(w), Math.round(h), k); }, [w, h, k]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const on = (e: MessageEvent) => { if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return; if (e.data?.type === 'gr8r-height') setAuto(e.data.height); if (e.data?.type === 'gr8r-ready') setReady((n) => n + 1); }; addEventListener('message', on); return () => removeEventListener('message', on); }, []);
+  useEffect(() => { frame.current?.contentWindow?.postMessage({ type: 'gr8r-set', values, theme: dark ? 'dark' : 'light', look, still, paused, speed, replay } satisfies StageMessage, location.origin); }, [values, dark, look, still, paused, speed, replay, ready]);
+  const set = (n: number) => onWidth(Math.round(Math.max(280, Math.min(room, n))));
+  return (
+    <div ref={box} className={`relative min-w-0 overflow-hidden ${look === 'classic' ? 'bg-raised' : 'bg-canvas'} ${device ? 'py-3' : ''}`}>
+      <div className="relative mx-auto" style={{ width: w * k + edge || '100%', height: h * k + edge }}>
+        {inspect?.rulers && <Rulers w={w} h={h} k={k} box={info?.box} />}
+        <div className={`absolute overflow-hidden ${device ? `border border-line-strong ${device === 'phone' ? 'rounded-[28px]' : 'rounded-[18px]'}` : ''}`} style={{ left: edge, top: edge, width: w * k || '100%', height: h * k }}>
+          <iframe ref={frame} src={`/preview/${id}`} onLoad={() => setReady((n) => n + 1)} title={`${name}, live preview`} className={`origin-top-left bg-canvas ${drag ? 'pointer-events-none' : ''}`} style={{ width: w || '100%', height: h, transform: k < 1 ? `scale(${k})` : undefined }} />
+          {inspect && <Overlay frame={frame} k={k} w={w} h={h} options={inspect} info={info} onInfo={onInfo} />}
+        </div>
+        {k === 1 && room > 340 && !inspect && <button type="button" role="slider" aria-label="Width of the preview" aria-valuemin={280} aria-valuemax={Math.round(room)} aria-valuenow={Math.round(w)} onKeyDown={(e) => { const d = { ArrowLeft: -20, ArrowRight: 20 }[e.key]; if (d) { e.preventDefault(); set(w + d); } }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at.current = { x: e.clientX, w }; setDrag(true); }} onPointerMove={(e) => { if (drag) set(at.current.w + (e.clientX - at.current.x) * 2); }} onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)} className="absolute inset-y-0 right-0 grid w-4 cursor-ew-resize touch-none place-items-center"><span className="h-10 w-1 rounded-full bg-line-strong" /></button>}
+      </div>
+    </div>
+  );
+}
