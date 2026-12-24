@@ -42,5 +42,34 @@ drawer|Drawer|patterns|dialog|Drawer|Slides in from the side, for details.||i|
 resizable-panels|Resizable|patterns|resizable-panels|ResizablePanels|Panels with borders that can be dragged. One at a time in a narrow box.|Resizable Panels|i|
 responsive-toolbar|Responsive Toolbar|patterns|toolbar|ResponsiveToolbar|Shows the actions that fit. The rest move into a menu.||i|
 floating-action-button|Floating Action Button|patterns|toolbar|FloatingActionButton|The main action of a phone screen, near the thumb.||i|
+breadcrumb|Breadcrumb|core-more|basics|Breadcrumb|The way back up. Long paths fold their middle away.|path|i||2.0.0
+checkbox|Checkbox|core-more|form-controls|Checkbox|One thing that can be chosen on its own, or partly.||i||2.0.0
+color-picker|Color Picker|core-more|form-controls|ColorPicker|A color from a short list, by its hex value, or with the system picker.|swatches|i||2.0.0
+date-picker|Date Picker|core-more|date-picker|DatePicker,Calendar|One day, by mouse, finger or keyboard.|calendar|i||2.0.0
+date-range-picker|Date Range Picker|core-more|date-picker|DateRangePicker|From one day to another, with the usual ranges in one press.|period|i||2.0.0
+dropzone|Dropzone|core-more|form-controls|Dropzone|Files by drop or dialog, with progress and a reason when one is refused.|file upload|i||2.0.0
+filter-menu|Filter Menu|core-more|overlays|FilterMenu|Several filters behind one button. What is on stands beside it.|facets|i||2.0.0
+form-field|Form Field|core-more|input|Field|Label, hint and error around any input, wired up for screen readers.|label|i||2.0.0
+hover-card|Hover Card|core-more|overlays|HoverCard|More about a link before it is opened.|preview card|i||2.0.0
+kbd|Kbd|core-more|basics|Kbd|Keys as they stand on the keyboard.|shortcut|s||2.0.0
+notification-stack|Notification Stack|core-more|notices|NotificationStack|Several notices in the room of one, that fan out when opened.|alerts|i||2.0.0
+number-input|Number Input|core-more|form-controls|NumberInput|A number with buttons and arrow keys for one step.|stepper|i||2.0.0
+otp-input|OTP Input|core-more|form-controls|OtpInput|A code from a message, that can be typed or pasted.|verification code|i||2.0.0
+profile-menu|Profile Menu|core-more|overlays|ProfileMenu|Who is signed in, and what belongs to the account.|account menu|i||2.0.0
+progress-tracker|Progress Tracker|core-more|stepper|ProgressTracker|Where something stands in a fixed order.|steps|s||2.0.0
+project-card|Project Card|core-more|notices|ProjectCard|One project: what it is, who works on it, how far it is.||s||2.0.0
+rating|Rating|core-more|form-controls|Rating|How good something was, as stars that work like radio buttons.|stars|i||2.0.0
+reaction-bar|Reaction Bar|core-more|toggle-group|ReactionBar|Short answers to a message, with counts.|emoji|i||2.0.0
+scroll-area|Scroll Area|core-more|basics|ScrollArea|A region that scrolls, with soft edges that show there is more.||i||2.0.0
+segmented-control|Segmented Control|core-more|tabs|Segmented|A choice between a few settings.|switcher|i||2.0.0
+separator|Separator|core-more|basics|Separator|Divides two groups, with or without a word.|divider|s||2.0.0
+setup-guide|Setup Guide|core-more|stepper|SetupGuide|The first steps in a new product, with the next one unfolded.|checklist,onboarding|i||2.0.0
+spinner|Spinner|core-more|basics|Spinner|Something short is loading.|loader|a||2.0.0
+stepper-form|Stepper Form|core-more|stepper|StepperForm|A long form in parts, with a check before each step.|wizard|i||2.0.0
+tag-input|Tag Input|core-more|form-controls|TagInput|Several short words in one field.|chips|i||2.0.0
+time-picker|Time Picker|core-more|date-picker|TimePicker|A time of day, typed or from a list.|clock|i||2.0.0
+tips-panel|Tips Panel|core-more|notices|TipsPanel|Short hints, one at a time.|hints|i||2.0.0
+toggle-group|Toggle Group|core-more|toggle-group|ToggleGroup|Several settings that can each be on or off.||i||2.0.0
+tree-view|Tree View|core-more|tree-view|TreeView|Things inside things: folders, scopes, categories.|file tree|i||2.0.0
 `,
 };
