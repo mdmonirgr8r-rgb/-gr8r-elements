@@ -48,7 +48,7 @@ export const overflow = () => {
   const w = document.documentElement.clientWidth,
     bad = [];
   if (document.documentElement.scrollWidth > w + 1)
-    for (const e of document.querySelectorAll('main *')) {
+    for (const e of document.querySelectorAll('#preview *, main *')) {
       const r = e.getBoundingClientRect();
       if (
         r.width &&
@@ -65,7 +65,7 @@ export const overflow = () => {
         break;
       }
     }
-  for (const e of document.querySelectorAll('main *')) {
+  for (const e of document.querySelectorAll('#preview *, main *')) {
     const s = getComputedStyle(e);
     if (
       s.overflowX !== 'hidden' ||

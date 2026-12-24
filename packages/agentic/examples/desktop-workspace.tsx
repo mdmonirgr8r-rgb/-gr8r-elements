@@ -123,7 +123,7 @@ export default function DesktopWorkspace() {
               },
               {
                 id: 'flow',
-                label: 'Workflow',
+                label: 'Map of the run',
                 size: 34,
                 min: 280,
                 content: (

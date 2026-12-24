@@ -83,7 +83,7 @@
     "$value": "#6b6b6b",
     "$extensions": {
       "mode": {
-        "dark": "#8f8f99"
+        "dark": "#96969f"
       }
     },
     "$description": "Third text, still 4.5 to 1"
@@ -252,7 +252,7 @@
     "$description": "Checked with the palette validator, in this order"
   },
   "data-2": {
-    "$value": "#d9480f",
+    "$value": "#cc420b",
     "$extensions": {
       "mode": {
         "dark": "#e2622c"

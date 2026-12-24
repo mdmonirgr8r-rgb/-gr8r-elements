@@ -104,10 +104,12 @@ const examples = new Map<string, Example>();
 for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'kit.tsx' && !/^(screens|blocks)-/.test(x))) {
   const sf = parse(`demos/${f}`),
     imp = importsOf(sf),
-    helpers = new Map<string, ts.FunctionDeclaration>();
+    helpers = new Map<string, ts.FunctionDeclaration>(),
+    own = new Map<string, ts.VariableDeclaration>();
   let obj: ts.ObjectLiteralExpression | undefined;
   for (const s of sf.statements) {
     if (ts.isFunctionDeclaration(s) && s.name) helpers.set(s.name.text, s);
+    if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) if (ts.isIdentifier(d.name)) own.set(d.name.text, d);
     if (ts.isExportAssignment(s) && ts.isObjectLiteralExpression(s.expression)) obj = s.expression;
   }
   for (const p of obj!.properties) {
@@ -126,6 +128,7 @@ for (const f of readdirSync('demos').filter((x) => /\.tsx$/.test(x) && x !== 'ki
       }
       need[n] = { text: c.text, uses: [...c.uses] };
     };
+    for (const u of used) if (own.has(u)) { const d = own.get(u)!; for (const x of idents(d)) if (imp.get(x)?.from === '@/demos/data') pull(x); need[u] = { text: `const ${d.getText(sf)};`, uses: [...idents(d)].filter((x) => x !== u) }; }
     for (const u of used) {
       const i = imp.get(u);
       if (!i) continue;

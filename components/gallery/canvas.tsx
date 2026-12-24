@@ -19,7 +19,7 @@ export function Canvas({ id, name, values, dark, look, width, onWidth, height, s
     <div ref={box} className={`relative min-w-0 overflow-hidden ${look === 'classic' ? 'bg-raised' : 'bg-canvas'} ${device ? 'py-3' : ''}`}>
       <div className="relative mx-auto" style={{ width: w * k + edge || '100%', height: h * k + edge }}>
         {inspect?.rulers && <Rulers w={w} h={h} k={k} box={info?.box} />}
-        <div className={`absolute overflow-hidden ${device ? `border border-line-strong ${device === 'phone' ? 'rounded-[28px]' : 'rounded-[18px]'}` : ''}`} style={{ left: edge, top: edge, width: w * k || '100%', height: h * k }}>
+        <div data-canvas className={`absolute overflow-hidden ${device ? `border border-line-strong ${device === 'phone' ? 'rounded-[28px]' : 'rounded-[18px]'}` : ''}`} style={{ left: edge, top: edge, width: w * k || '100%', height: h * k }}>
           <iframe ref={frame} src={`/preview/${id}`} onLoad={() => setReady((n) => n + 1)} title={`${name}, live preview`} className={`origin-top-left bg-canvas ${drag ? 'pointer-events-none' : ''}`} style={{ width: w || '100%', height: h, transform: k < 1 ? `scale(${k})` : undefined }} />
           {inspect && <Overlay frame={frame} k={k} w={w} h={h} options={inspect} info={info} onInfo={onInfo} />}
         </div>

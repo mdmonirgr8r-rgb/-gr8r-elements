@@ -11,5 +11,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!e) notFound();
   let v: AnyValues = {};
   try { const j: unknown = JSON.parse(String(q.v ?? '{}')); if (j && typeof j === 'object') v = Object.fromEntries(Object.entries(j).filter(([, x]) => ['string', 'number', 'boolean'].includes(typeof x))) as AnyValues; } catch { /* the usual settings */ }
-  return <main><h1 className="sr-only">{e.name}</h1><Stage id={id} module={e.module} start={v} theme={typeof q.theme === 'string' ? q.theme : undefined} look={q.style === 'classic' ? 'classic' : 'clean'} still={q.still === '1'} /></main>;
+  /* A screen brings its own main landmark. */
+  const Box = id === 'app-shell' || ('kind' in e && e.kind === 'screen' && e.module !== 'screens-showcase') ? 'div' : 'main';
+  return <Box id="preview"><h1 className="sr-only">{e.name}</h1><Stage id={id} module={e.module} start={v} theme={typeof q.theme === 'string' ? q.theme : undefined} look={q.style === 'classic' ? 'classic' : 'clean'} still={q.still === '1'} /></Box>;
 }

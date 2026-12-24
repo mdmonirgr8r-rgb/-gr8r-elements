@@ -38,7 +38,7 @@ export const colors = {
   },
   "faint": {
     "light": "#6b6b6b",
-    "dark": "#8f8f99"
+    "dark": "#96969f"
   },
   "inverse": {
     "light": "#171717",
@@ -121,7 +121,7 @@ export const colors = {
     "dark": "#4f8ff0"
   },
   "data-2": {
-    "light": "#d9480f",
+    "light": "#cc420b",
     "dark": "#e2622c"
   },
   "data-3": {

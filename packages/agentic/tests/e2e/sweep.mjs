@@ -1,10 +1,14 @@
-/* Every component in every state: no errors, nothing sticks out at 280, 390, 768 and 1280 px, no axe problem in light and dark. */
+/* node tests/e2e/sweep.mjs [ids or category, or "pages" for blocks and screens] [part/parts]
+   Every component in every state: no errors, nothing sticks out at 280, 390, 768 and 1280 px, no axe problem in light and dark. */
 import { axe, BASE, chromium, overflow, pool, registry, report, still } from './kit.mjs';
-const only = process.argv[2]?.split(','),
+const [part, parts] = (process.argv[3] ?? '1/1').split('/').map(Number),
+  pagesOnly = process.argv[2] === 'pages',
+  only = ['all', 'pages'].includes(process.argv[2]) ? undefined : process.argv[2]?.split(','),
   browser = await chromium.launch(),
   fails = [],
-  jobs = registry.items
+  jobs = (pagesOnly ? Object.keys(registry.compositions).map((id) => ({ id, category: 'pages' })) : registry.items)
     .filter((i) => !only || only.includes(i.id) || only.includes(i.category))
+    .filter((_, i) => i % parts === part - 1)
     .map((i) => ({ id: i.id, cat: i.category }));
 let n = 0;
 const states = Object.fromEntries(registry.items.map((i) => [i.id, i.stateValues]));
@@ -27,7 +31,7 @@ await pool(jobs, 5, async (j, _, w) => {
     go = async (v, name) => {
       p.where = `${j.id} / ${name}`;
       await p.setViewportSize({ width: 390, height: 800 });
-      await p.goto(`${BASE}/preview/${j.id}?still=1&theme=light&v=${encodeURIComponent(JSON.stringify(v))}`);
+      await p.goto(`${BASE}/preview/${j.id}?still=1&theme=light&style=${name === 'Default' ? 'classic' : 'clean'}&v=${encodeURIComponent(JSON.stringify(v))}`);
       await p.waitForSelector('[data-ready]', { timeout: 15000 });
       await p.waitForTimeout(120);
       for (const width of [390, 280, 768, 1280]) {
@@ -41,7 +45,7 @@ await pool(jobs, 5, async (j, _, w) => {
           await p.evaluate((d) => document.documentElement.classList.toggle('dark', d), dark);
           const r = await p.evaluate(() =>
             window.axe
-              .run('main', {
+              .run('#preview', {
                 runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
                 rules: {
                   region: { enabled: false },

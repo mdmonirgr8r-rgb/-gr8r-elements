@@ -63,7 +63,7 @@ export function EventInspector({ events, title = 'Events', timeZone, height = 36
                   <span className="block font-g-mono text-g-data font-medium break-all text-g-ink">{e.type}</span>
                   {e.summary && <span className="block truncate text-g-caption text-g-muted">{e.summary}</span>}
                 </span>
-                <time className="shrink-0 font-g-mono text-g-data text-g-faint tabular-nums">
+                <time className="shrink-0 font-g-mono text-g-data text-g-muted tabular-nums">
                   {formatTime(e.at, timeZone)}
                 </time>
               </button>
