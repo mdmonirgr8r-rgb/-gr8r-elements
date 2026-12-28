@@ -2,11 +2,11 @@ import type { AvatarMeta, CharacterType, Pack } from './types';
 /* id | name | type | colors | tags | what it is. One line for each avatar. A new avatar is a line here and a drawing in packs/. */
 const T: Record<string, CharacterType> = { a: 'Agent', r: 'Robot', c: 'Creature', n: 'Animal', o: 'Object', m: 'Man', s: 'Shape' };
 const LIST: Record<Pack, string> = {
-  solid: `pomo|Pomo|c|7fb23c|clay,fruit,pear,garden|A pear with short arms and all the time in the world.
+  solid: `pomo|Pomo|c|8fbf3a|glazed,fruit,pear,garden|A pear with short arms and all the time in the world.
 grum|Grum|c|a9abb9 6ea35a|clay,stone,moss,calm|Three stones that found their balance. Moss included.
 dune|Dune|c|e8a04b c8452f|soft,hood,scarf,desert|A hooded wanderer with a scarf for sandy days.
 nib|Nib|o|f2b632 ee7d86|plastic,pencil,writing,school|A pencil that would rather draw than write.
-tuft|Tuft|c|5aa7e6|soft,round,hair,feet|Round, fluffy, and hard to comb.
+tuft|Tuft|c|ff8f7a 7a2d5c|fur,fluffy,antlers,forest|All fluff, two small antlers and no comb.
 bolo|Bolo|o|d9a441 7a4a2a|metal,bell,alert,gold|A bell that only rings when it matters.
 kelp|Kelp|c|2fa98c f6c945|plastic,sea,feelers,wave|A sea sprout that waves back.
 mitt|Mitt|o|d8564a fff1e2|soft,wool,winter,warm|One half of a pair. He is still looking.
@@ -20,7 +20,7 @@ plume|Plume|n|2e7fd0 f25c54|soft,bird,feathers,crest|A bird with a crest and an 
 pret|Pretz|o|b3652c|clay,snack,knot,salt|Twisted, salted, and proud of it.
 orrin|Orrin|m|d9443a 33567a|clay,beard,hat,sailor|A bearded man who knits his own hats.
 bram|Bram|m|c9a15b 5a6b3c|clay,cap,moustache,driver|He drives, he parks, he says little.
-magma|Magma|c|4a3b45 ff7a2f|clay,volcano,fire,warm|A small volcano with a long temper.
+magma|Magma|c|2b2230 ff5a14|lava,volcano,fire,warm|A small volcano with a long temper.
 skipp|Skipp|c|f4f0ea ff8a4c|plastic,comet,space,fast|A comet that is always just leaving.`,
   isometric: `wick|Wick|m|3566c9 b06f35|postman,letters,bag,delivery|Brings letters, also the ones nobody wants.
 basil|Basil|m|f4f2ee c98458|chef,cook,hat,kitchen|A cook. His hat is half of him.
@@ -42,8 +42,8 @@ fader|Fader|m|6a43d9 ffcf3d|dj,music,headphones,party|Knows what you want to hea
 arcade|Arcade|o|2f4fd0 ff5d8f|game,machine,joystick,screen|One more round, always.
 gable|Gable|o|d9604a ffe3c2|house,home,chimney,door|Keeps a light on for you.
 woolly|Woolly|n|f7f1e6 5d5060|sheep,wool,farm,soft|Soft on the outside, softer inside.`,
-  bots: `relay|Relay|a|4c86ff ff6f61|communication,mail,messages,inbox|Sorts your messages and answers the easy ones.
-syntax|Syntax|a|3b3570 ffbd3d|coding,developer,code,braces|Writes code between two braces and closes both.
+  bots: `relay|Relay|a|3d7bff ff4f55|wings,communication,mail,messages,inbox|Sorts your messages and answers the easy ones.
+syntax|Syntax|a|ff9a1f 2a1f66|coding,developer,code,braces|Writes code between two braces and closes both.
 folio|Folio|a|17a289 fff4dc|research,reading,book,sources|Reads everything and tells you where it was.
 hue|Hue|a|f3dcc0 ff5d5d|creative,design,color,paint|Mixes colors until one of them is right.
 cron|Cron|a|ff7a3d fff3e6|automation,schedule,clock,time|Does the same thing every morning, gladly.
@@ -58,19 +58,19 @@ murmur|Murmur|a|8f6dff|voice,speech,sound,calls|Listens first. Then it talks.
 sift|Sift|a|f2a93b e6f6ff|search,find,magnifier,lookup|Looks at the world through its own face.
 tempo|Tempo|a|b9612f ffe9cf|planning,calendar,rhythm,meetings|Keeps the beat of your week.
 merge|Merge|a|ff8a5c 4e7dff|versions,git,team,review|Two halves that have agreed.
-nimbus|Nimbus|a|cfe4ff ff9a3d|cloud,deployment,launch,hosting|Takes your work up and keeps it there.
-prism|Prism|a|b9b2ff|vision,images,light,recognition|Takes light in and gives colors back.
+nimbus|Nimbus|a|b9d6ff ff9ec4|cloud,deployment,launch,hosting|Takes your work up and keeps it there.
+prism|Prism|a|8a6bff ff4f7b|glass,rainbow,vision,images,light,recognition|Takes light in and gives colors back.
 concierge|Concierge|a|b52d49 f4c65d|support,service,help,hotel|Takes your bags and your questions.
 loom|Loom|a|26224a ff6f91|workflow,automation,connections,threads|Threads go in tangled and leave in order.`,
-  robots: `hatch|Hatch|r|f2efe8 ff7b45|helper,antenna,screen,friendly|Fresh out of the box, curious about everything.
+  robots: `hatch|Hatch|r|f2efe8 ff7b45|helper,antenna,screen,friendly|Halfway out of the egg, curious about everything.
 tread|Tread|r|3558c9 ff9d5c|vehicle,wheels,scout,slow|Low, wide, and impossible to tip over.
 tripod|Tripod|r|c3ccd8 ff6b4a|legs,lens,survey,outdoor|Stands anywhere and stares at everything.
 peri|Peri|r|2f8f83 f7c548|neck,lookout,guard,tall|Has a neck for seeing over things.
 orbit|Orbit|r|6b5bd6 e8d7a8|space,ring,floating,satellite|Runs rings around itself.
-kettle|Kettle|r|d2756a e8ecf2|kitchen,tea,steam,home|Whistles while it works.
+kettle|Kettle|r|b5573a ffcf7a|copper,kitchen,tea,steam,home|Whistles while it works.
 toast|Crumb|r|dfe5ec ff6b4a|kitchen,toaster,breakfast,home|Pops up with good ideas at breakfast.
 hammer|Hammond|r|e2574c 2a2e38|builder,wide,workshop,strong|A wide head for wide problems.
-lantern|Lantern|r|4a5261 ffd98a|light,night,camping,warm|Keeps the night at arm's length.
+lantern|Lantern|r|ff9a1a 23343f|flame,glass,light,night,camping,warm|Keeps the night at arm's length.
 fathom|Fathom|r|c98d3d 10222b|diving,sea,brass,explorer|Goes deeper than anyone asked for.
 rover|Rover|r|e9ecf1 4c9bff|vehicle,space,antenna,explorer|Brings back stones and stories.
 stack|Stack|r|ef6f5a 59b894|rings,toy,colorful,balance|Built from the top down by a child.
@@ -86,12 +86,12 @@ anvil|Anvil|r|6d7788 ff7b45|smith,metal,workshop,solid|Takes a hit and carries o
 nastro|Nastro|s|ff4f8b ff8a5c|ribbon,gradient,loop,motion|One ribbon that never finds its end.
 mercur|Mercur|s|9fb0d8|liquid,drop,metal,fluid|A drop, caught in the moment of falling apart.
 onda|Onda|s|a03bff ff5fa2|wave,bars,sound,rhythm|Bars that breathe in turn.
-fibon|Fibon|s|ff4f8b 2a1a4a|dots,spiral,seeds,growth|A hundred and seventy seeds and one angle.
+fibon|Fibon|s|ffb84d ff4f8b|beads,dots,spiral,seeds,growth|Two hundred beads and one angle.
 duetto|Duetto|s|ff6a4d 2f7bff|circles,overlap,pair,color|Two thoughts, one of them see-through.
 agata|Agate|s|6d3f8f ffc7b8|stone,rings,mineral,layers|A stone a river worked on for a long time.
 polvo|Polvo|s|2f5bff 12a594|dots,halftone,print,dust|Dots that agree on a form from far away.
 quarto|Quarto|s|ff7a3d ffe9a8|squares,turn,paper,layers|Sheets, turned one by one.
-trefol|Trefol|s|23b5a0 ffcf5a|knot,loop,line,endless|A knot with three loops and no beginning.
+trefol|Trefol|s|7a5cf0 2fa3c9|chrome,metal,knot,loop,line,endless|A knot with three loops and no beginning.
 fumo|Fumo|s|5b6bff ffd0ea|smoke,air,floating,soft|Smoke that decided to stay.
 penombra|Penombra|s|f0468a 5b2bd0|gradient,light,glow,evening|Light from behind a corner.
 corda|Corda|s|2b1c5c ff5f6d|threads,lines,circle,tension|Threads pulled tight across a ring.
@@ -102,18 +102,18 @@ scala|Scala|s|21406b 8fe0ff|steps,stairs,bars,blue|A stair that goes up on both 
 orbita|Orbita|s|6b4dff 37c9a5|moons,orbit,space,turning|Eight moons and their host.
 duna|Duna|s|e56d48 572a5e|landscape,sun,waves,desert|A desert that dreams of the sea.
 piega|Piega|s|ffcf5a d98a14|paper,fold,facets,origami|Paper, folded until it had a character.`,
-  geometric: `strix|Strix|n|4a3f8f ffb84d|owl,bird,night,wise|An owl made of two moons and a square.
-tuco|Tuco|n|1d2233 ffb52e|toucan,bird,bill,jungle|His bill is larger than his opinion.
+  geometric: `strix|Strix|n|4a35b0 ff9d2e|wood,owl,bird,night,wise|An owl from the turning lathe. Best after dark.
+tuco|Tuco|n|141a33 ff7a3c|lacquer,toucan,bird,bill,jungle|His bill is larger than his opinion.
 toro|Toro|n|c2452d ffc73a|bull,horns,farm,strong|A bull that is mostly forehead.
 aries|Aries|n|f6ecdc c98f38|ram,horns,mountain,wool|A ram with two spirals made of quarters.
-baleen|Baleen|n|2f6fd6 dff0ff|whale,sea,water,large|Fills the room and says sorry for it.
+baleen|Baleen|n|1f5fe0 9fd0ff|lacquer,whale,sea,water,large|Fills the room and says sorry for it.
 testu|Testu|n|58b87f 2c6b4f|turtle,shell,slow,garden|In no hurry, and usually right.
 scarab|Scarab|n|1aa39a 1c2340|beetle,insect,wings,jewel|A beetle in evening dress.
 gallo|Gallo|n|fff4e0 e5383b|rooster,bird,farm,morning|Starts the day on time. Everybody's day.
 igel|Igel|n|7a5040 f6d7b0|hedgehog,spikes,garden,shy|Corners outside, curves inside.
 helix|Helix|n|e2486d ffc46b|snail,shell,slow,garden|Carries a target and is never hit.
 tembo|Tembo|n|a9b8cc f0b7b0|elephant,trunk,memory,large|Remembers your birthday and your password hint.
-leo|Leo|n|f08a24 ffd98a|lion,sun,mane,warm|A lion made of midday.
+leo|Leo|n|ee7a1c d9a566|wood,lion,sun,mane,warm|A lion made of midday.
 granchio|Granchio|n|ff6b4a|crab,claws,sea,cheerful|Applauds himself, and rightly so.
 airone|Airone|n|5d7fb5 ffb52e|heron,bird,water,patient|One leg, one idea at a time.
 cinghi|Cinghi|n|7b5f57 e9a69a|boar,tusks,forest,polite|A boar with excellent manners.
@@ -147,23 +147,23 @@ idris|Idris|m|e6a43a 7b4a30|architect,flat top,turtleneck,tall|Draws houses with
 matteo|Matteo|m|8c2f3c 3b2118|barber,moustache,vest,classic|His moustache was there first.
 kenji|Kenji|m|2f4f7a d9caa6|traveler,bucket hat,glasses,calm|Reads every sign twice, for fun.
 viktor|Viktor|m|26263a c43a55|collector,monocle,bow tie,older|Collects clocks. None of them agree.
-tunde|Tunde|m|e2574c 2f7bff|producer,headphones,dreadlocks,music|Hears the bass before it starts.
-olaf|Olaf|m|3f5f86 d9662f|fisherman,red beard,wool hat,north|Two braids, one boat.
+tunde|Tunde|m|ef5a44|bust,producer,headphones,dreadlocks,beard,music|Hears the bass before it starts.
+olaf|Olaf|m|3f7fe0|bust,fisherman,braided beard,wool hat,north|Two braids, one boat.
 rafi|Rafi|m|ef7d3c f0e6d4|engineer,turban,beard,elegant|Fixes it, then explains it kindly.
 dario|Dario|m|5a49c9 e5485a|courier,cap,stubble,sporty|Backwards cap, forward thinking.
-hugo|Hugo|m|2f3b52 2fa38a|consultant,glasses,tie,quiff|Has a slide for that.
+hugo|Hugo|m|1fa37e|bust,consultant,glasses,tie,quiff|Has a slide for that.
 bao|Bao|m|c8553d ffd08a|baker,big ears,cheerful,young|Hears a kettle from two rooms away.
 emil|Emil|m|7a8a4a e2574c|student,curls,freckles,scarf|Late, but with a good story.
 samir|Samir|m|2a3a6a e9ecf2|painter,beret,beard,stripes|Paints the sea from memory.
 walt|Walt|m|8a6a4a e6e3df|professor,thick glasses,moustache,older|Remembers when this was a book.
 noel|Noel|m|2f8f83 8a5638|climber,hood,beard,outdoor|Checks the weather, then goes anyway.
-tariq|Tariq|m|f3b52f 1f1614|poet,afro,round glasses,beard|Knows four words for blue.
+tariq|Tariq|m|f2a51f|bust,poet,afro,round glasses,beard|Knows four words for blue.
 piotr|Piotr|m|40304f e2574c|magician,bowler hat,moustache,suit|Your watch is in his other pocket.
 lars|Lars|m|d9dde6 ecc66a|sailor,blond,long face,quiet|Says two sentences a day. Both count.
 kofi|Kofi|m|1f7f6b c8553d|teacher,cap,goatee,colorful|Every question is a good one.
 finn|Finn|m|2c4d8f fbfbf7|captain,sailor cap,beard,stripes|Knows the harbor by its smell.`,
 };
 /** What the library opens with: the best of every pack, one after the other. */
-const FIRST = 'pomo hatch syntax lander merlo fibon strix orrin concierge kelp fathom route rolf idris nastro toro umber rover sift fader ember tariq mercur leo quip dish hue carton elix kenji penombra tuco plume hive nimbus arcade cobble rafi agata granchio'.split(' ');
+const FIRST = 'pomo hatch trefol lander strix nimbus tariq merlo magma kettle prism carton tuco fibon olaf ronin tuft fathom relay arcade baleen nastro hugo slimo umber lantern syntax gable leo agata tunde tube orrin concierge kelp route rolf idris toro rover sift fader ember mercur quip dish hue elix kenji penombra plume hive cobble rafi granchio'.split(' ');
 export const AVATARS: readonly AvatarMeta[] = Object.entries(LIST).flatMap(([pack, l]) => l.split('\n').map((r): AvatarMeta => { const [id, name, t, c, g, note] = r.trim().split('|'), at = FIRST.indexOf(id); return { id, name, pack: pack as Pack, type: T[t], colors: c.split(' ').map((x) => `#${x}`), tags: g.split(','), note, added: '2026-12-28', ...(at < 0 ? {} : { featured: at + 1 }) }; }));
 export const AVATAR_MAP: ReadonlyMap<string, AvatarMeta> = new Map(AVATARS.map((a) => [a.id, a]));

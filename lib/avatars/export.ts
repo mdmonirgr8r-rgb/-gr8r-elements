@@ -6,7 +6,7 @@ export interface TakeOptions { state: AvatarState; size: number; background: str
 /** Pictures of the rendered avatars, as text, so a file never points back to this site. */
 const seen = new Map<string, Promise<string>>();
 const inline = (f: string) => { let p = seen.get(f); if (!p) { p = fetch(`/avatars/solid/${f}`).then(async (r) => { if (!r.ok) throw new Error('The picture of this avatar did not load. Try again.'); const b = await r.blob(); return new Promise<string>((ok, no) => { const x = new FileReader(); x.onload = () => ok(x.result as string); x.onerror = no; x.readAsDataURL(b); }); }); p.catch(() => seen.delete(f)); seen.set(f, p); } return p; };
-async function source(a: AvatarMeta, still: boolean): Promise<Pick<RenderOptions, 'picture' | 'large'>> { if (!isSolid(a.pack)) return {}; const src = await inline(still ? `${a.id}-large.webp` : `${a.id}.webp`); return { large: still, picture: () => src }; }
+async function source(a: AvatarMeta, still: boolean): Promise<Pick<RenderOptions, 'picture' | 'large'>> { if (!isSolid(a)) return {}; const src = await inline(still ? `${a.id}-large.webp` : `${a.id}.webp`); return { large: still, picture: () => src }; }
 const look = (o: TakeOptions): RenderOptions => ({ state: o.state, size: o.size, background: o.background, radius: o.radius });
 /** A drawing that can be edited, for all avatars that are drawn. The rendered ones carry their picture inside. */
 export async function avatarSvgFile(a: AvatarMeta, o: TakeOptions, animated = false): Promise<string> { return renderAvatar(a, await drawing(a), { ...look(o), ...(await source(a, !animated)), animated, styles: true, uid: `${a.id}-` }); }
@@ -40,7 +40,7 @@ export async function avatarApng(a: AvatarMeta, o: TakeOptions, onProgress?: (p:
   out.push(chunk('IEND', new Uint8Array(0))); return new Blob(out as BlobPart[], { type: 'image/png' });
 }
 export const componentName = (a: AvatarMeta) => `${a.name.replace(/[^A-Za-z0-9]/g, '')}Avatar`;
-/** One file for React, with all six states and nothing to install. */
+/** One file for React, with all seven states and nothing to install. */
 export async function avatarReact(a: AvatarMeta): Promise<string> {
   const d = await drawing(a), s = await source(a, false), n = componentName(a), all = STATES.map((state) => avatarParts(a, d, { ...s, state, animated: true, uid: 'UID-' })), j = JSON.stringify;
   return `'use client';
