@@ -42,6 +42,11 @@
   .nav { @apply flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-g-muted; transition: background-color 120ms; } .nav:hover { @apply bg-subtle; } 
   .nav[aria-current='page'] { @apply bg-subtle font-medium text-ink; } .nav svg { transition: transform 200ms var(--ease-out); }
   @media (hover: hover) { .nav:hover svg { transform: scale(1.1); } }
+  /* The place an avatar stands in takes a breath of its own color. */
+  .avatar-tile { background: color-mix(in oklab, var(--g-raised) 96%, var(--tone)); }
+  .dark .avatar-tile, .dark .avatar-ground { background: #2a2b30; }
+  @media (hover: hover) { article:hover > .avatar-tile { background: color-mix(in oklab, var(--g-bg) 80%, var(--tone)); } .dark article:hover > .avatar-tile { background: color-mix(in oklab, #2a2b30 82%, var(--tone)); } }
+  .avatar-ground { background: radial-gradient(70% 60% at 50% 38%, var(--g-bg), var(--g-well)); }
   .checker { background: repeating-conic-gradient(var(--g-line) 0 25%, var(--g-surface) 0 50%) 0 0 / 16px 16px; }
   .dots { background-image: radial-gradient(var(--g-line-strong) 1px, transparent 1px); background-size: 16px 16px; }
   .code { @apply overflow-auto rounded-lg border border-line bg-raised p-3.5 font-mono text-xs leading-5; tab-size: 2; }

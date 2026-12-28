@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { GLYPH_MAP, MOTION_MAP, renderIcon, type RenderOptions } from '@gr8rstudio/core';
 import { avatarSvg, parseAvatar, AVATAR_STYLES } from '@/lib/content/avatars';
+import { AVATAR_MAP } from '@/lib/avatars/meta';
 import { ILLUSTRATION_MAP, illustrationSvg } from '@/lib/content/illustrations';
 import { MODEL_MAP } from '@/lib/content/models';
 import { PALETTES } from '@/lib/content/palettes';
@@ -18,7 +19,7 @@ export function resolve({ kind, id }: Ref, o: RenderOptions = {}): Resolved | nu
   switch (kind) {
     case 'icon': { const g = GLYPH_MAP.get(id); return g ? { name: g.name, type: 'Icon', href: `/icons?icon=${id}`, art: <Svg aria-hidden html={renderIcon(g, { ...o, size: 40, uid: `t-${id}`, xmlns: false })} /> } : null; }
     case 'illustration': { const i = ILLUSTRATION_MAP.get(id); return i ? { name: i.name, type: 'Illustration', href: `/illustrations?open=${id}`, art: img(svgUri(illustrationSvg(i, i.tones, 't-', 480)), true) } : null; }
-    case 'avatar': { const a = parseAvatar(id); return a ? { name: `${AVATAR_STYLES[a.style]} avatar`, type: 'Avatar', href: `/avatars?open=${id}`, art: img(svgUri(avatarSvg(a, 240)), true) } : null; }
+    case 'avatar': { const v = AVATAR_MAP.get(id); if (v) return { name: v.name, type: 'Avatar', href: `/avatars?open=${id}`, art: img(`/avatars/still/${id}.webp`) }; const a = parseAvatar(id); return a ? { name: `${AVATAR_STYLES[a.style]} avatar`, type: 'Avatar', href: `/avatars?open=${id}`, art: img(svgUri(avatarSvg(a, 240)), true) } : null; }
     case '3d': { const m = MODEL_MAP.get(id); return m ? { name: m.name, type: '3D asset', href: `/3d?open=${id}`, art: img(`/3d/${id}.webp`) } : null; }
     case 'motion': { const m = MOTION_MAP.get(id as never); return m ? { name: m.name, type: 'Motion', href: `/motion?preset=${id}`, art: <I n="planet" size={36} style="duotone" color="#F2553D" /> } : null; }
     case 'palette': { const p = PALETTES.find((x) => x.id === id); return p ? { name: p.name, type: 'Palette', href: `/design#${id}`, art: <span className="flex h-full w-full">{p.colors.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span> } : null; }

@@ -16,5 +16,5 @@ export const EDITOR: { kind: Kind; id: string; why: string }[] = [
   { kind: 'illustration', id: 'floating-cards', why: 'Works behind a headline without fighting it.' }, { kind: '3d', id: 'glass-orb', why: 'Drop your brand color into the core.' }, { kind: 'palette', id: 'harbor', why: 'Quiet enough for tables and forms.' }, { kind: 'illustration', id: 'warm-welcome', why: 'A friendly start for a sign up page.' },
 ];
 export const RELEASE: { kind: Kind; id: string }[] = [
-  { kind: '3d', id: 'rocket' }, { kind: 'illustration', id: 'block-city' }, { kind: 'avatar', id: '' }, { kind: 'illustration', id: 'open-signal' }, { kind: '3d', id: 'laptop' }, { kind: 'palette', id: 'kiln' }, { kind: 'illustration', id: 'deep-bloom' }, { kind: '3d', id: 'chat-bubbles' },
+  { kind: '3d', id: 'rocket' }, { kind: 'illustration', id: 'block-city' }, { kind: 'avatar', id: 'pomo' }, { kind: 'illustration', id: 'open-signal' }, { kind: '3d', id: 'laptop' }, { kind: 'palette', id: 'kiln' }, { kind: 'illustration', id: 'deep-bloom' }, { kind: '3d', id: 'chat-bubbles' },
 ];

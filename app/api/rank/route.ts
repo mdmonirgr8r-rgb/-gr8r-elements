@@ -5,5 +5,6 @@ export const dynamic = 'force-dynamic';
 export const GET = route(async () => {
   const top = (where: string) => q(`select e.item_id as id, count(*)::int as n from events e join icons i on i.id = e.item_id where e.kind='icon' and ${where} group by 1 order by n desc, 1 limit 8`);
   const [downloaded, trending, popular] = await Promise.all([top(`type='download'`), top(`type in ('copy','download') and created_at > now() - interval '7 days'`), top(`type='view'`)]);
-  return json({ downloaded, trending, popular });
+  const avatars = await q(`select item_id as id, count(*)::int as n from events where kind='avatar' and type in ('copy','download') group by 1 order by n desc, 1 limit 400`);
+  return json({ downloaded, trending, popular, avatars });
 });
