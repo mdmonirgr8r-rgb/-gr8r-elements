@@ -16,7 +16,7 @@ Without a database the new version refuses to create accounts and to save. The o
 
 | Step | Why it blocks |
 | --- | --- |
-| Approve the 309 interface sounds | `npm run release:check` stops the build. 0 of 309 are approved |
+| Approve the 321 interface sounds | `npm run release:check` stops the build. 0 of 321 are approved |
 | A second database for **Production** | The app refuses a database that belongs to Preview |
 | A new `CREDENTIALS_KEY` for Production, kept safe | Without it the build stops. If it is lost, everyone has to connect their platforms again |
 | Storage for images: S3 or Vercel Blob | Recommended. Images in a database make it large and slow to back up |

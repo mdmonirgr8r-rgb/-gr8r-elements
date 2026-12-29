@@ -17,9 +17,9 @@ Studied: the 13 hand-drawn icons in the brief (photos, certificate, ZIP file, XL
 ## Rules of this set
 
 - Grid 24, artwork inside 2 to 22 (a round shape may pass it by less than 0.1), stroke 1.5, round caps and joins, `currentColor`, no masks, no clip paths, no white shapes.
-- Large corners grow with the body, up to 4 (`swell` in `kit.ts`). Small ones are drawn as 0.75 to 1.25, medium as 2 to 2.5.
+- Large corners grow with the body, up to 4 (`swell` in `packages/core/src/pair/kit.ts`). Small ones are drawn as 0.75 to 1.25, medium as 2 to 2.5.
 - Cuts stop 1.25 before an edge and before an opening.
-- 29 badge masters in `badges.ts`, the same place, size and weight in every icon. Clear space 1.5.
+- 29 badge masters in `packages/core/src/pair/badges.ts`, the same place, size and weight in every icon. Clear space 1.5.
 - A detail that would collide with a badge moves aside in every version of that icon (`AWAY`) or is left out in both styles.
 - A symbol inside an object is a solid mark, so it reads at 24 px. It is drawn as large as 1.5 of clear space to its frame allows.
 - Outlines keep live strokes, so the weight can still be changed.
@@ -28,14 +28,15 @@ Studied: the 13 hand-drawn icons in the brief (photos, certificate, ZIP file, XL
 
 | File | What it does |
 | --- | --- |
-| `kit.ts` | Builds both styles from one drawing, and measures the result |
-| `badges.ts` | The badge masters |
-| `redraw.ts` | Drawings made anew, corrections, badge versions, object frames |
-| `marks.ts` | Small symbols that were redrawn for use inside an object |
+| `packages/core/src/pair/kit.ts` | Builds both styles from one drawing, and measures the result |
+| `packages/core/src/pair/badges.ts` | The badge masters |
+| `packages/core/src/pair/sprites.ts` | The same badges for the pixel grid |
+| `packages/core/src/pair/redraw.ts` | Drawings made anew, corrections, badge versions, object frames |
+| `packages/core/src/pair/marks.ts` | Small symbols that were redrawn for use inside an object |
 | `library.ts` | The inventory: every icon of the library and how it is put together |
 | `run.ts` | `npx tsx run.ts out part parts` writes the SVG files and a report |
 | `sheet.ts` | `npx tsx sheet.ts out.html px columns filter from count` makes a contact sheet |
 | `twins.ts` | Finds icons that look almost the same |
-| `progress.ts` | Writes `PROGRESS.md` from what is on disk |
+| `../progress.ts` | Writes `PROGRESS.md`, the matrix of every icon and style, from the check results |
 
-The live library in `packages/core` is not changed by any of this.
+The library in `packages/core` draws Line, Outline and Fill from the same files, so what these scripts show is what ships.

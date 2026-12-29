@@ -11,8 +11,8 @@ An icon library, editor and set of creative assets in one workspace. Next.js, Re
 | Icons | 10,451 icons in 77 categories and 13 styles, 135,863 SVG assets. 943 are original drawings, 5,461 set a symbol inside an object, such as a tooth in a calendar, and 4,047 add a status to a drawing, such as a locked folder. |
 | Search | Names, meanings, typos and a sketch pad |
 | Studio | Layers, color, gradient, stroke, effects, presets, undo and redo |
-| Motion | Every icon has its own motion. 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
-| Sound | Off by default. 309 icon sounds and five interface packs, all synthesized by `scripts/build-sounds.ts` |
+| Motion | Every icon has its own motion. It plays on hover, on keyboard focus and on a tap. 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
+| Sound | 321 icon sounds and five interface packs, all synthesized by `scripts/build-sounds.ts`. An icon sounds when it is pressed, never by itself. A switch in the bar turns it off and remembers the choice. Sources and rights: `SOUNDS.md` |
 | Libraries | Animated gradients, avatars, 3D models with GLB export, components, palettes, marketing templates |
 | Email Studio | 50 templates, a drag and drop editor, brand kits, AI with your own key, an MCP server, export to HTML, MJML, ZIP, Figma and Framer, and campaigns through nine sending platforms. See `docs/email-studio.md` |
 | Accounts | Sign in, saved assets, collections, share links, API keys, plan limits enforced on the server |
@@ -45,9 +45,11 @@ npm run plan -- you@example.com pro
 npm run qa
 ```
 
-This starts the app and opens `/qa`, a review page for every icon. Each one shows the artwork at rest and in motion, four sizes, all 13 styles, its sound, its layers and its SVG checks. Space plays, arrows move, P passes, 1 to 3 flag artwork, sound or motion. "One icon per sound" shortens the listening pass to about 300 steps. Export saves the results as JSON. The page is not served by `npm run dev`, `npm start` or a deployment.
+This starts the app and opens `/qa`, a review page for every icon. Each one shows the artwork at rest and in motion, four sizes, all 13 styles, its sound, its layers and its SVG checks. Space plays, arrows move, P passes, 1 to 3 flag artwork, sound or motion. "One icon per sound" shortens the listening pass to about 320 steps. Export saves the results as JSON. The page is not served by `npm run dev`, `npm start` or a deployment.
 
 `npm run batches` validates the library in batches of 250 and saves `ICON_BUILD_MANIFEST.json` after each one, so it resumes if stopped. `npm run near-duplicates` compares every icon with every other. `npm run audit` writes the counts to `ICON_AUDIT_REPORT.md`. Earlier findings are in `docs/qa-report.md`.
+
+`PROGRESS.md` shows every icon in every style with the result of the checks. `npm run check:shapes`, `check:sizes` and `check:motion` draw all 135,863 pictures and take several minutes each, `npm run progress` writes the file.
 
 `npm run validate:sounds` measures every sound file and `npm run validate:motion` checks every animation. Both write a JSON report beside this file. `npm run build:sound-review` builds a page where a person hears each sound and approves or rejects it. Save its results as `docs/sound-approvals.json` and run `npm run validate:sounds` again to record them.
 

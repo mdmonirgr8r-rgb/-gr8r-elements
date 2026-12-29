@@ -4,7 +4,7 @@ Status on 22 December 2026: **not deployed. There is no live address.**
 
 ## What stops it
 
-1. **Sound approval.** The brief allows deployment only after a person has approved the sounds. 0 of 309 are approved.
+1. **Sound approval.** The brief allows deployment only after a person has approved the sounds. 0 of 321 are approved.
 2. **No Vercel project.** The project is not connected to Vercel yet. Use a new project so no other product is overwritten.
 
 ## What the live site also needs
