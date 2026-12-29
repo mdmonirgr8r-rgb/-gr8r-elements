@@ -1,10 +1,10 @@
 /**
  * Plays every icon in every style as single frames and compares them with the still picture.
  * The first frame has to be the still picture, and something has to move after it. Writes ICON_FRAME_VALIDATION.json. Run: npm run check:motion
- * ICONS='^book' plays only those icons and leaves the report alone.
+ * ICONS='^book' plays only those icons and replaces only their results in the report.
  * Two moving parts that share an edge draw it twice, which makes its soft pixels up to a quarter darker. That is no jump, so the first frame may differ by that much.
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
 import { GLYPHS, motionOf, renderIcon, STYLES } from '../packages/core/src/index';
 import { report, shard, shards, tidyUp } from './shard';
@@ -27,6 +27,8 @@ if (part) {
 } else {
   const t = Date.now(), r = await shards<Part>(import.meta.url, RUNS, +(process.env.AT ?? 4), (n) => { if (n % 10 === 0) console.log(`${n} of ${RUNS} parts, ${Math.round((Date.now() - t) / 1000)} s`); });
   const bad = r.flatMap((x) => x.bad).sort(), done = r.reduce((s, x) => s + x.done, 0), whole: Record<string, number> = {}; for (const x of r) for (const [k, v] of Object.entries(x.whole)) whole[k] = (whole[k] ?? 0) + v;
+  // A partial run after a repair replaces the results of its own icons in the report of the last full run.
+  if (process.env.ICONS && existsSync('ICON_FRAME_VALIDATION.json')) { const old = JSON.parse(readFileSync('ICON_FRAME_VALIDATION.json', 'utf8')) as { icons: number; failed: number; problems: string[] }, like = new RegExp(process.env.ICONS); if (old.icons === GLYPHS.length) { old.problems = [...old.problems.filter((x) => !like.test(x.split('/')[0])), ...bad].sort(); old.failed = old.problems.length; writeFileSync('ICON_FRAME_VALIDATION.json', `${JSON.stringify(old, null, 1)}\n`); } }
   if (!process.env.ICONS) writeFileSync('ICON_FRAME_VALIDATION.json', `${JSON.stringify({ note: 'Every motion drawn as frames in every style and compared with the still picture.', icons: GLYPHS.length, styles: STYLES, played: done, movesAsOnePiece: whole, failed: bad.length, problems: bad }, null, 1)}\n`);
   console.log(`${done.toLocaleString('en')} motions played, ${bad.length} remarks. As one piece:`, whole); console.log(bad.slice(0, +(process.env.SHOW ?? 40)).join('\n'));
 }

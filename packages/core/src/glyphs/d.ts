@@ -184,7 +184,7 @@ export const D: Record<string, Authored[]> = {
     ['tire', 'wheel car rubber garage', { b: c(12, 12, 9.300), s: c(12, 12, 4.800), d: rays(5, 1.300, 4.800) + rays(8, 7.300, 9.300, 12, 12, -67), f: c(12, 12, 1.300) }, 'turn', 'tire'],
   ],
   Home: [
-    ['candle', 'light flame cozy scent', { b: r(7.500, 11, 9, 10.500, 1.800), s: 'M12 2.500c1.700 1.700 2.500 2.700 2.500 4a2.500 2.500 0 0 1-5 0c0-1.300.8-2.300 2.500-4Z', d: 'M7.500 14.500c1.500 1.300 2.500-1 4.500 0s2.500.8 4.500 0', o: 'M12 9v2' }, 'flicker:s', 'fire'],
+    ['candle', 'light flame cozy scent', { b: r(7.500, 11, 9, 10.500, 1.800), s: 'M12 2.500c1.700 1.700 2.500 2.700 2.500 4a2.500 2.500 0 0 1-5 0c0-1.300.8-2.300 2.500-4Z', d: 'M7.500 14.500c1.500 1.300 2.500-1 4.500 0s2.500.8 4.500 0', o: 'M12 9v2' }, 'flicker:s:7', 'fire'],
     ['faucet', 'tap water sink plumbing', { b: 'M2.500 9.500H12a7 7 0 0 1 7 7h-4.500A3 3 0 0 0 11.500 14h-9Z', o: 'M8.500 9.500v-4M5.500 5.500h6M16.700 19.500v2' }, 'drip:o2', 'pour'],
     ['toilet', 'bathroom restroom wc plumbing', { b: 'M4 11h16a7 7 0 0 1-5 6.700l.500 3.800H8.500V17A7 7 0 0 1 4 11Z', s: r(4, 2.500, 6, 8.500, 1.500), d: 'M7 5.500v1' }, 'lid', 'flush'],
     ['broom', 'sweep clean dust housekeeping', { b: 'M7.500 13h9l2 8.500h-13Z', s: r(7.500, 9.500, 9, 3.500, 1), o: 'M12 9.500V2.500', d: 'M10 21.500l.5-4.500M14 21.500l-.5-4.500' }, 'sweep', 'sweep'],

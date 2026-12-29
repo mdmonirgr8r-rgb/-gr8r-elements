@@ -137,8 +137,8 @@ export const solids = (q: Fitted, sw: number, gap: number, cutout: 'all' | 'top'
   const edge = (q.b ?? '') + (q.s ?? ''), holes = q.d || q.f ? join(q.d ? slots(q.d, edge, sw, H) : [], region(q.f)) : [], bite = (a: Region, h = holes) => (h.length ? soften(minus(a, h), .3) : a), top = S;
   if (cutout === 'all') B = bite(B); if (cutout !== 'none') { const mine = q.d ? splitSubs(q.d).filter((x) => { const i = inked(x, .2); return size(both(i, S0)) > Math.min(.1, size(i) * .5); }) : []; S = bite(S, join(mine.length ? slots(mine.join(''), edge, sw, H) : [], region(q.f))); }
   if (q.bite) { B = cleared(B, q.bite, .3); S = cleared(S, q.bite, .3); }
-  // Dots left standing inside a symbol are part of it: eyes, keys, pips.
-  const sheer = region(q.f), pips = q.f ? minus(solidOnly(sheer), sheer) : [];
+  // Dots left standing inside a symbol are part of it: eyes, keys, pips, and the opening of an A or a hash.
+  const sheer = join(region(q.f), cutout === 'top' && q.d ? inked(q.d, sw) : []), pips = sheer.length ? minus(solidOnly(sheer), sheer) : [];
   const name = (a: Region, d: string | undefined, k: string) => { const l = d ? splitSubs(d).map((x) => region(x)) : []; const own = l.map((x) => size(x)); return pieces(a).filter((p) => { const n = size(p), i = own.length === 1 ? 0 : l.findIndex((x) => size(both(p, grow(x, H))) > n * .5); return n > Math.min(1.6, Math.max(.55, (own[i] ?? 9) * .6)) || (n > .3 && size(both(p, pips)) > n * .8); }).map((p) => { const out = outlineOf(p), mine = l.map((x, i) => [size(both(p, grow(x, H))), i]).filter((x) => x[0] > .3); if (mine.length === 1) names.set(tidy(out), `${k}${mine[0][1]}`); return out; }).join(''); };
   // Details that lie on the lower part are drawn, those on the upper part are cut out of it.
   const clear = (d: string | undefined, f?: string) => soften(minus(join(d ? inked(d, sw * 1.15) : [], region(f)), grow(top, .2)), .3);
