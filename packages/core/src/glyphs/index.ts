@@ -89,14 +89,14 @@ const ASIDE: Record<string, Partial<Shape>> = {
   store: { d: undefined }, cottage: { d: undefined }, hospital: { d: 'M12 7v5M9.500 9.500h5' }, 'id-badge': { f: c(9.800, 11.900, 1.600), d: 'M7 17.300a2.800 3 0 0 1 5.600 0' }, 'gift-card': { d: 'M2.500 11.500h19M8.500 5v14M8.500 11.500l-2.300 2.700M8.500 11.500l2.300 2.700' },
   certificate: { s: 'M6.500 17.400A2.900 2.900 0 1 1 10.700 17.400V21.500L8.600 20.200 6.500 21.500Z', f: c(8.600, 15.400, 1), d: 'M6.500 7.700h9' },
 };
-const behind = (id: string, whole: Shape): Shape => {
+export const behind = (id: string, whole: Shape): Shape => {
   const q: Shape = LEAVE[id] ? { ...whole, [LEAVE[id]]: undefined } : ASIDE[id] ? { ...whole, ...ASIDE[id] } : whole, fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
   return { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((n) => q[n]).map((n) => [n, place(q[n]!, x, y, k)])) };
 };
 const said = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/^(that|with|about|shows|made)$/.test(w));
 const marks = new Map(MARKS.map((m) => [m.id, m]));
 /** Symbols that need a little more room in a frame than the rest. */
-const snug = new Map(SNUG.split('|').filter(Boolean).flatMap((l) => { const [frame, rest] = l.split(': '), w = rest.split(' '); return w.flatMap((x, i): [string, number][] => (i % 2 ? [] : [[`${frame}-${x}`, +w[i + 1]]])); }));
+export const snug = new Map(SNUG.split('|').filter(Boolean).flatMap((l) => { const [frame, rest] = l.split(': '), w = rest.split(' '); return w.flatMap((x, i): [string, number][] => (i % 2 ? [] : [[`${frame}-${x}`, +w[i + 1]]])); }));
 function compose(out: Glyph[], byId: Map<string, Glyph>) {
   const add = (g: Glyph) => { if (byId.has(g.id)) return; byId.set(g.id, g); out.push(g); };
   for (const g of out) byId.set(g.id, g);

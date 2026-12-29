@@ -1,4 +1,4 @@
-import { poly, type Drawing } from './kit';
+import { poly, type Drawing } from '../kit';
 const rect = (x: number, y: number, w: number, h: number, r: number) => poly([[x, y, r], [x + w, y, r], [x + w, y + h, r], [x, y + h, r]]);
 const house = (l: number, r: number, top: number): string => poly([[12, 2.2, 2.3], [21.25, 8.9, 2.25], [21.25, 21.25, 2.25], [r, 21.25], [r, top, 1], [l, top, 1], [l, 21.25], [2.75, 21.25, 2.25], [2.75, 8.9, 2.25]]);
 const sheet = poly([[8.5, 2.75, 2.5], [17.25, 2.75, 1.25], [20.5, 6, 1.25], [20.5, 16.25, 2.5], [8.5, 16.25, 2.5]]);
