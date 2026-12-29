@@ -18,6 +18,7 @@ export interface Shape {
   /** Already fitted to the grid: this is the drawing all styles share. */ p?: 1;
   /** How closed parts inside the main one read in a solid: an opening, or a line around a solid middle. */ as?: Record<number, 'open' | 'ring'>;
   /** Lines that show only as cuts in a solid. */ cut?: string;
+  /** With a status: the strokes of an object that is made of strokes alone, before any were cut. They decide its weight. */ all?: string;
 }
 export type AnimationId =
   | 'ring' | 'beat' | 'spin' | 'bounce' | 'nudge-right' | 'nudge-left' | 'nudge-up' | 'nudge-down'

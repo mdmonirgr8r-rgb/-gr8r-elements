@@ -50,7 +50,7 @@ export const opened = (q: Shape, w: Fit): Fitted => once(q, `open ${JSON.stringi
   const seen = join(region(b), region(s)), all = join(region(q.b), region(q.s)), belongs = (src: string | undefined) => { const l = splitSubs(src ?? ''); return (x: { from: number }) => size(both(grow(region(l[x.from]), .3), seen)) > .05; }, rests = (d: string) => { const i = inked(d, .2), n = size(i); return size(both(i, all)) < n * .5 || size(both(i, w.solid ? minus(seen, R(0)) : seen)) > n * .5; };
   const lb = b && strokes(q.b, q.x && s ? join(R(end(w.line)), region(q.s)) : R(end(w.line)), 3).filter(belongs(q.b)), ls = s && strokes(q.s, R(end(w.line)), 3).filter(belongs(q.s));
   const d = r.d.flatMap((x) => (w.holes && (r.cross.has(x) || uncut(x, R(end(w.line) + WALL))) ? [{ d: x }] : trim(x, R(end(w.line) + (w.holes ? WALL : 0)), 1.5))).filter((x) => rests(x.d));
-  return { b, s, lb: lb ? text(lb) : undefined, ls: ls ? text(ls) : undefined, d: text(d), o: text(r.o.flatMap((x) => trim(x, R(end(w.free)), 1.8))), f: r.f, g: r.g, x: s ? q.x : undefined, sh: b && area(q.b, R(1.8), .35), bite: w.solid ? R(0) : undefined, from: new Map() };
+  return { all: q.all, b, s, lb: lb ? text(lb) : undefined, ls: ls ? text(ls) : undefined, d: text(d), o: text(r.o.flatMap((x) => trim(x, R(end(w.free)), 1.8))), f: r.f, g: r.g, x: s ? q.x : undefined, sh: b && area(q.b, R(1.8), .35), bite: w.solid ? R(0) : undefined, from: new Map() };
 });
 /** Which parts of a drawing survive next to a status. Decided once, so every style shows the same parts: a piece stays whole, is trimmed cleanly, or goes. */
 const keeps = (q: Shape, status: boolean) => once(q, 'keeps', () => {
@@ -69,7 +69,10 @@ export const heft = (o: string, most: number, least: number, close = .5): number
   const slits = (w: number) => cramped(inked(o, w), .5); const base = slits(.8);
   let w = most; while (w > least + .01 && slits(w) - base > close) w -= .15; return Math.max(least, Math.round(w * 100) / 100);
 });
-export const weight = (q: Shape, sw: number): number => once(q, `weight ${sw}`, () => (q.o ? (q.b ? heft(q.o, sw * 1.3, sw * 1.05) : heft(q.o, sw * 1.9, sw * 1.2)) : sw));
+/** Decided on the whole drawing, so an icon keeps its weight when a status stands in front. */
+export const weight = (q: Shape, sw: number): number => once(q, `weight ${sw}`, () => { const o = q.all ?? (q.k ? q.ho : q.o); return o ? (q.b ? heft(o, sw * 1.3, sw * 1.05) : heft(o, sw * 1.9, sw * 1.2)) : sw; });
+/** How much room a drawing made of strokes alone has inside, from 0 to 1. */
+export const roominess = (q: Shape): number => (q.b ? 1 : Math.max(0, Math.min(1, (weight(q, 1.5) / 1.5 - 1.2) / .7)));
 /** A status is drawn small, so its strokes give way before its openings do. */
 export const light = (q: Shape, w: number): number => (q.o ? once(q, `status ${w}`, () => heft(q.o!, w, Math.min(w, 1.3), .12)) : w);
 /** Width for what lies inside an outline. Heavy strokes keep the silhouette; the parts within step down until the spaces between them are open again. */

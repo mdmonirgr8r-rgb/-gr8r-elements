@@ -22,7 +22,8 @@ function trace(polys: Poly[], u: number, wide: boolean, keep?: (c: [number, numb
   return out;
 }
 /** Cell roles for the pixel style: 0 empty, 1 ink, 2 body, 3 secondary, 4 ink on secondary part. Outlines are one pixel, free strokes two, so both read at the same weight. */
-export function pixelGrid(shape: Shape, size: number): Uint8Array {
+/** `wide`: free strokes are two cells thick. A drawing with little room inside takes one. */
+export function pixelGrid(shape: Shape, size: number, wide = true): Uint8Array {
   const p = polys(shape), out = new Uint8Array(size * size), u = 24 / size, Q = [.125, .375, .625, .875];
   // Sixteen samples to a cell, taken row by row: one look at the edges a row crosses settles every sample on it.
   const area = (q?: Poly[]) => {
@@ -42,12 +43,18 @@ export function pixelGrid(shape: Shape, size: number): Uint8Array {
   const solid = (q: Poly[] | undefined, v: number, on: (i: number) => boolean) => { if (!q) return; const rest: Poly[] = []; for (const x of q) { const xs = x.pts.map((t) => t[0]), ys = x.pts.map((t) => t[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0; if (w > 3.6 || h > 3.6 || Math.abs(w - h) > .3 || q.some((z) => z !== x && inside([x], ...z.pts[0]))) { rest.push(x); continue; } const n = Math.max(size > 20 ? 2 : 1, Math.round(w / u)), cx = Math.round((x0 + w / 2) / u - n / 2), cy = Math.round((y0 + h / 2) / u - n / 2); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (n < 4 || (i && i < n - 1) || (j && j < n - 1)) put(cx + i, cy + j, v, on); } if (rest.length) fill(area(rest), v, on); };
   const B = area(p.b), s = area(p.s), clear = shape.x ? (i: number) => open(i) && s[i] < 8 : open, any = () => true;
   fill(B, 2, open); ring(B, 1, clear); fill(s, 3, open); ring(s, 4, open); line(p.d, 1, false, open, p.b || p.s ? ([x, y]) => x >= 0 && y >= 0 && x < size && y < size && (B[y * size + x] >= 8 || s[y * size + x] >= 8) : undefined); solid(p.f, 1, open);
-  line(p.ho, 1, true); solid(p.hg, 1, open);
+  line(p.ho, 1, wide); solid(p.hg, 1, open);
   if (shape.m && size === 24) { const l = sprite(shape.m); for (const [x, y] of l) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (x + i < size && y + j < size) out[(y + j) * size + x + i] = 0; for (const [x, y] of l) out[y * size + x] = 5; return out; }
   // A status with solid marks, such as a padlock, is too small to trace. Count how much of each cell it covers instead.
   if (shape.k && p.g) { const h = u * .56; for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const x = (i + .5) * u, y = (j + .5) * u; if ((p.o && distance(p.o, x, y) <= h) || inside(p.g, x, y)) out[j * size + i] = 1; } }
-  else { line(p.o, 1, true, any); solid(p.g, 1, any); }
+  else { line(p.o, 1, wide || !!shape.k, any); solid(p.g, 1, any); }
   return out;
+}
+/** How many separate parts a drawing on cells has, and how many spaces it encloses. */
+export function spaces(cells: Uint8Array, size: number): [number, number] {
+  const w = size + 2, seen = new Uint8Array(w * w), ink = (i: number) => { const x = (i % w) - 1, y = Math.floor(i / w) - 1; return x >= 0 && y >= 0 && x < size && y < size && cells[y * size + x] > 0; }, n: [number, number] = [0, -1];
+  for (let i = 0; i < w * w; i++) if (!seen[i]) { const on = ink(i), todo = [i]; seen[i] = 1; n[on ? 0 : 1]++; for (let at = todo.pop(); at !== undefined; at = todo.pop()) for (const [a, b] of on ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = (at % w) + a, y = Math.floor(at / w) + b, k = y * w + x; if (x >= 0 && y >= 0 && x < w && y < w && !seen[k] && ink(k) === on) { seen[k] = 1; todo.push(k); } } }
+  return n;
 }
 export function gridPath(cells: Uint8Array, size: number, roles: number[]): string {
   const u = 24 / size, f = (v: number) => String(Math.round(v * 1000) / 1000);

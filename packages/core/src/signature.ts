@@ -1,5 +1,5 @@
 import { AGAIN, MOTION_MAP, valueAt, type Motion, type Prop, type Track } from './motion';
-import { flatten, splitSubs, tidy, type Pt } from './path';
+import { flatten, inside, splitSubs, tidy, type Pt } from './path';
 import { nearBadge } from './pair/drawn';
 import type { Glyph, Shape } from './types';
 /**
@@ -190,12 +190,18 @@ const eased = (tracks: Track[], hit?: number): [Track[], number | undefined] => 
   const w = (t: number) => Math.round((t <= jump ? (t / jump) * LEAD : LEAD + ((t - jump) / (1 - jump)) * (1 - LEAD)) * 1000) / 1000; return [tracks.map((t) => ({ ...t, keys: t.keys.map(([a, v]): [number, number] => [w(a), v]) })), hit && w(hit)];
 };
 interface Played { mv: Move; tracks: Track[]; fallback: Track[]; all: Box; hit?: number }
+/** What is drawn on a moving piece goes along with it: the label on a book, the knob on a door. */
+const riding = (q: Shape, tracks: Track[]): Track[] => {
+  const lead = [...new Set(tracks.map((t) => t.part))].filter((p) => /^[bs]\d/.test(p)); if (!lead.length) return [];
+  const all = (['b', 's', 'd', 'f'] as const).flatMap((k) => subs(q, k).map((d, i) => ({ at: `${k}${i}`, d, c: box([d]), polys: flatten(d, 6) }))), plates = all.filter((x) => /^[bs]/.test(x.at) && /Z/i.test(x.d));
+  return all.filter((x) => !tracks.some((t) => t.part === x.at || t.part === 'all')).flatMap((x) => { const under = plates.filter((y) => y.at !== x.at && x.polys.every((l) => l.pts.every(([u, v]) => inside(y.polys, x.c.cx + (u - x.c.cx) * .9, x.c.cy + (v - x.c.cy) * .9)))).pop(); return under && lead.includes(under.at) ? tracks.filter((t) => t.part === under.at && t.prop !== 'draw').map((t) => ({ ...t, part: x.at })) : []; });
+};
 /** A spec such as "seq:o1-3", worked out for one drawing. */
 const play = (id: string, spec: string, q: Shape, whole = false): Played => {
   const [verb, ref = '', arg = ''] = spec.split(':'), mv = MOVES[verb]; if (!mv) throw new Error(`${id}: unknown motion ${spec}`);
   const all = box(FIELDS.flatMap((k) => subs(q, k))), t = ref ? targets(q, ref) : []; if (ref && !t.length) throw new Error(`${id}: ${spec} points at a part that is not drawn`);
   const c: Ctx = { q, t, ref, arg, all, box: t.length ? box(t.map((x) => x.d)) : all, list: (r) => targets(q, r) }, og = (o?: 'c' | 't' | 'b'): Pt => (o === 't' ? top(all) : o === 'b' ? base(all) : mid(all));
-  const [tracks, hit] = eased(mv.make(c), mv.hit); if (!tracks.length && !whole) throw new Error(`${id}: ${spec} produced no movement`);
+  const [own, hit] = eased(mv.make(c), mv.hit), tracks = [...own, ...riding(q, own)]; if (!tracks.length && !whole) throw new Error(`${id}: ${spec} produced no movement`);
   return { mv, tracks: tracks.map((k) => (k.origin ? k : { ...k, origin: undefined })), hit, all, fallback: eased((mv.fallback ?? SETTLE)!.map(([prop, keys, o]) => ({ part: 'all', prop, keys, origin: og(o) })))[0] };
 };
 const MOVED = new Set<Prop>(['x', 'y', 'rotate']);
@@ -209,6 +215,7 @@ const withStatus = (g: Pick<Glyph, 'id' | 'name' | 'shape' | 'anim'>): Motion =>
   if (!h) { const [verb] = own.split(':'), q = play(g.id, MOVES[verb] ? verb : 'pop', host, true); h = { ...q, tracks: q.fallback }; }
   const rename = (part: string) => part.replace(/^o(\d)/, 'h$1').replace(/^g(\d)/, 'j$1'), parts = [...new Set(h.tracks.map((t) => t.part))].filter((p) => p !== 'all');
   const stuck = parts.filter((p) => { const own = h!.tracks.filter((t) => t.part === p && t.prop !== 'draw' && t.prop !== 'opacity'); if (!own.length || (!own.some((t) => MOVED.has(t.prop)) && own.every((t) => t.prop === 'scale'))) return false; /* Hands and dials keep turning inside their own body. */ if (/^[df]/.test(p) && (/^hands/.test(g.anim) || own.some((t) => t.prop === 'rotate' && spanOf(t) >= 90))) return false; const d = subs(host, p[0] as Field)[+p.slice(1)], pts = flatten(d, 6).flatMap((l) => l.pts), times = [...new Set(own.flatMap((t) => t.keys.map((x) => x[0])))]; return times.some((time) => pts.some((q) => near(...moved(own, time, q as Pt)))); });
+  const way = (p: string) => JSON.stringify(h!.tracks.filter((t) => t.part === p).map((t) => [t.prop, t.keys])), held = new Set(stuck.map(way)); for (const p of parts) if (!stuck.includes(p) && held.has(way(p))) stuck.push(p);
   let tracks = h.tracks; if (stuck.length) {
     const lead = tracks.filter((t) => t.part === stuck[0] && MOVED.has(t.prop)), same = (t: Track) => lead.some((l) => l.prop === t.prop && JSON.stringify(l.keys) === JSON.stringify(t.keys));
     tracks = lead.length ? [...lead.map((t) => ({ ...t, part: 'all', ...(t.prop === 'rotate' && spanOf(t) > 14 ? { keys: t.keys.map(([k, v]): [number, number] => [k, r2((v * 14) / spanOf(t))]) } : {}) })), ...tracks.filter((t) => !stuck.includes(t.part) && t.part !== 'all' && !same(t))] : h.fallback;

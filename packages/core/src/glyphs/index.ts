@@ -108,6 +108,8 @@ const framed = (fr: (typeof FRAMES)[number], mark: string): Shape => {
   if (F.free) return settled({ ...F.shape, [D]: both(F.shape[D], d), [S]: both(F.shape[S], f) });
   const q = F.drawn; return { ...q, [D]: both(q[D], move(round(d, .6), ...F.by)), [S]: both(q[S], move(round(f, .5), ...F.by)) };
 };
+/** An object behind a status. One made of strokes alone remembers all of them, so it keeps its weight. */
+const standing = (h: Shape, key: string): Shape => { const q = statused(h, key); return h.o && !h.b && !h.s ? { ...q, all: h.o } : q; };
 /** How a status moves when its object has moved. */
 const answer = (key: string, move: string) => (key === 'lock' ? 'shackle:o' : aim(PLAY_MARK[key] ?? move, statusParts(key), 'o', 'g', 0, 0));
 const said = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/^(that|with|about|shows|made)$/.test(w));
@@ -124,7 +126,7 @@ function compose(out: Glyph[], byId: Map<string, Glyph>) {
   } }
   for (const [kind, ids] of Object.entries(HOST_CLASS)) for (const id of ids.split(' ')) { const h = byId.get(id); if (!h) throw new Error(`Unknown host ${id}`); for (const key of (STATUS[kind] ?? '').split(' ').filter(Boolean)) {
     if (CLASH.has(`${id}-${key}`) || byId.has(`${id}-${key}`)) continue; const m = marks.get(key)!, tags = [...h.tags.slice(0, 3), ...m.tags.split(' ')];
-    add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: `${h.anim}>${answer(key, m.move)}`, sound: h.sound, version: '3.0.0', base: id, kind: 'badge' }, () => statused(hosted(id), key)));
+    add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: `${h.anim}>${answer(key, m.move)}`, sound: h.sound, version: '3.0.0', base: id, kind: 'badge' }, () => standing(hosted(id), key)));
   } }
 }
 /** Pairs that would repeat a drawing the library already has. Found by the near-duplicate scan. */
@@ -153,7 +155,7 @@ function build(): Glyph[] {
       const id = `${hostId}-${key}`;
       if (byId.has(id)) continue;
       const tags = [...h.tags.slice(0, 3), ...b.tags.split(' ')];
-      out.push(lazy({ id, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), ...tags])], description: `${h.name} icon ${b.verb}.`, anim: `${h.anim}>${answer(key, b.anim.split(':')[0])}`, sound: h.sound, version: '3.0.0', base: hostId, kind: 'badge' }, () => statused(hosted(hostId), key)));
+      out.push(lazy({ id, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), ...tags])], description: `${h.name} icon ${b.verb}.`, anim: `${h.anim}>${answer(key, b.anim.split(':')[0])}`, sound: h.sound, version: '3.0.0', base: hostId, kind: 'badge' }, () => standing(hosted(hostId), key)));
     }
   }
   compose(out, byId);
