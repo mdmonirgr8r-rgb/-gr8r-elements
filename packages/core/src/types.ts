@@ -12,6 +12,7 @@ export interface Shape {
   /** Region cut away from b, s, d and f (makes room for a badge). */ k?: string;
   /** With a status: free strokes of the base drawing, trimmed by k. */ ho?: string;
   /** With a status: free solid marks of the base drawing, trimmed by k. */ hg?: string;
+  /** The clear space goes round the status as a whole instead of into its notches. */ u?: 1;
   /** Secondary shape overlaps and occludes the main one. */ x?: 1;
 }
 export type AnimationId =

@@ -55,6 +55,8 @@ const STATUS: Record<string, string> = {
 };
 /** Room for a status: a round bite that runs out to the corner, so no crumbs of the base are left beside it. */
 const ROOM = 'M12.920 19.500A5.300 5.300 0 0 1 19.500 12.920V12.400H30V30H12.400V19.500Z';
+/** Statuses open enough for the clear space to follow every arm. It runs round the others as a whole. */
+const HUG = new Set(['plus', 'check']);
 /** Centre and scale of a status. It fills the corner, out to the edge of the canvas. */
 const SPOT = [17.9, 17.9, .86] as const;
 const SAY: Record<string, string> = { plus: 'add', minus: 'remove', check: 'confirmed', x: 'failed or cancelled', alert: 'needs attention', lock: 'locked', up: 'upload', down: 'download', refresh: 'sync or renew', search: 'search', edit: 'edit', link: 'link', share: 'share', star: 'favorite', heart: 'liked', clock: 'scheduled or recent', question: 'help', info: 'details', gear: 'settings', user: 'personal or assigned', dollar: 'price or cost', play: 'start', pause: 'paused', code: 'developer', right: 'export', left: 'import', bolt: 'fast or charging', wifi: 'connected', percent: 'discount', key: 'access' };
@@ -67,8 +69,10 @@ const lazy = (g: Omit<Glyph, 'shape'>, make: () => Shape): Glyph => { let q: Sha
  * They step back a little instead. Scale, then where the left and top edge of the drawing go.
  */
 const FIT: Record<string, [number, number, number]> = Object.fromEntries(`umbrella .84 2.500 2.500|wine .92 2.800 2.800|lamp .86 2.500 2.800|microphone .88 2.600 2.500|studio-mic .88 2.600 2.500|sofa .8 2.500 4.500|medal .88 2.800 2.800|landmark .84 2.500 2.800|bank .86 2.500 2.800|truck .8 2.500 5|ambulance .8 2.500 5|trophy .86 2.500 2.800|hammer .92 3 3|hot-air-balloon .88 3 2.300|music .84 2.600 3|template .84 2.600 3|id-badge .92 3 2.500|map-pin .92 3 2.500|bicycle .82 2.500 4.500|tractor .86 2.500 3.500|excavator .86 2.500 3.500|pagoda .86 2.500 2.300|video .86 2.500 5|atm .9 2.500 2.800|sim-card .92 3 2.500|passport .92 3 2.500|lightbulb .92 3 2.500|smart-bulb .86 2.500 2.500|robot .86 2.500 2.500|chatbot .9 2.500 2.500|ring .9 3.500 2.300|gamepad .86 2.500 5|film-roll .8 2.500 3.500|gift .92 2.600 2.500|monitor .86 2.500 3|speaker .94 3 2.500|smoke-detector .86 2.500 3|soccer-ball .92 2.600 2.600|basketball .92 2.600 2.600|circuit-board .92 2.600 2.600|camera .9 2.600 3.500|target .92 2.600 2.600|burger .9 2.500 3|video-doorbell .92 4 2.500|binder .92 2.600 2.600|gift-card .92 2.500 4.500|plane-ticket .9 2.500 4.500|radio .92 2.500 3|vr-headset .88 2.500 5.500|key .9 2.600 3|cookie .92 2.600 2.600|money-bag .92 2.800 2.500|robot-vacuum .92 2.500 2.500|turntable .92 2.600 3|amplifier .92 2.600 3|hard-drive .92 3 2.500|washing-machine .92 3 2.500|watch .9 3 2.500|frying-pan .92 2.500 3|donut .92 2.600 2.600|train .9 3 2.500|tram .9 3 2.500|bus .9 2.600 3|car .88 2.500 4|taxi .88 2.500 2.500|camper-van .88 2.500 4.500|submarine .88 2.500 3|cargo-ship .88 2.500 3|bulldozer .88 2.500 3.500|robot-arm .9 2.500 3|barcode-scanner .9 2.500 3|blueprint .9 2.500 4|photo-album .9 2.500 4|polaroid .92 3 2.500|scroll .9 2.500 2.800|component .9 2.500 2.500|candle .92 4 2.500|suitcase .92 3 2.500|bed .88 2.500 3.500`.split('|').map((x) => { const [id, ...n] = x.split(' '); return [id, n.map(Number)]; })) as never;
-const behind = (id: string, q: Shape): Shape => {
-  const fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
+/** Small parts that a status would leave as half a hook, and that the drawing reads well without. */
+const LEAVE: Record<string, 's' | 'd'> = { wallet: 's', 'printer-3d': 'd' };
+const behind = (id: string, whole: Shape): Shape => {
+  const q: Shape = LEAVE[id] ? { ...whole, [LEAVE[id]]: undefined } : whole, fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
   return { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((n) => q[n]).map((n) => [n, place(q[n]!, x, y, k)])) };
 };
 const said = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/^(that|with|about|shows|made)$/.test(w));
@@ -83,7 +87,7 @@ function compose(out: Glyph[], byId: Map<string, Glyph>) {
   } }
   for (const [kind, ids] of Object.entries(HOST_CLASS)) for (const id of ids.split(' ')) { const h = byId.get(id); if (!h) throw new Error(`Unknown host ${id}`); for (const key of (STATUS[kind] ?? '').split(' ').filter(Boolean)) {
     if (CLASH.has(`${id}-${key}`)) continue; const m = marks.get(key)!, tags = [...h.tags.slice(0, 3), ...m.tags.split(' ')];
-    const shape = (): Shape => { const t = behind(id, h.shape); return ({ ...t, k: ROOM, ho: t.o, hg: t.g, o: m.d && place(m.d, ...SPOT), g: m.f && place(m.f, ...SPOT) }); };
+    const shape = (): Shape => { const t = behind(id, h.shape); return ({ ...t, k: ROOM, ...(HUG.has(key) ? {} : { u: 1 as const }), ho: t.o, hg: t.g, o: m.d && place(m.d, ...SPOT), g: m.f && place(m.f, ...SPOT) }); };
     add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: aim(m, 'o', 'g', 0, 0), sound: m.sound, version: '2.0.0', base: id, kind: 'badge' }, shape));
   } }
 }
@@ -112,7 +116,7 @@ function build(): Glyph[] {
       const b = BADGE[key];
       const id = `${hostId}-${key}`;
       if (byId.has(id)) continue;
-      const t = behind(hostId, h.shape), shape: Shape = { ...t, k: ROOM };
+      const t = behind(hostId, h.shape), shape: Shape = { ...t, k: ROOM, ...(HUG.has(key) ? {} : { u: 1 as const }) };
       // The base keeps its own free strokes, so it looks the same with and without a status.
       shape.ho = t.o; shape.hg = t.g;
       const m = marks.get(key)!; shape.o = m.d && place(m.d, ...SPOT); shape.g = m.f && place(m.f, ...SPOT);

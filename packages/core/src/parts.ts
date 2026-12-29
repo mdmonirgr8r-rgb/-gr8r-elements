@@ -15,8 +15,8 @@ const nook = (a: Region): Region => corner(settle(a, .12));
 const rooms = new Map<string, Region>();
 /** Space kept clear around whatever stands in front: a smooth contour at an even distance, not a box. */
 export function room(q: Shape, status: boolean, by: number): Region {
-  const key = `${status}|${by.toFixed(3)}|${q.o ?? ''}|${q.g ?? ''}`; let r = rooms.get(key); if (r) return r;
-  r = status ? nook(grow(join(inked(q.o, .1), solidOnly(region(q.g))), by)) : settle(join(inked(q.o, by * 2), q.g ? grow(hull(region(q.g)), by) : []), .8); if (rooms.size > 600) rooms.clear(); rooms.set(key, r); return r;
+  const key = `${status}|${q.u ?? ''}|${by.toFixed(3)}|${q.o ?? ''}|${q.g ?? ''}`; let r = rooms.get(key); if (r) return r;
+  r = status ? nook(grow(q.u ? hull(join(inked(q.o, .1), region(q.g))) : join(inked(q.o, .1), solidOnly(region(q.g))), by)) : settle(join(inked(q.o, by * 2), q.g ? grow(hull(region(q.g)), by) : []), .8); if (rooms.size > 600) rooms.clear(); rooms.set(key, r); return r;
 }
 const text = (l: { d: string }[]) => l.map((x) => x.d).join('') || undefined;
 /** Solid marks are kept whole or left out. Half a dot reads as dirt. */
@@ -48,7 +48,7 @@ export const opened = (q: Shape, w: Fit): Fitted => once(q, `open ${JSON.stringi
 const keeps = (q: Shape, status: boolean) => once(q, 'keeps', () => {
   const edge = (q.b ?? '') + (q.s ?? ''), cross = new Set(q.d && edge ? splitSubs(q.d).filter((x) => divides(x, edge)) : []), plain = (x: string) => cross.has(x) || size(hull(inked(x, .2))) < size(inked(x, .2)) * 1.6;
   const r = room(q, status, 1 + GAP), wide = room(q, status, 1.75 + GAP), left = (d?: string) => (d ? size(minus(region(d), r)) / (size(region(d)) || 1) : 0), some = (d: string | undefined, least: number) => (d ? splitSubs(d).filter((x) => { const t = trim(x, wide, 1.5); return !!t.length && (t[0].d === x || share(t, x) >= (least < .5 && !plain(x) ? .85 : least)); }) : []);
-  return { b: left(q.b) > .3, s: left(q.s) > (q.x || size(both(region(q.b), region(q.s))) > size(region(q.s)) * .9 ? .8 : .5), d: some(q.d, .45), cross, o: some(q.ho, .6), f: marks(q.f, room(q, status, 1.7 + GAP)), g: marks(q.hg, wide) };
+  return { b: left(q.b) > .3, s: left(q.s) > (q.x || size(both(region(q.b), region(q.s))) > size(region(q.s)) * .6 ? .85 : .5), d: some(q.d, .45), cross, o: some(q.ho, .6), f: marks(q.f, room(q, status, 1.7 + GAP)), g: marks(q.hg, wide) };
 });
 /** Outlines that pass behind another part stop at its edge. */
 export const layered = (q: Shape): Fitted => once(q, 'layered', () => {
@@ -56,11 +56,13 @@ export const layered = (q: Shape): Fitted => once(q, 'layered', () => {
 });
 
 /** The heaviest a free stroke can be drawn in a solid style before the space inside the drawing starts to close up. */
-export const heft = (o: string, most: number, least: number): number => {
+export const heft = (o: string, most: number, least: number, close = .5): number => {
   const slits = (w: number) => { const a = inked(o, w); return size(settle(a, .5)) - size(a); }; const base = slits(.8);
-  let w = most; while (w > least + .01 && slits(w) - base > .5) w -= .15; return Math.max(least, Math.round(w * 100) / 100);
+  let w = most; while (w > least + .01 && slits(w) - base > close) w -= .15; return Math.max(least, Math.round(w * 100) / 100);
 };
 export const weight = (q: Shape, sw: number): number => once(q, `weight ${sw}`, () => (q.o ? (q.b ? heft(q.o, sw * 1.3, sw * 1.05) : heft(q.o, sw * 1.9, sw * 1.2)) : sw));
+/** A status is drawn small, so its strokes give way before its openings do. */
+export const light = (q: Shape, w: number): number => (q.o ? once(q, `status ${w}`, () => heft(q.o!, w, Math.min(w, 1.3), .12)) : w);
 export interface Solid { /** One path for each separate piece. */ b: string; s: string; d: string; /** Free strokes, drawn back where they would run into a body. */ o?: string; from: Map<string, string> }
 const near = (a: Region, b: Region): number => { if (size(both(a, b)) > .02) return 0; let lo = 0, hi = 4; if (size(both(grow(a, hi), b)) < .001) return hi; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (size(both(grow(a, m), b)) > .0005) hi = m; else lo = m; } return hi; };
 const extent = (a: Region) => { const e = [1e9, 1e9, -1e9, -1e9]; for (const p of a) for (const v of p) { e[0] = Math.min(e[0], v.x); e[1] = Math.min(e[1], v.y); e[2] = Math.max(e[2], v.x); e[3] = Math.max(e[3], v.y); } return e.map((v) => v / 10000); };

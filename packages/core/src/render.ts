@@ -2,7 +2,7 @@ import type { Glyph, Shape } from './types';
 import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
 import { bounds, distance, flatten, halves, inside, splitSubs, tidy, type Bounds } from './path';
-import { GAP, half, layered, opened, room, solids, weight, type Fitted } from './parts';
+import { GAP, half, layered, light as slim, opened, room, solids, weight, type Fitted } from './parts';
 import { grow, outlineOf, region } from './solid';
 import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
@@ -85,10 +85,10 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   const style = o.style ?? 'line', q = 'from' in glyph.shape ? glyph.shape : pair(clean(glyph.shape)), uid = o.uid ?? 'lm', info = STYLE_INFO[style];
   if (q.k && style !== 'pixel') {
     // What stands in front is drawn once, and the drawing behind it is opened up around that contour. The cut is part of the paths, so there is no mask to lose.
-    const w = o.stroke ?? info.stroke, k = STATUS_WEIGHT[style] ?? 1, solid = style === 'fill' || style === 'fill-duo', flat = info.group === 'Line' || style === 'duotone' || style === 'halftone';
-    const shape = opened(q, { half: w * k / 2, rim: flat ? 0 : solid ? w / 2 : .45, line: style === 'halftone' ? w * .8 : w, free: solid ? w * (q.b ? 1.3 : 1.9) : style === 'glass' ? w * 1.45 : isRich(style) ? w * 1.4 : w, cap: o.cap ?? 'round', solid, holes: style === 'fill', status: !!glyph.base });
+    const w = o.stroke ?? info.stroke, k = STATUS_WEIGHT[style] ?? 1, fine = (k: number) => slim(q, w * (q.g ? Math.min(k, .95) : k)), solid = style === 'fill' || style === 'fill-duo', flat = info.group === 'Line' || style === 'duotone' || style === 'halftone';
+    const shape = opened(q, { half: fine(k) / 2, rim: flat ? 0 : solid ? w / 2 : .45, line: style === 'halftone' ? w * .8 : w, free: solid ? w * (q.b ? 1.3 : 1.9) : style === 'glass' ? w * 1.45 : isRich(style) ? w * 1.4 : w, cap: o.cap ?? 'round', solid, holes: style === 'fill', status: !!glyph.base });
     const host = buildLayers({ ...glyph, shape }, { ...given, style, uid, layers: o.layers }), col = safeColor(o.color, isRich(style) && HEX.test(host.c1) ? host.c1 : 'currentColor'), sig = HEX.test(o.layers?.Accent?.color ?? '') ? o.layers!.Accent.color! : col, { defs } = host;
-    const paint = (c: string, k = 1) => (q.o ? `<path d="${q.o}" fill="none" stroke="${c}" stroke-width="${f(w * (q.g ? Math.min(k, .95) : k))}" stroke-linecap="${o.cap ?? 'round'}" stroke-linejoin="${o.join ?? 'round'}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${c}" fill-rule="evenodd" data-ink=""/>` : '');
+    const paint = (c: string, k = 1) => (q.o ? `<path d="${q.o}" fill="none" stroke="${c}" stroke-width="${f(fine(k))}" stroke-linecap="${o.cap ?? 'round'}" stroke-linejoin="${o.join ?? 'round'}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${c}" fill-rule="evenodd" data-ink=""/>` : '');
     const at = (x: number, y: number, m: string, extra = '') => `<g transform="translate(${f(x)} ${f(y)})"${extra}>${m}</g>`, tone1 = isRich(style) ? dark(sig, .18) : sig, low = dark(sig, .5);
     // A status is small, so it stays one solid colour. Only the material changes with the style.
     const status = style === 'layered' ? at(.35, .55, paint(low, 1.45)) + paint(tone1, 1.45) : style === '3d' ? [4, 3, 2, 1].map((i) => at(i * .14, i * .2, paint(low, 1.4))).join('') + paint(sig, 1.4) : style === 'glass' ? at(0, .5, paint(low, 1.45), ' opacity=".25"') + paint(tone1, 1.45) + (q.o ? at(-.15, -.3, `<path d="${q.o}" fill="none" stroke="#fff" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`) : '') : style === 'soft' ? paint(tone1, 1.35) : style === 'color' ? paint(tone1, 1.3) : style === 'fill' || style === 'fill-duo' ? paint(sig, 1.35) : style === 'halftone' ? paint(sig, 1.2) : paint(sig);
