@@ -5,7 +5,7 @@ import { CATEGORIES, GLYPH_MAP, GLYPHS, renderIcon, searchGlyphs, STYLE_INFO, ST
 import { findAvatars } from '@/lib/avatars';
 import { AGENTIC } from '@/lib/content/agentic';
 import { CURATED, EDITOR, RELEASE, STAFF } from '@/lib/content/curated';
-import { ILLUSTRATIONS } from '@/lib/content/illustrations';
+import { findGradients } from '@/lib/gradients';
 import { MODELS } from '@/lib/content/models';
 import { PALETTES } from '@/lib/content/palettes';
 import { TEMPLATES } from '@/lib/content/templates';
@@ -13,21 +13,21 @@ import { api, app, createCollection, fail, toast, type Ref } from '@/lib/client/
 import { FavoriteButton } from '../library/marks';
 import { ItemCard } from '../library/thumb';
 import { Chips, Empty, I, PageHead, Svg } from '../ui';
-const TYPES = ['Everything', 'Icons', 'Illustrations', '3D Assets', 'Avatars', 'Components', 'Palettes', 'Templates'] as const;
+const TYPES = ['Everything', 'Icons', 'Gradients', '3D Assets', 'Avatars', 'Components', 'Palettes', 'Templates'] as const;
 type T = (typeof TYPES)[number];
 const has = (q: string, ...s: string[]) => q.toLowerCase().split(/\s+/).every((w) => s.join(' ').toLowerCase().includes(w));
 const Head = ({ children, note, href }: { children: string; note?: string; href?: string }) => <div className="mt-12 mb-4 flex items-baseline gap-3"><h2 className="text-base font-semibold tracking-tight">{children}</h2>{note && <p className="hint max-sm:hidden">{note}</p>}{href && <Link href={href} className="ml-auto shrink-0 text-sm font-medium text-accent-deep hover:underline">See all</Link>}</div>;
 const art = (id: string, style: StyleId, size: number, uid: string, color?: string, color2?: string) => <Svg aria-hidden html={renderIcon(GLYPH_MAP.get(id)!, { style, size, color, color2, uid, xmlns: false })} />;
 export function Discover() {
   const [q, setQ] = useState(''), [type, setType] = useState<T>('Everything'), [style, setStyle] = useState<StyleId | ''>(''), [cat, setCat] = useState(''), filtering = !!q.trim() || type !== 'Everything' || !!style || !!cat;
-  return <><PageHead title="Discover" note="Icons, motion, illustration, 3D and code from one library, drawn to work together." />
+  return <><PageHead title="Discover" note="Icons, motion, gradients, 3D and code from one library, drawn to work together." />
     <div className="flex flex-wrap items-center gap-2"><label className="relative w-full sm:w-[260px]"><span className="sr-only">Search everything</span><span className="pointer-events-none absolute top-2 left-2.5 text-muted"><I n="search" /></span><input type="search" className="field h-8 pl-8" placeholder="Search every asset" value={q} onChange={(e) => setQ(e.target.value)} /></label><Chips label="Asset type" value={type} options={TYPES} onChange={setType} />
       {(type === 'Icons' || type === 'Everything') && <span className="flex gap-2"><select aria-label="Icon style" className="field !h-8 !w-auto text-xs" value={style} onChange={(e) => setStyle(e.target.value as StyleId)}><option value="">Any style</option>{STYLES.map((s) => <option key={s} value={s}>{STYLE_INFO[s].name}</option>)}</select><select aria-label="Icon category" className="field !h-8 !w-auto text-xs" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Any category</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></span>}</div>
     {filtering ? <Results q={q.trim()} type={type} style={style} cat={cat} /> : <Home />}</>;
 }
 function Results({ q, type, style, cat }: { q: string; type: T; style: StyleId | ''; cat: string }) {
   const icons = type === 'Icons' || type === 'Everything' ? searchGlyphs(GLYPHS, q, { category: cat || undefined }) : [], only = !!style || !!cat, rest: Ref[] = [], want = (t: T) => type === t || (type === 'Everything' && !only);
-  if (want('Illustrations')) rest.push(...ILLUSTRATIONS.filter((i) => has(q, i.name, i.style, 'illustration', ...i.tags)).map((i) => ({ kind: 'illustration' as const, id: i.id })));
+  if (want('Gradients')) rest.push(...findGradients(q).slice(0, type === 'Gradients' ? 102 : 8).map((g) => ({ kind: 'gradient' as const, id: g.id })));
   if (want('3D Assets')) rest.push(...MODELS.filter((m) => has(q, m.name, m.kind, m.material, '3d')).map((m) => ({ kind: '3d' as const, id: m.id })));
   if (want('Avatars')) rest.push(...findAvatars(has(q, 'avatar person people profile user character') ? '' : q).slice(0, type === 'Avatars' ? 160 : 4).map((a) => ({ kind: 'avatar' as const, id: a.id })));
   if (want('Components')) rest.push(...AGENTIC.filter((s) => has(q, s.name, s.group, s.note, 'component agentic')).map((s) => ({ kind: 'component' as const, id: s.id })));

@@ -9,6 +9,8 @@ import { AVATAR_MAP } from '@/lib/avatars/meta';
 import { avatarSvg, parseAvatar } from '@/lib/content/avatars';
 import { AGENTIC } from '@/lib/content/agentic';
 import { SNIPPETS } from '@/lib/content/components';
+import { GRADIENT_MAP } from '@/lib/gradients';
+import { gradientHtml } from '@/lib/gradients/code';
 import { ILLUSTRATION_MAP, illustrationSvg } from '@/lib/content/illustrations';
 import { PALETTES } from '@/lib/content/palettes';
 import { copyText, save, slug } from '@/lib/export';
@@ -30,6 +32,7 @@ export function otherFiles(items: Ref[]) {
   const f: Record<string, Uint8Array> = {};
   for (const { kind, id } of items) {
     if (kind === 'illustration') { const i = ILLUSTRATION_MAP.get(id); if (i) f[`illustrations/${id}.svg`] = strToU8(illustrationSvg(i, i.tones, `lm-${id}-`, 960)); }
+    if (kind === 'gradient') { const g = GRADIENT_MAP.get(id); if (g) f[`gradients/${id}.html`] = strToU8(gradientHtml(g)); }
     if (kind === 'avatar' && !AVATAR_MAP.has(id)) { const a = parseAvatar(id); if (a) f[`avatars/${id}.svg`] = strToU8(avatarSvg(a, 512)); }
     if (kind === 'component') { const s = SNIPPETS.find((x) => x.id === id); if (s) { f[`components/${id}.html`] = strToU8(s.html); f[`components/${id}.css`] = strToU8(s.css); } }
     if (kind === 'palette') { const p = PALETTES.find((x) => x.id === id); if (p) f[`palettes/${id}.json`] = strToU8(JSON.stringify({ name: p.name, colors: p.colors }, null, 2)); }
@@ -63,7 +66,7 @@ export function CollectionPage({ id }: { id: string }) {
     <Modal open={dlg === 'share'} onClose={() => setDlg('')} title="Share this collection">{!LIMITS[user.plan].sharing ? <><p className="text-sm text-muted">Share links are part of Pro. Anyone with the link sees a read-only page, and you can turn it off at any time.</p><Link href="/pro" className="btn btn-dark mt-4">See Pro</Link></> : c.shareToken ? <><p className="text-sm text-muted">Anyone with this link can view the collection and download its icons.</p><div className="mt-3 flex gap-2"><input readOnly aria-label="Share link" className="field" value={url} onFocus={(e) => e.target.select()} /><button className="btn btn-dark" onClick={() => copyText(url, 'Link copied')}>Copy</button></div><button className="btn btn-line btn-sm mt-4" onClick={() => patchCollection(id, { share: false }).then(() => toast('Link turned off')).catch(fail)}>Turn off link</button></> : <><p className="text-sm text-muted">Creates a private link to a read-only page. Search engines are asked not to list it.</p><button className="btn btn-dark mt-4" onClick={() => patchCollection(id, { share: true }).then(() => toast('Link created')).catch(fail)}>Create link</button></>}</Modal></>;
 }
 export function Saved() {
-  const { favorites, user } = app.use((s) => s), recent = local.use((s) => s.recent), l = look.use((s) => s), [tab, setTab] = useState<string>('All'), [exp, setExp] = useState(false), names: Record<string, string> = { icon: 'Icons', illustration: 'Illustrations', '3d': '3D', avatar: 'Avatars', component: 'Components', palette: 'Palettes', template: 'Templates', motion: 'Motion' };
+  const { favorites, user } = app.use((s) => s), recent = local.use((s) => s.recent), l = look.use((s) => s), [tab, setTab] = useState<string>('All'), [exp, setExp] = useState(false), names: Record<string, string> = { icon: 'Icons', illustration: 'Illustrations', '3d': '3D', avatar: 'Avatars', gradient: 'Gradients', component: 'Components', palette: 'Palettes', template: 'Templates', motion: 'Motion' };
   const kinds = [...new Set(favorites.map((f) => f.kind))], list = favorites.filter((f) => tab === 'All' || names[f.kind] === tab), icons = iconsOf(list);
   return <><PageHead title="Saved" note={user ? 'Everything you have marked with a heart, on every device.' : 'Kept in this browser. Sign in and they move to your account.'}>{favorites.length > 0 && <CollectMenu items={list} />}{icons.length > 0 && <button className="btn btn-dark btn-sm" onClick={() => setExp(true)}><I n="download" />Export icons</button>}</PageHead>
     {!favorites.length ? <Empty icon="heart" title="Nothing saved yet">Press the heart on any asset to keep it here.<div className="mt-4"><Link href="/icons" className="btn btn-dark btn-sm">Browse icons</Link></div></Empty> : <>{kinds.length > 1 && <div className="mb-5"><Chips label="Type" value={tab} options={['All', ...kinds.map((k) => names[k])]} onChange={setTab} /></div>}<div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">{list.map((f) => <ItemCard key={f.kind + f.id} item={f} o={lookOptions(l)} actions={<FavoriteButton item={f} name={resolve(f)?.name ?? 'item'} className="bg-canvas/80" />} />)}</div></>}

@@ -13,7 +13,7 @@ An icon library, editor and set of creative assets in one workspace. Next.js, Re
 | Studio | Layers, color, gradient, stroke, effects, presets, undo and redo |
 | Motion | Every icon has its own motion. 26 presets, keyframe timeline, morphing, export to SVG, CSS, React, Lottie and GIF |
 | Sound | Off by default. 309 icon sounds and five interface packs, all synthesized by `scripts/build-sounds.ts` |
-| Libraries | Illustrations, avatars, 3D models with GLB export, components, palettes, marketing templates |
+| Libraries | Animated gradients, avatars, 3D models with GLB export, components, palettes, marketing templates |
 | Email Studio | 50 templates, a drag and drop editor, brand kits, AI with your own key, an MCP server, export to HTML, MJML, ZIP, Figma and Framer, and campaigns through nine sending platforms. See `docs/email-studio.md` |
 | Accounts | Sign in, saved assets, collections, share links, API keys, plan limits enforced on the server |
 | Integrations | React package, REST API, MCP server, Figma plugin, Framer component, Webflow embeds |
