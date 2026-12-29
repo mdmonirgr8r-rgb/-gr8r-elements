@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { fakes } from '../fakes';
-import { file, setup, text } from './browser';
+import { setup } from './browser';
 import { root, stripeEvent } from './helpers';
 let f: Awaited<ReturnType<typeof fakes>>; const x = setup(async () => (f = await fakes()).env); after(async () => f?.stop());
 const shot = async (p: any, n: string) => { if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, `t-${n}.png`) }); }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -10,7 +10,6 @@ type P = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const api = (p: P) => async (path: string, method = 'GET', data?: unknown, h: Record<string, string> = {}) => { const r = await p.context().request.fetch(`${x.base}/api/${path}`, { method, data, headers: { origin: x.base, ...h } }); return { status: r.status(), data: await r.json().catch(() => null) }; };
 const signed = async (o: { pro?: boolean; page?: object } = {}) => { const p = await x.page(o.page), a = api(p), r = await a('auth/register', 'POST', { email: `u${Math.random().toString(36).slice(2)}@example.com`, password: 'correct horse', name: 'Test' }, { 'x-forwarded-for': `10.1.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` }); assert.ok(r.data.user, JSON.stringify(r.data)); if (o.pro) await stripeEvent(x.base, 'checkout.session.completed', { client_reference_id: r.data.user.id, customer: `cus_${r.data.user.id}`, payment_status: 'paid' }); return { p, a }; };
 const open = async (p: P, a: ReturnType<typeof api>, template = 'weekly-digest') => { const id = (await a('email/designs', 'POST', { template })).data.design.id as string; await p.goto(`/marketing/editor/${id}`); await p.locator('#em-page').waitFor(); return id; };
-const tool = (p: P, name: string) => p.getByRole('navigation', { name: 'Email tools' }).getByRole('button', { name, exact: true });
 const blocks = (p: P) => p.locator('#em-page [data-kind="block"]'), doc = async (a: ReturnType<typeof api>, id: string) => (await a(`email/designs/${id}`)).data.design.doc, saved = async (p: P) => { await p.waitForTimeout(60); await p.locator('[data-status="saved"]').waitFor(); };
 const axe = async (p: P, name: string) => { await p.waitForTimeout(350); /* color transitions end first */ await p.addScriptTag({ path: join(root, 'node_modules/axe-core/axe.min.js') }); const v = await p.evaluate(() => (window as any).axe.run({ exclude: [['#em-page']] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], iframes: false }).then((r: any) => r.violations.map((v: any) => ({ id: v.id, nodes: v.nodes.filter((n: any) => true).map((n: any) => `${n.target} ${n.failureSummary.split('\n')[1]}`) })).filter((v: any) => v.nodes.length))); assert.deepEqual(v, [], name); }; // eslint-disable-line @typescript-eslint/no-explicit-any
 

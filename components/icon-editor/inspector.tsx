@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { autoColors, light, motionFor, motionOf, soundOf, MOTIONS, STYLE_INFO, STYLES, type Glyph, type RenderOptions, type StyleId } from '@gr8rstudio/core';
 import { api, app, fail, toast, type Preset } from '@/lib/client/app';
-import { sound, soundSettings } from '@/lib/audio/manager';
+import { sound } from '@/lib/audio/manager';
 import { strokable, twoTone } from '../icon-gallery/toolbar';
 import { ColorField, I, Segmented, Slider, Switch } from '../ui';
 export const LOOKS: { name: string; data: RenderOptions }[] = [
@@ -13,7 +13,7 @@ export const LOOKS: { name: string; data: RenderOptions }[] = [
 ];
 const Section = ({ title, children, open = true }: { title: string; children: ReactNode; open?: boolean }) => <details open={open} className="group border-b border-line"><summary className="flex h-10 list-none items-center justify-between px-4 text-xs font-semibold select-none">{title}<span className="text-muted transition-transform group-open:rotate-180"><I n="chevron-down" size={12} /></span></summary><div className="grid gap-2 px-4 pb-4">{children}</div></details>;
 export function Inspector({ g, o, motion, set, load, setMotion, onPlay }: { g: Glyph; o: RenderOptions; motion: string; set: (p: RenderOptions, key: string) => void; load: (o: RenderOptions) => void; setMotion: (m: string) => void; onPlay: () => void }) {
-  const s = o.style ?? 'line', auto = autoColors(g.id, g.category, g.base), rich = ['glass', 'layered', 'color', 'soft', '3d'].includes(s), presets = app.use((x) => x.presets), user = app.use((x) => x.user), on = soundSettings.use((x) => x.on), [name, setName] = useState('');
+  const s = o.style ?? 'line', auto = autoColors(g.id, g.category, g.base), rich = ['glass', 'layered', 'color', 'soft', '3d'].includes(s), presets = app.use((x) => x.presets), user = app.use((x) => x.user), [name, setName] = useState('');
   const save = async (e: React.FormEvent) => { e.preventDefault(); try { const { preset } = await api<{ preset: Preset }>('presets', 'POST', { name: name.trim(), data: o }); app.set((x) => ({ presets: [...x.presets, preset] })); setName(''); toast(`Preset “${preset.name}” saved`); } catch (x) { fail(x); } };
   const pct = (v: number | undefined, d: number) => Math.round((v ?? d) * 100);
   return <div className="h-full overflow-y-auto">

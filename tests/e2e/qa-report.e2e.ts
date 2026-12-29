@@ -6,7 +6,7 @@ import { templateById } from '@/lib/email/templates';
 import { TEMPLATE_META } from '@/lib/email/templates/meta';
 import { fakes } from '../fakes';
 import { setup } from './browser';
-import { root, sendable, stripeEvent } from './helpers';
+import { sendable, stripeEvent } from './helpers';
 type P = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 let f: Awaited<ReturnType<typeof fakes>>; const x = setup(async () => (f = await fakes()).env); after(async () => f?.stop());
 const WIDTHS = [390, 768, 1024, 1385], shot = async (p: P, n: string) => { if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, `q-${n}.png`) }); };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GLYPHS, motionOf, renderIcon, type StyleId } from '@gr8rstudio/core';
-import { file, setup, text } from './browser';
+import { setup } from './browser';
 const x = setup();
 test('motion, half 2: originals and a sample of the rest visibly move and land where they began', async () => {
   const L = [...GLYPHS.filter((g) => g.kind === 'glyph'), ...GLYPHS.filter((g) => g.kind === 'pair').filter((_, i) => i % 11 === 0), ...GLYPHS.filter((g) => g.kind === 'badge').filter((_, i) => i % 23 === 0)].filter((_, i) => i % 2 === 1), bad: string[] = [], jobs = L.map((g, i) => [g.id, (['line', 'glass', 'layered', 'fill'] as StyleId[]).filter((_, k) => k === (i + 1) % 2 || k === 2 + ((i + 1) % 2)).map((style) => { const o = { style, size: 40, uid: 'u', color: '#d02020' }, m = motionOf(g); return [renderIcon(g, o), ...[.2, .4, .6, .8, 1].map((time) => renderIcon(g, { ...o, motion: m, time }))]; })] as const);

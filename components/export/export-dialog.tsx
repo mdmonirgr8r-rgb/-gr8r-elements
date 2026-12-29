@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { FORMAT_INFO, motionOf, MOTION_MAP, STYLE_INFO, STYLES, renderIcon, type Glyph, type RenderOptions, type StyleId } from '@gr8rstudio/core';
+import { FORMAT_INFO, MOTION_MAP, STYLE_INFO, STYLES, renderIcon, type Glyph, type RenderOptions, type StyleId } from '@gr8rstudio/core';
 import { exportBatch, type BatchFormat } from '@/lib/export';
 import { app } from '@/lib/client/app';
 import { LIMITS } from '@/lib/plans';

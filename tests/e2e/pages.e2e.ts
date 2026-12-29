@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { unzipSync } from 'fflate';
-import { validateSvg } from '@gr8rstudio/core';
 import { NAV } from '@/lib/nav';
 import { clip, file, png, setup, text } from './browser';
 import { newUser } from './helpers';

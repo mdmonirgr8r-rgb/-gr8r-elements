@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Resvg } from '@resvg/resvg-js';
 import { transform } from 'esbuild';
-import { buildLayers, CATEGORIES, FORMAT_INFO, FORMATS, generate, GLYPH_MAP, GLYPHS, LOTTIE_STYLES, lottieSupport, autoColors, ambient, motionOf, soundOf, MOTION_MAP, MOTIONS, renderIcon, searchGlyphs, STYLES, toLottie, toSprite, validateSvg } from '@gr8rstudio/core';
+import { buildLayers, CATEGORIES, FORMAT_INFO, FORMATS, generate, GLYPH_MAP, GLYPHS, LOTTIE_STYLES, lottieSupport, autoColors, ambient, motionOf, soundOf, MOTIONS, renderIcon, searchGlyphs, STYLES, toLottie, toSprite, validateSvg } from '@gr8rstudio/core';
 import { CURATED, EDITOR, STAFF } from '../lib/content/curated';
 /** `npm run batches` covers every icon in every style. Here: all originals and every ninth combination. */
 const SOME = [...GLYPHS.filter((g) => g.kind === 'glyph'), ...GLYPHS.filter((g) => g.kind !== 'glyph').filter((_, i) => i % 9 === 0)];

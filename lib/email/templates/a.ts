@@ -1,4 +1,4 @@
-import { B, BAR, C, colors, doc, H, HR, I, LOGO, NAV, ONE, pd, PREFS, ROW, SOC, SP, T, TAB, theme, UNSUB, Z } from './kit';
+import { B, BAR, C, colors, doc, H, HR, I, LOGO, NAV, ONE, pd, PREFS, ROW, SOC, T, TAB, theme, UNSUB, Z } from './kit';
 /** Welcome and onboarding, newsletters. */
 export const A = {
   'minimal-welcome': () => doc(theme(colors('#ffffff', '#ffffff', '#14161f', '#5d6270', '#2433d0', '#ffffff', '#f3f4fb', '#dcdee6'), 'instrument', 'helvetica', { width: 540, weight: 400, radius: 0 }), { subject: 'You are in. Here is the first page.', pre: 'Nothing to set up. Just start writing.', from: 'Plainsong' },

@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { FORMAT_INFO, generate, GLYPH_MAP, motionOf, renderIcon, STYLE_INFO, STYLES, toSprite, type StyleId } from '@gr8rstudio/core';
+import { generate, GLYPH_MAP, motionOf, renderIcon, STYLE_INFO, STYLES, toSprite, type StyleId } from '@gr8rstudio/core';
 import { copyText } from '@/lib/export';
 import { track } from '@/lib/client/app';
 import { SNIPPETS } from '@/lib/content/components';

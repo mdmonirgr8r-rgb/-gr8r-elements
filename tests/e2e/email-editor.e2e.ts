@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { PRESETS } from '@/lib/email/presets';
 import { fakes } from '../fakes';
-import { file, setup, text } from './browser';
+import { setup } from './browser';
 import { root, stripeEvent } from './helpers';
 let f: Awaited<ReturnType<typeof fakes>>; const x = setup(async () => (f = await fakes()).env); after(async () => f?.stop());
 const shot = async (p: any, n: string) => { if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, `t-${n}.png`) }); }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -13,7 +13,6 @@ const signed = async (o: { pro?: boolean; page?: object } = {}) => { const p = a
 const open = async (p: P, a: ReturnType<typeof api>, template = 'weekly-digest') => { const id = (await a('email/designs', 'POST', { template })).data.design.id as string; await p.goto(`/marketing/editor/${id}`); await p.locator('#em-page').waitFor(); return id; };
 const tool = (p: P, name: string) => p.getByRole('navigation', { name: 'Email tools' }).getByRole('button', { name, exact: true });
 const blocks = (p: P) => p.locator('#em-page [data-kind="block"]'), doc = async (a: ReturnType<typeof api>, id: string) => (await a(`email/designs/${id}`)).data.design.doc, saved = async (p: P) => { await p.waitForTimeout(60); await p.locator('[data-status="saved"]').waitFor(); };
-const drag = async (p: P, from: P, to: P, at: 'top' | 'bottom' = 'bottom') => { const a = await from.boundingBox(), b = await to.boundingBox(); await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 12, a.y + a.height / 2 + 12, { steps: 3 }); await p.mouse.move(b.x + b.width / 2, at === 'top' ? b.y + 3 : b.y + b.height - 3, { steps: 6 }); await p.waitForTimeout(80); assert.ok(await p.locator('.em-drop').count(), 'a line shows where it lands'); await p.mouse.up(); };
 const axe = async (p: P, name: string) => { await p.waitForTimeout(400); /* what fades in is whole first */ await p.addScriptTag({ path: join(root, 'node_modules/axe-core/axe.min.js') }); const v = await p.evaluate(() => (window as any).axe.run({ exclude: [['#em-page']] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], iframes: false }).then((r: any) => r.violations.map((v: any) => ({ id: v.id, nodes: v.nodes.filter((n: any) => true).map((n: any) => `${n.target} ${n.failureSummary.split('\n')[1]}`) })).filter((v: any) => v.nodes.length))); assert.deepEqual(v, [], name); }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const sect = (p: P) => p.locator('#em-page [data-kind="section"]');

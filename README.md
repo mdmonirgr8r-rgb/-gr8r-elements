@@ -74,7 +74,7 @@ These steps need accounts or keys that belong to you.
 ## Test
 
 ```bash
-npm test
+npm run lint && npm run typecheck && npm test
 ```
 
 ```bash

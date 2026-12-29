@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, app, fail, toast } from '@/lib/client/app';
-import { add, claimDrafts, copySel, drafts, duplicateSel, ed, edit, endStep, locked, nudgeSel, openDesign, pasteStored, pasteText, redo, removeSel, rename, saveNow, select, set, setView, showSide, ui, undo, type Design, discardWork, freshDesign, keep, loadServer, restoreWork, saveAsNew } from '@/lib/client/email';
+import { add, claimDrafts, copySel, drafts, duplicateSel, ed, endStep, locked, nudgeSel, openDesign, pasteStored, pasteText, redo, removeSel, rename, saveNow, select, set, setView, showSide, ui, undo, type Design, discardWork, freshDesign, keep, loadServer, restoreWork, saveAsNew } from '@/lib/client/email';
 import { readWork, sameDoc, type Work } from '@/lib/client/recovery';
 import { prepare, saveBlock, uploadImage } from '@/lib/client/email-data';
 import { mk } from '@/lib/email/presets';

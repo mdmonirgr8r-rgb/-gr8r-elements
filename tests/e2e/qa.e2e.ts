@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GLYPHS, motionOf, renderIcon, type StyleId } from '@gr8rstudio/core';
+import { GLYPHS } from '@gr8rstudio/core';
 import { file, setup, text } from './browser';
 const x = setup();
 test('review page: plays, marks, filters, survives reload and exports', async () => {
