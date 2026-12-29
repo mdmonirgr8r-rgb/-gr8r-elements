@@ -6,7 +6,7 @@ import { bounds, distance, flatten, halves, inside, rings, splitSubs, tidy, type
 import { GAP, half, layered, light as slim, opened, room, solids, weight, within, type Fitted } from './parts';
 import { grow, inked, join as joined, minus, outlineOf, region } from './solid';
 import { pairOf } from './pair/drawn';
-import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
+import { motionCss, originOf, PEN, penAt, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
 export const STYLES = ['glass', 'layered', 'color', 'pixel', 'halftone', 'duotone', 'line', 'outline', 'outline-duo', 'fill', 'fill-duo', 'soft', '3d'] as const;
 export type StyleId = (typeof STYLES)[number];
@@ -59,10 +59,13 @@ const tones = (d: string): [quiet: string, strong: string] => {
   split.set(d, t); return t;
 };
 const paired = new WeakMap<Shape, Shape>();
+/** Where the parts of `s` begin once they have joined `b`. Motion keeps using the names the drawing was made with. */
+const joinedAt = new WeakMap<Shape, number>();
+const toJoined = (q: Shape, n: string) => { const at = joinedAt.get(q); return at !== undefined && n[0] === 's' ? `b${at + +n.slice(1)}` : n; }, fromJoined = (q: Shape, n: string) => { const at = joinedAt.get(q); return at !== undefined && n[0] === 'b' && +n.slice(1) >= at ? `s${+n.slice(1) - at}` : n; };
 /** Matching parts that stand apart, such as two headphone cups, are one kind of thing and share one treatment. */
 const pair = (q: Shape): Shape => {
   let t = paired.get(q); if (t) return t; t = q;
-  if (q.b && q.s && !q.x) { const area = ([a, b, c, d]: Bounds) => (c - a) * (d - b), B = splitSubs(q.b).map(bounds), A = splitSubs(q.s).map(bounds), apart = A.every((x) => B.every((y) => x[0] > y[2] + 1 || x[2] < y[0] - 1 || x[1] > y[3] + 1 || x[3] < y[1] - 1)), big = Math.max(...B.map(area)); if (apart && A.every((x) => area(x) > big * .5 && area(x) < big * 2)) t = { ...q, b: q.b + q.s, s: undefined }; }
+  if (q.b && q.s && !q.x) { const area = ([a, b, c, d]: Bounds) => (c - a) * (d - b), B = splitSubs(q.b).map(bounds), A = splitSubs(q.s).map(bounds), apart = A.every((x) => B.every((y) => x[0] > y[2] + 1 || x[2] < y[0] - 1 || x[1] > y[3] + 1 || x[3] < y[1] - 1)), big = Math.max(...B.map(area)); if (apart && A.every((x) => area(x) > big * .5 && area(x) < big * 2)) { t = { ...q, b: q.b + q.s, s: undefined }; joinedAt.set(t, B.length); joinedAt.set(q, B.length); } }
   paired.set(q, t); return t;
 };
 const clean = (s: Shape): Shape => { let t = tidied.get(s); if (!t) { t = { ...s }; for (const k of ['b', 's', 'd', 'o', 'f', 'g', 'k', 'ho', 'hg'] as const) if (t[k]) t[k] = tidy(t[k]!); tidied.set(s, t); } return t; };
@@ -85,12 +88,19 @@ const solidLayers = (q: Shape, r: Pair, glyph: Pick<Glyph, 'id' | 'base'>, o: Re
   let defs = ''; if (main.startsWith('url')) { const g = o.gradient!, t = ((g.angle - 90) * Math.PI) / 180, dx = -Math.sin(t) * 10, dy = Math.cos(t) * 10; defs = `<linearGradient id="${uid}-user" gradientUnits="userSpaceOnUse" x1="${f(12 - dx)}" y1="${f(12 - dy)}" x2="${f(12 + dx)}" y2="${f(12 + dy)}"><stop stop-color="${g.from}"/><stop offset="1" stop-color="${g.to}"/></linearGradient>`; }
   let body = P(r.fill), extra = '';
   if (moves?.size) {
-    const { still, loose } = r.free(moves), cuts = loose.filter((l) => l.kind === 'cut' || l.kind === 'hole'), solid = loose.filter((l) => l.kind === 'solid'), strokes = loose.filter((l) => l.kind === 'stroke'); for (const l of loose) from.set(l.d, l.name);
+    const { still, loose } = r.free(new Set([...moves].map((n) => toKit(q, n)))), cuts = loose.filter((l) => l.kind === 'cut' || l.kind === 'hole'), solid = loose.filter((l) => l.kind === 'solid'), strokes = loose.filter((l) => l.kind === 'stroke'); for (const l of loose) from.set(l.d, l.name);
     if (loose.length) { body = P(still) + solid.filter((l) => /^[bs]/.test(l.name)).map((l) => P(l.d)).join(''); if (cuts.length) body = `<mask id="${uid}-cuts" maskUnits="userSpaceOnUse" ${FULL}><path d="M-6-6H30V30H-6Z" fill="#fff"/>${cuts.map((l) => (l.kind === 'cut' ? S(l.d, '#000') : P(l.d, '#000'))).join('')}</mask><g mask="url(#${uid}-cuts)">${body}</g>`; extra = strokes.map((l) => S(l.d)).join('') + solid.filter((l) => !/^[bs]/.test(l.name)).map((l) => P(l.d)).join(''); }
   }
   const layers: Layer[] = [{ name: layerName(glyph.id, 'Main-Shape', !!glyph.base), part: 'body', markup: body }]; if (extra) layers.push({ name: layerName(glyph.id, 'Accent'), part: 'detail', markup: extra });
   return { layers: layers.filter((l) => l.markup), defs, c1: main, c2: main, from };
 };
+/** With something in front, the free strokes and marks of the object go by `h` and `j`. The drawing engine keeps the plain names. */
+const toKit = (q: Shape, n: string) => (!q.k ? toJoined(q, n) : n.replace(/^([ohgj])(\d+)$/, (_, k: string, i: string) => ({ o: q.m ? '-' : 'over', g: q.m ? '-' : 'front', h: 'o', j: 'g' })[k] + i));
+const fromKit = (q: Shape, n: string) => (!q.k ? fromJoined(q, n) : n.replace(/^(over|front|o|g)(\d+)$/, (_, k: string, i: string) => ({ over: 'o', front: 'g', o: 'h', g: 'j' })[k] + i));
+const NONE = new Set<string>();
+const ROLE = { b: 'b', s: 's', d: 'd', o: 'o', f: 'f', g: 'g', h: 'ho', j: 'hg' } as const, SOLO = /^[bsdofghj]\d+$/;
+/** The pieces a motion moves by themselves. Drawing the whole icon again means every stroke of it. */
+const movesOf = (q: Shape, mo: Motion): Set<string> => new Set(mo.tracks.some((t) => t.part === 'all' && t.prop === 'draw') ? (['d', 'o', 'h'] as const).flatMap((k) => (q[ROLE[k]] ? splitSubs(q[ROLE[k]]!).map((_, i) => `${k}${i}`) : [])) : mo.tracks.map((t) => t.part).filter((x) => SOLO.test(x)));
 const boxes = new WeakMap<Shape, Shape>();
 /** The same clear space as a closed path, for the style that works in cells. */
 const boxed = (q: Shape, status: boolean): Shape => { let t = boxes.get(q); if (!t) boxes.set(q, t = { ...q, k: outlineOf(room(q, status, .75 + GAP)) }); return t; };
@@ -102,8 +112,8 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   const style = o.style ?? 'line', q = 'from' in glyph.shape ? glyph.shape : pair(clean(glyph.shape)), uid = o.ref ?? o.uid ?? 'lm', info = STYLE_INFO[style];
   // The line styles and Fill come straight from the shared drawing: the same skeleton as strokes, and as one clean solid.
   if (q.p && (info.group === 'Line' || style === 'fill')) {
-    const w = info.group === 'Line' ? Math.round((o.stroke ?? info.stroke) * 20) / 20 : 1.5, r = pairOf(q, w)!, moves = style === 'fill' && o.motion ? new Set(o.motion.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))) : null, base = { ...glyph, shape: { ...r.parts, from: r.from } as Fitted }, next = { ...given, style, uid, layers: o.layers, stroke: w };
-    const host = style === 'fill' ? solidLayers(q, r, glyph, o, uid, q.m ? null : moves) : buildLayers(base, next);
+    const w = info.group === 'Line' ? Math.round((o.stroke ?? info.stroke) * 20) / 20 : 1.5, r = pairOf(q, w)!, moves = style === 'fill' && o.motion ? movesOf(q, o.motion) : null, base = { ...glyph, shape: { ...r.parts, from: r.from } as Fitted }, next = { ...given, style, uid, layers: o.layers, stroke: w };
+    const host = style === 'fill' ? solidLayers(q, r, glyph, o, uid, moves) : buildLayers(base, next);
     if (!q.m) return host; const col = safeColor(HEX.test(o.layers?.Accent?.color ?? '') ? o.layers!.Accent.color : o.color, 'currentColor');
     const mark = (q.o ? `<path d="${q.o}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="${o.cap ?? 'round'}" stroke-linejoin="${o.join ?? 'round'}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${col}" fill-rule="evenodd" data-ink=""/>` : '');
     return { ...host, layers: [...hosts(host.layers), { name: layerName(glyph.id, 'Accent', true), part: 'detail', markup: `<g data-status="">${style === 'fill' && !o.motion ? `<path d="${r.mark}" fill="${col}" fill-rule="evenodd"/>` : mark}</g>` }] };
@@ -112,6 +122,7 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     // What stands in front is drawn once, and the drawing behind it is opened up around that contour. The cut is part of the paths, so there is no mask to lose.
     const w = o.stroke ?? info.stroke, k = q.m ? 1.5 / w : STATUS_WEIGHT[style] ?? 1, fine = (k: number) => (q.m ? 1.5 : slim(q, w * (q.g ? Math.min(k, .95) : k))), solid = style === 'fill' || style === 'fill-duo', flat = info.group === 'Line' || style === 'duotone' || style === 'halftone';
     const shape = opened(q, { half: fine(k) / 2, rim: flat ? 0 : solid ? w / 2 : .45, line: style === 'halftone' ? w * .8 : w, free: solid ? w * (q.b ? 1.3 : 1.9) : style === 'glass' ? w * 1.45 : isRich(style) ? w * 1.4 : w, cap: o.cap ?? 'round', solid, holes: style === 'fill', status: !!glyph.base });
+    if (o.motion) for (const k of ['b', 's'] as const) for (const x of shape[k] ? splitSubs(shape[k]!) : []) if (!shape.from.has(x)) { const n = origin(q, x); if (n) shape.from.set(x, n); }
     const host = buildLayers({ ...glyph, shape }, { ...given, style, uid, layers: o.layers }), col = safeColor(o.color, isRich(style) && HEX.test(host.c1) ? host.c1 : 'currentColor'), sig = HEX.test(o.layers?.Accent?.color ?? '') ? o.layers!.Accent.color! : col, { defs } = host;
     const paint = (c: string, k = 1) => (q.o ? `<path d="${q.o}" fill="none" stroke="${c}" stroke-width="${f(fine(k))}" stroke-linecap="${o.cap ?? 'round'}" stroke-linejoin="${o.join ?? 'round'}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${c}" fill-rule="evenodd" data-ink=""/>` : '');
     const at = (x: number, y: number, m: string, extra = '') => `<g transform="translate(${f(x)} ${f(y)})"${extra}>${m}</g>`, tone1 = isRich(style) ? dark(sig, .18) : sig, low = dark(sig, .5);
@@ -126,13 +137,13 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   if (rich && !HEX.test(c1)) c1 = auto[0];
   if (rich && !HEX.test(c2)) c2 = auto[1];
   const sw = o.stroke ?? info.stroke, cap = o.cap ?? 'round', join = o.join ?? 'round';
-  const tone = o.tone ?? .3, layers: Layer[] = []; let defs = '';
+  const tone = o.tone ?? .3, layers: Layer[] = [], movers = o.motion ? movesOf(glyph.shape, o.motion) : NONE; let defs = '';
   const ink = (name: string, d: string) => (HEX.test(o.layers?.[name]?.color ?? '') ? o.layers![name].color! : d);
   const S = (d: string, col: string, w = sw, x = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="${cap}" stroke-linejoin="${join}" pathLength="1"${x}/>`;
   // Closed shapes carry a matching outline so solid and line styles share one silhouette.
   const F = (d: string, col: string, w = sw, x = '') => `<path d="${d}" fill="${col}" fill-rule="evenodd"${w ? ` stroke="${col}" stroke-width="${f(w)}" stroke-linejoin="${join === 'miter' ? 'miter' : 'round'}"` : ''} data-ink=""${x}/>`;
   const P = (d: string, col: string, x = '') => `<path d="${d}" fill="${col}" fill-rule="evenodd" data-ink=""${x}/>`;
-  const add = (name: string, part: Layer['part'], ...m: (string | false | undefined)[]) => { const s = m.filter(Boolean).join(''); if (s) layers.push({ name, part, markup: s }); };
+  const add = (name: string, part: Layer['part'], ...m: (string | false | undefined)[]) => { const s = m.filter(Boolean).join(''), was = movers.size ? layers.find((l) => l.name === name && l.part === part) : undefined; if (was) was.markup += s; else if (s) layers.push({ name, part, markup: s }); };
   const lin = (id: string, a: string, b: string, ang = 90, oa = 1, ob = 1) => {
     const t = ((ang - 90) * Math.PI) / 180, dx = -Math.sin(t) * 10, dy = Math.cos(t) * 10;
     defs += `<linearGradient id="${uid}-${id}" gradientUnits="userSpaceOnUse" x1="${f(12 - dx)}" y1="${f(12 - dy)}" x2="${f(12 + dx)}" y2="${f(12 + dy)}"><stop stop-color="${a}"${oa < 1 ? ` stop-opacity="${oa}"` : ''}/><stop offset="1" stop-color="${b}"${ob < 1 ? ` stop-opacity="${ob}"` : ''}/></linearGradient>`;
@@ -144,6 +155,12 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   const grad = o.gradient && HEX.test(o.gradient.from) && HEX.test(o.gradient.to) ? lin('user', o.gradient.from, o.gradient.to, o.gradient.angle) : null;
   const main = grad ?? c1;
   const solidOpen = !q.b; // stroke-only glyphs need extra weight in solid styles
+  /** Closed parts, with each one that moves by itself drawn on its own: its shine, its shade and its edge go along. */
+  const each = (k: 'b' | 's', draw: (d: string, id: string, tag: (m: string) => string, alone: boolean) => void) => {
+    const d = q[k]!, l = splitSubs(d), of = rings(l), named = l.map((x, i) => ((q as Fitted).from?.get(x) ?? fromJoined(q, `${k}${i}`))), runs: [string, string][] = [];
+    if (movers.size) l.forEach((x, i) => { if (of[i] !== i) return; const n = movers.has(named[i]) ? named[i] : '', whole = x + l.filter((_, j) => j !== i && of[j] === i).join(''), last = runs[runs.length - 1]; if (last && last[0] === n) last[1] += whole; else runs.push([n, whole]); });
+    if (!runs.some(([n]) => n)) return draw(d, '', (m) => m, true); runs.forEach(([n, x], i) => draw(x, i ? `-${i}` : '', (m) => (n && m ? `<g data-part="${n}">${m}</g>` : m), runs.length === 1));
+  };
   const fit: Fitted = 'from' in q ? (q as Fitted) : layered(q), lb = fit.lb ?? q.b, ls = fit.ls ?? q.s, from = new Map(fit.from);
   if (style === 'line' || style === 'outline' || style === 'outline-duo') {
     const second = style === 'outline-duo' ? (safeColor(o.color2, HEX.test(c1) ? light(c1, .5) : c1)) : main;
@@ -178,7 +195,10 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       else {
         add('Main-Shape', 'body', P(a.b, ink('Main-Shape', duo ? two : main), low));
         add('Secondary-Shape', 'secondary', a.s && P(a.s, ink('Secondary-Shape', main)));
-        if (duo) add('Details', 'detail', q.s ? a.d && P(a.d, ink('Details', main)) : (q.d || q.f) && (q.d ? S(q.d, ink('Details', main), sw * 1.15) : '') + (q.f ? P(q.f, ink('Details', main)) : ''));
+        const marksOf = (k: 'd' | 'f') => { const l = splitSubs(q[k] ?? ''), of = k === 'f' ? rings(l) : l.map((_, i) => i); return l.map((x, i) => (of[i] === i ? x + l.filter((_, j) => j !== i && of[j] === i).join('') : '')); }, own = { d: marksOf('d'), f: marksOf('f') };
+        const free = duo && q.s ? [...movers].filter((n) => /^[df]/.test(n) && own[n[0] as 'd'][+n.slice(1)]) : [], cut = (d?: string, m?: string) => solids({ ...q, d: d || undefined, f: m || undefined, from: new Map() } as Fitted, sw, GAP * .72, 'top').d;
+        if (free.length) { const left = (k: 'd' | 'f') => own[k].filter((_, i) => !free.includes(`${k}${i}`)).join(''), rest = cut(left('d'), left('f')); add('Details', 'detail', rest && P(rest, ink('Details', main)), ...free.map((n) => { const x = own[n[0] as 'd'][+n.slice(1)], d = n[0] === 'd' ? cut(x) : cut(undefined, x); return d && `<g data-part="${n}">${P(d, ink('Details', main))}</g>`; })); }
+        else if (duo) add('Details', 'detail', q.s ? a.d && P(a.d, ink('Details', main)) : (q.d || q.f) && (q.d ? S(q.d, ink('Details', main), sw * 1.15) : '') + (q.f ? P(q.f, ink('Details', main)) : ''));
         add('Accent', 'detail', a.o && S(a.o, ink('Accent', main), weight(q, sw)));
       }
     }
@@ -197,22 +217,25 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     if (q.b) add('Accent', 'detail', q.o && S(q.o, ink('Accent', main)));
     add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
   } else if (style === 'pixel') {
-    const n = o.pixels ?? 24, grid = (x: Shape) => pixelGrid(x.k ? boxed(x, !!glyph.base) : x, n), cells = grid(q), two = safeColor(o.color2, c1), low = two === c1;
+    const n = o.pixels ?? 24, Q = q.k ? boxed(q, !!glyph.base) : q, grid = (x: Shape) => pixelGrid(x, n), cells = grid(Q), two = safeColor(o.color2, c1), low = two === c1;
     const crisp = ' shape-rendering="crispEdges"', body = (c: Uint8Array) => gridPath(c, n, [2]), sec = (c: Uint8Array) => gridPath(c, n, [3]), marks = (c: Uint8Array) => gridPath(c, n, [1, 4]);
     // A part that moves takes its own cells along: those that look different when it is left out.
-    const loose: [string, Uint8Array][] = [], still = cells.slice(); for (const at of q.k ? [] : new Set((o.motion?.tracks ?? []).map((t) => t.part))) { const m = /^([bsdofg])(\d+)$/.exec(at); if (!m) continue; const k = m[1] as 'b', l = splitSubs(q[k] ?? ''); if (!l[+m[2]]) continue; const without = grid({ ...q, [k]: l.filter((_, i) => i !== +m[2]).join('') || undefined }), own = new Uint8Array(cells.length); cells.forEach((v, i) => { if (v && still[i] === v && without[i] !== v) { own[i] = v; still[i] = without[i]; } }); loose.push([at, own]); }
+    const loose: [string, Uint8Array][] = [], still = cells.slice(); for (const at of new Set((o.motion?.tracks ?? []).map((t) => t.part))) { const now = toJoined(q, at), m = SOLO.test(at) && [now[0], now.slice(1)]; if (!m || (q.m && /[og]/.test(m[0]))) continue; const k = ROLE[m[0] as 'b'], l = splitSubs(Q[k] ?? ''); if (!l[+m[1]]) continue; const without = grid({ ...Q, [k]: l.filter((_, i) => i !== +m[1]).join('') || undefined }), own = new Uint8Array(cells.length); cells.forEach((v, i) => { if (v && still[i] === v && without[i] !== v) { own[i] = v; /* What lies under a tinted cell would show through it, so it stays open there. */ still[i] = v === 1 || v === 4 ? without[i] : 0; } }); loose.push([at, own]); }
+    // A line that draws itself is laid down pixel by pixel, in the order the pen travels.
+    const drawn = new Set((o.motion?.tracks ?? []).filter((t) => t.prop === 'draw').map((t) => t.part)), penned = (d: string, path: string, name: string) => { const s = P(d, ink(name, main), crisp), line = splitSubs(path).map((x) => flatten(x).flatMap((l) => l.pts)).filter((l) => l.length > 1); if (!line.length) return s; const steps = Array.from({ length: PEN }, () => ''); for (const [, x, y, w, h] of d.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)h-[\d.]+Z/g)) for (let i = 0; i < +w / (24 / n) - .01; i++) { const u = 24 / n, X = +x + i * u, cx = X + u / 2, cy = +y + +h / 2; let best = 1e9, at = 0; for (const l of line) { const run = [0]; for (let k = 1; k < l.length; k++) run.push(run[k - 1] + Math.hypot(l[k][0] - l[k - 1][0], l[k][1] - l[k - 1][1])); l.forEach((p, k) => { const e = Math.hypot(p[0] - cx, p[1] - cy); if (e < best) { best = e; at = run[k] / (run[run.length - 1] || 1); } }); } steps[Math.min(PEN - 1, Math.floor(at * PEN))] += `M${f(X)} ${y}h${f(u)}v${h}h-${f(u)}Z`; } return steps.map((x, i) => (x ? P(x, ink(name, main), crisp).replace('data-ink=""', `data-ink="${i}"`) : '')).join(''); };
     const paintCells = (c: Uint8Array) => { const a = body(c), b = sec(c), d = marks(c); return (a ? P(a, ink('Body-Pixels', two), crisp + (low ? ' opacity=".22"' : '')) : '') + (b ? P(b, ink('Secondary-Pixels', two), crisp + (low ? ' opacity=".5"' : '')) : '') + (d ? P(d, ink('Ink-Pixels', main), crisp) : ''); };
     add('Body-Pixels', 'body', body(still) && P(body(still), ink('Body-Pixels', two), crisp + (low ? ' opacity=".22"' : '')));
     add('Secondary-Pixels', 'secondary', sec(still) && P(sec(still), ink('Secondary-Pixels', two), crisp + (low ? ' opacity=".5"' : '')));
-    add('Ink-Pixels', 'detail', marks(still) && P(marks(still), ink('Ink-Pixels', main), crisp));
-    for (const [at, c] of loose) { const m = paintCells(c); if (m) add('Moving-Pixels', 'detail', `<g data-part="${at}">${m}</g>`); }
-    const badge = gridPath(cells, n, [5]); if (badge) add('Accent', 'detail', `<g data-part="*">${P(badge, ink('Accent', main), crisp)}</g>`);
+    add('Ink-Pixels', 'detail', marks(still) && (drawn.has('all') ? penned(marks(still), (Q.o ?? '') + (Q.d ?? ''), 'Ink-Pixels') : P(marks(still), ink('Ink-Pixels', main), crisp)));
+    for (const [at, c] of loose) { const m = drawn.has(at) && marks(c) ? penned(marks(c), splitSubs(Q[ROLE[toJoined(q, at)[0] as 'b']] ?? '')[+toJoined(q, at).slice(1)] ?? '', 'Ink-Pixels') : paintCells(c); if (m) add('Moving-Pixels', 'detail', `<g data-part="${at}">${m}</g>`); }
+    const badge = gridPath(cells, n, [5]); if (badge) add('Accent', 'detail', `<g data-part="*">${q.m && [...drawn].some((x) => x[0] === 'o') ? penned(badge, q.o ?? '', 'Accent') : P(badge, ink('Accent', main), crisp)}</g>`);
   } else if (style === 'halftone') {
     const two = safeColor(o.color2, c1), dots = halftone(q, 2.5 - (o.density ?? .5) * 1.7, o.contrast ?? .5);
     // The screen stops short of every detail. The space is cut out of the area the dots may fill.
     const near = q.b && (q.d || q.f) ? joined(inked(q.d, sw * 2.6), grow(region(q.f), .6)) : [], open = (d: string) => (near.length ? outlineOf(minus(region(d), near)) : d);
-    add('Main-Dots', 'body', dots.b && P(dots.b, ink('Main-Dots', main), clip('dots', open(q.b!))));
-    add('Secondary-Dots', 'secondary', dots.s && P(dots.s, ink('Secondary-Dots', two), clip('dots-2', open(q.s!))));
+    const of = (all: string, d: string, alone: boolean) => { if (alone) return all; const p = flatten(d); return splitSubs(all).filter((x) => { const [cx, cy] = flatten(x)[0].pts.reduce((a, v, _, l) => [a[0] + v[0] / l.length, a[1] + v[1] / l.length], [0, 0]); return inside(p, cx, cy); }).join(''); };
+    if (dots.b) each('b', (d, i, tag, alone) => { const x = of(dots.b, d, alone); add('Main-Dots', 'body', x && tag(P(x, ink('Main-Dots', main), clip(`dots${i}`, open(d))))); });
+    if (dots.s) each('s', (d, i, tag, alone) => { const x = of(dots.s, d, alone); add('Secondary-Dots', 'secondary', x && tag(P(x, ink('Secondary-Dots', two), clip(`dots2${i}`, open(d))))); });
     add('Contour', 'body', q.b && S(lb!, ink('Contour', main), sw * .8), q.s && S(ls!, ink('Contour', main), sw * .8));
     add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', main), sw * 1.2) : '') + (q.f ? P(q.f, ink('Details', main)) : ''), ''), q.o && S(q.o, ink('Accent', main), q.b ? sw * 1.2 : sw * 1.6));
     if (!q.b) {
@@ -269,27 +292,30 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Main-Shape', 'body', S(q.o!, ink('Main-Shape', tube), W), q.g && bead(q.g));
       add('Internal-Reflection', 'body', `<g transform="translate(-.35 -.55)">${S(q.o!, ink('Internal-Reflection', lit), W * .15)}</g>`);
     } else {
-      const nested = !!q.s && !q.x && contains(q), hasS = !!q.s && !nested, m = '';
+      const nested = !!q.s && !q.x && contains(q), hasS = !!q.s && !nested;
       const loose = () => add('Accent', 'detail', q.o && rod(q.o, sw * 1.45), q.g && bead(q.g));
-      add('Controlled-Shadow', 'body', G(`<g transform="translate(0 .55)" opacity=".22">${F(q.b!, ink('Controlled-Shadow', deep), .8)}</g>`, m));
+      each('b', (d, _, tag) => add('Controlled-Shadow', 'body', tag(`<g transform="translate(0 .55)" opacity=".22">${F(d, ink('Controlled-Shadow', deep), .8)}</g>`)));
       loose();
-      const c = clip('body', q.b!);
-      add('Main-Shape', 'body', G(P(q.b!, '#ffffff', ' opacity=".55"') + F(q.b!, ink('Main-Shape', pane), .8), m));
       // One reflection, cut by the silhouette, and a deeper lower edge where thick glass gathers colour.
-      add('Glass-Surface', 'body', G(`<g${c}>${S(q.b!, ink('Glass-Surface', lin('depth', dark(c1, .2), dark(c1, .2), 60, .01, .42)), 1.8)}</g>`, m));
-      add('Internal-Reflection', 'body', G(`<g${c}><path d="M-6-6H30V5.500C21 6 12 9 8 14.500 5 18.500 0 20-6 20Z" fill="${ink('Internal-Reflection', sheen)}" data-ink=""/></g>`, m));
-      add('Edge-Highlight', 'body', G(`<g${c}>${S(q.b!, ink('Edge-Highlight', rim), 1.3)}</g>`, m));
-      if (nested) add('Secondary-Shape', 'secondary', G(F(q.s!, ink('Secondary-Shape', lin('inset', '#ffffff', light(c1, .82), 60)), .4), m));
+      const depth = ink('Glass-Surface', lin('depth', dark(c1, .2), dark(c1, .2), 60, .01, .42)), light1 = ink('Internal-Reflection', sheen);
+      each('b', (d, i, tag) => {
+        const c = clip(`body${i}`, d);
+        add('Main-Shape', 'body', tag(P(d, '#ffffff', ' opacity=".55"') + F(d, ink('Main-Shape', pane), .8)));
+        add('Glass-Surface', 'body', tag(`<g${c}>${S(d, depth, 1.8)}</g>`));
+        add('Internal-Reflection', 'body', tag(`<g${c}><path d="M-6-6H30V5.500C21 6 12 9 8 14.500 5 18.500 0 20-6 20Z" fill="${light1}" data-ink=""/></g>`));
+        add('Edge-Highlight', 'body', tag(`<g${c}>${S(d, ink('Edge-Highlight', rim), 1.3)}</g>`));
+      });
+      if (nested) { const inset = ink('Secondary-Shape', lin('inset', '#ffffff', light(c1, .82), 60)); each('s', (d, _, tag) => add('Secondary-Shape', 'secondary', tag(F(d, inset, .4)))); }
       if (hasS) {
         // The second part is a frosted pane, so the part behind it shows through softened.
-        const cs = clip('front', q.s!), frost = lin('frosted', light(c1, .72), light(c1, .4), 60, .86, .84);
-        add('Secondary-Shape', 'secondary', G(`<g transform="translate(0 .6)" opacity=".25">${P(q.s!, deep)}</g><g${cs}><path d="${q.s}" fill="#fff" fill-rule="evenodd" data-ink=""/><g${blur('frost', o.blur ?? 1.1)}>${F(q.b!, c1, .8)}</g><path d="${q.s}" fill="${ink('Secondary-Shape', frost)}" fill-rule="evenodd" data-ink=""/>${S(q.s!, '#ffffff', 1.1, ' opacity=".85"')}</g>`, m));
+        const frost = lin('frosted', light(c1, .72), light(c1, .4), 60, .86, .84), soft = blur('frost', o.blur ?? 1.1);
+        each('s', (d, i, tag) => { const cs = clip(`front${i}`, d); add('Secondary-Shape', 'secondary', tag(`<g transform="translate(0 .6)" opacity=".25">${P(d, deep)}</g><g${cs}><path d="${d}" fill="#fff" fill-rule="evenodd" data-ink=""/><g${soft}>${F(q.b!, c1, .8)}</g><path d="${d}" fill="${ink('Secondary-Shape', frost)}" fill-rule="evenodd" data-ink=""/>${S(d, '#ffffff', 1.1, ' opacity=".85"')}</g>`)); });
       }
       const pale = q.s ? flatten(q.s) : null, onPale = (x: string) => { if (!pale) return false; const p = flatten(x).flatMap((k) => k.pts); return inside(pale, p.reduce((a, v) => a + v[0], 0) / p.length, p.reduce((a, v) => a + v[1], 0) / p.length); };
       // Marks over a pale pane turn dark, marks over the tinted body stay white with a thin shade that keeps them readable.
       const paint = (d: string | undefined, draw: (d: string, col: string, w?: number, x?: string) => string) => { if (!d) return ''; if (q.x && q.s) return draw(d, ink('Details', deep)); const l = splitSubs(d), a = l.filter((x) => !onPale(x)).join(''), b = l.filter(onPale).join(''); return (a && `<g transform="translate(0 .45)" opacity=".4">${draw(a, deep)}</g>` + draw(a, ink('Details', '#ffffff'))) + (b && draw(b, ink('Details', deep))); };
       const marks = paint(q.d, S) + paint(q.f, (d, col) => P(d, col));
-      add('Details', 'detail', marks && G(q.x ? marks : `<g${clip('marks', q.b!, q.s ? `<path d="${q.s}"/>` : '')}>${marks}</g>`, m));
+      add('Details', 'detail', marks && (q.x ? marks : `<g${clip('marks', q.b!, q.s ? `<path d="${q.s}"/>` : '')}>${marks}</g>`));
     }
   } else if (style === 'soft') {
     const base = light(c1, .22), body = grad ?? lin('main', light(c1, .5), base, 60), deep = dark(c1, .42), sec = lin('sec', light(c2, .78), light(c2, .42), 60);
@@ -300,12 +326,13 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Inner-Glow', 'secondary', `<g transform="translate(-.3 -.45)">${S(q.o!, ink('Inner-Glow', '#ffffff'), sw * .5, ' opacity=".5"')}</g>`);
       add('Marks', 'detail', q.g && P(q.g, ink('Marks', body)));
     } else {
-      add('Shadow', 'body', G(`<g transform="translate(0 1)" opacity=".26"${sh}>${F(fit.sh ?? q.b!, ink('Shadow', c1), 0)}</g>`, ''));
+      each('b', (d, _, tag, alone) => add('Shadow', 'body', tag(`<g transform="translate(0 1)" opacity=".26"${sh}>${F((alone && fit.sh) || d, ink('Shadow', c1), 0)}</g>`)));
       add('Accent', 'detail', q.o && S(q.o, ink('Accent', light(c1, .1)), sw * 1.3), q.g && P(q.g, ink('Accent', light(c1, .1))));
-      add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', body), .8), ''));
-      const c = clip('in', q.b!);
-      add('Inner-Glow', 'body', G(`<g${c}><g${inn}><g transform="translate(-.7 -1)">${S(q.b!, dark(c1, .15), 1.5, ' opacity=".5"')}</g><g transform="translate(.8 1)">${S(q.b!, ink('Inner-Glow', '#ffffff'), 1.5, ' opacity=".8"')}</g></g></g>`, ''));
-      add('Secondary-Shape', 'secondary', q.s && G(`<g transform="translate(0 .7)" opacity=".4"${blur('sdrop', .6)}>${F(q.s, c1, 0)}</g>${F(q.s, ink('Secondary-Shape', sec), .5)}`, ''));
+      each('b', (d, i, tag) => {
+        add('Main-Shape', 'body', tag(F(d, ink('Main-Shape', body), .8)));
+        add('Inner-Glow', 'body', tag(`<g${clip(`in${i}`, d)}><g${inn}><g transform="translate(-.7 -1)">${S(d, dark(c1, .15), 1.5, ' opacity=".5"')}</g><g transform="translate(.8 1)">${S(d, ink('Inner-Glow', '#ffffff'), 1.5, ' opacity=".8"')}</g></g></g>`));
+      });
+      if (q.s) { const drop = blur('sdrop', .6); each('s', (d, _, tag) => add('Secondary-Shape', 'secondary', tag(`<g transform="translate(0 .7)" opacity=".4"${drop}>${F(d, c1, 0)}</g>${F(d, ink('Secondary-Shape', sec), .5)}`))); }
       add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', deep)) : '') + (q.f ? P(q.f, ink('Details', deep)) : ''), ''));
     }
   } else if (style === '3d') {
@@ -319,15 +346,16 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Face', 'body', shift(S(q.o!, ink('Face', face), sw * 1.8) + (q.g ? P(q.g, face) : '')));
       add('Edge-Light', 'secondary', shift(`<g transform="translate(-.45 -.45)">${S(q.o!, ink('Edge-Light', '#ffffff'), sw * .35, ' opacity=".65"')}</g>`));
     } else {
-      const m = ''; const accent = q.o || q.g ? shift(ex(() => (q.o ? S(q.o, side, sw * 1.35) : '') + (q.g ? P(q.g, side) : ''), .1, .15) + (q.o ? S(q.o, ink('Accent', face), sw * 1.35) : '') + (q.g ? P(q.g, face) : '')) : '';
+      const accent = q.o || q.g ? shift(ex(() => (q.o ? S(q.o, side, sw * 1.35) : '') + (q.g ? P(q.g, side) : ''), .1, .15) + (q.o ? S(q.o, ink('Accent', face), sw * 1.35) : '') + (q.g ? P(q.g, face) : '')) : '';
       add('Accent', 'detail', accent);
-      add('Extrusion', 'body', shift(ex(() => G(F(q.b!, ink('Extrusion', side), .8), m))));
-      add('Face', 'body', shift(G(F(q.b!, ink('Face', face), .8), m)));
-      const c = clip('edge', q.b!);
-      add('Edge-Light', 'body', shift(G(`<g${c}><g transform="translate(.35 .35)">${S(q.b!, ink('Edge-Light', '#ffffff'), .9, ' opacity=".6"')}</g></g>`, m)));
-      add('Secondary-Shape', 'secondary', q.s && shift(`<g transform="translate(-.2 -.3)">${G(Array.from({ length: 4 }, (_, i) => `<g transform="translate(${f((4 - i) * .14)} ${f((4 - i) * .21)})">${F(q.s!, side2, .6)}</g>`).join('') + F(q.s, ink('Secondary-Shape', sec), .6), m)}</g>`));
+      each('b', (d, _, tag) => add('Extrusion', 'body', shift(tag(ex(() => F(d, ink('Extrusion', side), .8))))));
+      each('b', (d, i, tag) => {
+        add('Face', 'body', shift(tag(F(d, ink('Face', face), .8))));
+        add('Edge-Light', 'body', shift(tag(`<g${clip(`edge${i}`, d)}><g transform="translate(.35 .35)">${S(d, ink('Edge-Light', '#ffffff'), .9, ' opacity=".6"')}</g></g>`)));
+      });
+      if (q.s) each('s', (d, _, tag) => add('Secondary-Shape', 'secondary', shift(`<g transform="translate(-.2 -.3)">${tag(Array.from({ length: 4 }, (_, i) => `<g transform="translate(${f((4 - i) * .14)} ${f((4 - i) * .21)})">${F(d, side2, .6)}</g>`).join('') + F(d, ink('Secondary-Shape', sec), .6))}</g>`)));
       const dc = q.x ? dark(c2, .6) : '#ffffff';
-      add('Details', 'detail', (q.d || q.f) && shift(`<g transform="translate(${q.s ? '-.2 -.3' : '0 0'})">${G((q.d ? `<g transform="translate(.25 .4)">${S(q.d, side, sw, ' opacity=".45"')}</g>` + S(q.d, ink('Details', dc)) : '') + (q.f ? P(q.f, ink('Details', dc)) : ''), m)}</g>`));
+      add('Details', 'detail', (q.d || q.f) && shift(`<g transform="translate(${q.s ? '-.2 -.3' : '0 0'})">${G((q.d ? `<g transform="translate(.25 .4)">${S(q.d, side, sw, ' opacity=".45"')}</g>` + S(q.d, ink('Details', dc)) : '') + (q.f ? P(q.f, ink('Details', dc)) : ''), '')}</g>`));
     }
   }
   for (const l of layers) l.name = layerName(glyph.id, l.name, !!glyph.base);
@@ -335,16 +363,34 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
 }
 export const partsOf = (layers: Layer[]) => new Set<Part>(layers.map((l) => l.part));
 
+/** Points along each piece of a drawing, to tell where a trimmed or widened path came from. */
+const traces = new WeakMap<Shape, { name: string; pts: [number, number][] }[]>();
+const traced = (q: Shape) => { let l = traces.get(q); if (!l) traces.set(q, l = (['h', 'j', 'f', 'g', 'o', 'd', 's', 'b'] as const).flatMap((k) => (q[ROLE[k]] && !(q.m && (k === 'o' || k === 'g')) ? splitSubs(q[ROLE[k]]!).map((d, i) => ({ name: `${k}${i}`, pts: along(d) })) : []))); return l; };
+const along = (d: string): [number, number][] => flatten(d, 8).flatMap(({ pts }) => pts.flatMap((p, i): [number, number][] => { if (!i) return [p as [number, number]]; const a = pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / .35)); return Array.from({ length: n }, (_, k): [number, number] => [a[0] + ((p[0] - a[0]) * (k + 1)) / n, a[1] + ((p[1] - a[1]) * (k + 1)) / n]); }));
+/** The authored piece a path follows most closely, or none when it follows no single one. */
+const origin = (q: Shape, d: string): string | undefined => {
+  const pts = along(d), few = pts.filter((_, i) => i % Math.ceil(pts.length / 24) === 0); if (!few.length) return undefined; let best = 1.15, name: string | undefined;
+  for (const t of traced(q)) { let sum = 0; for (const [x, y] of few) { let m = 1e9; for (const [u, v] of t.pts) { const e = (x - u) ** 2 + (y - v) ** 2; if (e < m) m = e; } sum += Math.sqrt(m); if (sum / few.length > best) break; } const mean = sum / few.length; if (mean < best - .02) { best = mean; name = t.name; } } return name;
+};
 /** Wraps the drawn pieces a motion aims at, so each can move alone. Returns the names of the pieces found. */
 function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<string>, glass: boolean, from: Map<string, string>): Layer[] {
-  const want = new Set(mo.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))); if (!want.size) return layers;
-  const map = new Map<string, string>(), own = new Map<string, string>(), status = q.k; if (status) for (const k of ['o', 'g'] as const) if (q[k]) splitSubs(q[k]!).forEach((x, i) => own.set(x, `${k}${i}`)); for (const k of ['g', 'f', 'o', 'd', 's', 'b'] as const) if (q[k] && !(status && (k === 'o' || k === 'g')) && !(glass && q.b && (k === 'b' || k === 's'))) splitSubs(q[k]!).forEach((x, i) => map.set(x, `${k}${i}`)); from.forEach((v, x) => splitSubs(x).forEach((y) => map.set(y, v)));
+  const want = new Set(mo.tracks.map((t) => t.part).filter((x) => SOLO.test(x))); if (!want.size) return layers;
+  const map = new Map<string, string>(), own = new Map<string, string>();
+  for (const k of ['j', 'h', 'g', 'f', 'o', 'd', 's', 'b'] as const) if (q[ROLE[k]] && !(glass && q.b && (k === 'b' || k === 's'))) splitSubs(q[ROLE[k]]!).forEach((x, i) => { const status = !!q.k && (k === 'o' || k === 'g'); if (status) own.set(x, `${k}${i}`); if (!status || !q.m) map.set(x, `${k}${i}`); });
+  from.forEach((v, x) => splitSubs(x).forEach((y) => map.set(y, fromKit(q, v))));
   // Cells are merged into one path per tone, so the grid says itself which of them belong to a moving part.
   layers = layers.map((l) => (/data-part/.test(l.markup) ? { ...l, markup: l.markup.replace(/<g data-part="([^"]+)">/g, (all, at: string) => { const n = at === '*' ? mo.tracks.map((t) => t.part).find((x) => /^[og]\d+$/.test(x)) : at; if (!n) return all; found.add(n); return `<g class="${uid}-${n}">`; }) } : l));
+  const wanted = (l: Map<string, string>, x: string) => { let n = l.get(x); if (n === undefined && l === map && !glass) map.set(x, n = origin(q, x) ?? ''); return n || undefined; };
   // A glass body and its reflections share one silhouette, so they only ever move together.
-  return layers.map((l) => (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: ((map) => l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; /* A ring and its holes stay one path, whatever part each came from. */ const of = /evenodd/.test(rest) ? rings(l2) : l2.map((_, i) => i), runs: [string, string][] = []; l2.forEach((x, i) => { if (of[i] !== i) return; const n = names[i]!, last = runs[runs.length - 1], whole = x + l2.filter((_, j) => j !== i && of[j] === i).join(''); if (last && last[0] === n) last[1] += whole; else runs.push([n, whole]); }); return runs.map(([n, x]) => { const p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }))(/data-status/.test(l.markup) ? own : map) }));
+  return layers.map((l) => { if ((/-Dots$/.test(l.name) && /clip-path/.test(l.markup)) || /-Pixels$/.test(l.name) || l.markup.includes(`class="${uid}-`) || (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup))) return l; const at = /data-status/.test(l.markup) ? own : map; return { ...l, markup: l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => {
+    const l2 = splitSubs(d), names = l2.map((x) => wanted(at, x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all;
+    // A ring and its holes stay one path, whatever part each came from.
+    const of = /evenodd/.test(rest) ? rings(l2) : l2.map((_, i) => i), runs: [string, string][] = []; l2.forEach((x, i) => { if (of[i] !== i) return; const n = names[i]!, last = runs[runs.length - 1], whole = x + l2.filter((_, j) => j !== i && of[j] === i).join(''); if (last && last[0] === n) last[1] += whole; else runs.push([n, whole]); });
+    return runs.map(([n, x]) => { const p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join('');
+  }) }; });
 }
-const dashed = (mk: string, v: number) => mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - v)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(v)}" stroke-opacity="${f(v)}"`);
+/** A line part way through being drawn, in real lengths, so every renderer shows the same frame. */
+const dashed = (mk: string, v: number) => { if (v === 1) return mk; mk = mk.replace(/ data-ink="(\d)"/g, (_, i) => (penAt(v, +i) ? '' : ' opacity="0"')); const ink = f(v > 1 ? Math.max(0, 2 - v) : v); return mk.replace(/<path d="([^"]+)"([^>]*?) pathLength="1"/g, (_, d: string, rest: string) => { const L = flatten(d).reduce((t, { pts }) => t + pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0), 0); return `<path d="${d}"${rest} stroke-dasharray="${f(L)} ${f(L * 2)}" stroke-dashoffset="${f((1 - v) * 1.02 * L)}"`; }).replace(/ data-ink=""/g, ` fill-opacity="${ink}" stroke-opacity="${ink}"`); };
 /** A short name for everything that changes how an icon is painted. */
 const lookOf = (o: RenderOptions): string => { let h = 5381; for (const c of JSON.stringify([o.style, o.color, o.color2, o.stroke, o.cap, o.join, o.shadow, o.blur, o.tone, o.density, o.contrast, o.pixels, o.gradient, o.layers, o.order])) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 /** Render a complete SVG document string. */
@@ -355,13 +401,13 @@ export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shap
   const edit = (n: string) => o.layers?.[n] ?? o.layers?.[roleOf(glyph.id, n)];
   const has = new Set<string>(partsOf(layers)), mo = o.motion ?? null; if (mo) layers = isolate(layers, clean(glyph.shape), mo, uid, has, o.style === 'glass', built.from);
   const live = mo ? resolveTracks(mo, has) : [], pose: Pose | null = mo && o.time !== undefined ? poseAt(mo, has, o.time) : null;
-  const css = mo && !pose ? motionCss(mo, has, uid, { trigger: o.trigger }) : '';
+  const css = mo && !pose ? motionCss(mo, has, uid, { trigger: o.trigger, steps: (o.style ?? 'line') === 'pixel' }) : '';
   const drawn = pose?.all?.draw;
   let body = layers.filter((l) => !edit(l.name)?.hidden).map((l) => {
     const op = edit(l.name)?.opacity;
     let mk = l.markup;
     if (drawn !== undefined) mk = dashed(mk, drawn);
-    if (pose) mk = mk.replace(new RegExp(`<g class="${uid}-([bsdofg]\\d+)">(<path[^>]*/>)</g>`, 'g'), (_, n: string, p: string) => `<g${poseAttrs(pose[n], originOf(live, n, mo!))}>${pose[n]?.draw !== undefined ? dashed(p, pose[n]!.draw!) : p}</g>`);
+    if (pose) mk = mk.replace(new RegExp(`(<g class="${uid}-([bsdofghj]\\d+)">)((?:<path[^>]*/>)+)`, 'g'), (all, at: string, n: string, p: string) => (pose[n]?.draw !== undefined ? at + dashed(p, pose[n]!.draw!) : all)).replace(new RegExp(`<g class="${uid}-([bsdofghj]\\d+)">`, 'g'), (_, n: string) => `<g${poseAttrs(pose[n], originOf(live, n, mo!))}>`);
     const inner = mo ? `<g class="${uid}-${l.part}"${pose ? poseAttrs(pose[l.part], originOf(live, l.part, mo)) : ''}>${mk}</g>` : mk;
     return `<g id="${uid}-${l.name}"${op !== undefined && op < 1 ? ` opacity="${f(op)}"` : ''}>${inner}</g>`;
   }).join('');

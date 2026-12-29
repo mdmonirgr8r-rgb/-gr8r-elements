@@ -9,6 +9,8 @@ export interface Motion {
   trigger: 'hover' | 'click' | 'load' | 'loop'; origin: [number, number]; tracks: Track[];
   /** Share of a continuous cycle spent still. Undefined means the motion plays once and never loops by itself. */ rest?: number;
   /** Whole-icon version for styles that merge or rasterise the pieces the tracks aim at. */ fallback?: Track[];
+  /** Length of one cycle when the motion runs by itself. A single play is kept shorter. */ calm?: number;
+  /** The moment the object strikes, clicks or lands, 0 to 1. The sound is placed on it. */ hit?: number; /** The moment a status answers, 0 to 1. */ accent?: number; /** Easing while the motion runs by itself. */ flow?: string;
 }
 const OUT = 'cubic-bezier(0.23,1,0.32,1)', IO = 'cubic-bezier(0.77,0,0.175,1)', SOFT = 'cubic-bezier(0.45,0,0.55,1)';
 export const EASINGS: Record<string, string> = { 'Smooth out': OUT, 'In and out': IO, 'Gentle wave': SOFT, 'Overshoot': 'cubic-bezier(0.34,1.56,0.64,1)', Linear: 'linear' };
@@ -25,9 +27,9 @@ export const MOTIONS: Motion[] = [
   m('nudge-up', 'Move up', 'Hover', 'A short lift.', 450, SOFT, [t('all', 'y', [0, 0], [.45, -2.4], [1, 0])]),
   m('nudge-down', 'Move down', 'Hover', 'A short drop, made for downloads.', 450, SOFT, [t('all', 'y', [0, 0], [.45, 2.4], [1, 0])]),
   m('pop', 'Pop', 'Scale', 'Compresses, then lands a touch larger.', 420, SOFT, [t('all', 'scale', [0, 1], [.25, .9], [.65, 1.08], [1, 1])]),
-  m('draw', 'Draw', 'Draw', 'Strokes trace themselves. Filled layers fade in.', 1100, IO, [t('all', 'draw', [0, 0], [1, 1])]),
+  m('draw', 'Draw', 'Draw', 'Strokes trace themselves. Filled layers fade in.', 900, IO, [t('all', 'draw', [0, 0], [1, 1])]),
   m('open', 'Open', 'Transform', 'The secondary part lifts, as folders and envelopes do.', 700, SOFT, [t('secondary', 'y', [0, 0], [.4, -1.8], [1, 0]), t('detail', 'y', [0, 0], [.4, -1.2], [1, 0]), t('body', 'scaleY', [0, 1], [.4, .96], [1, 1])], { origin: [12, 21] }),
-  m('pulse', 'Pulse', 'Pulse', 'Details breathe while the body holds.', 1100, SOFT, [t('secondary', 'scale', [0, 1], [.5, .84], [1, 1]), t('detail', 'opacity', [0, 1], [.5, .35], [1, 1]), t('body', 'scale', [0, 1], [.5, 1.04], [1, 1])]),
+  m('pulse', 'Pulse', 'Pulse', 'Details breathe while the body holds.', 900, SOFT, [t('secondary', 'scale', [0, 1], [.5, .84], [1, 1]), t('detail', 'opacity', [0, 1], [.5, .35], [1, 1]), t('body', 'scale', [0, 1], [.5, 1.04], [1, 1])]),
   m('wiggle', 'Wiggle', 'Hover', 'A small shake that asks for attention.', 550, SOFT, [t('all', 'rotate', [0, 0], [.2, -8], [.45, 7], [.7, -4], [1, 0])]),
   m('float', 'Float', 'Loop', 'Slow vertical drift for ambient use.', 2600, SOFT, [t('all', 'y', [0, 0], [.5, -1.6], [1, 0])], { loop: true, trigger: 'loop' }),
   m('blink', 'Blink', 'Hover', 'The inner part closes and reopens.', 420, SOFT, [t('secondary', 'scaleY', [0, 1], [.45, .08], [1, 1]), t('detail', 'opacity', [0, 1], [.45, .1], [1, 1])]),
@@ -44,6 +46,12 @@ export const MOTIONS: Motion[] = [
   m('press', 'Press', 'Click', 'Sinks under the pointer.', 260, SOFT, [t('all', 'scale', [0, 1], [.4, .88], [1, 1])], { trigger: 'click' }),
 ];
 export const MOTION_MAP = new Map(MOTIONS.map((x) => [x.id, x]));
+/** A line leaves through its own end (1 to 2) and is drawn again from its start (0 to 1). */
+export const AGAIN = (from = 0, to = 1, gone = .3): [number, number][] => [[0, 1], ...(from > .01 ? [[from, 1] as [number, number]] : []), [from + (to - from) * gone, 2], [from + (to - from) * gone + STEP, 0], [to, 1], ...(to < 1 ? [[1, 1] as [number, number]] : [])];
+/** Two keys this close are a cut: the first holds, then the second applies. */
+export const STEP = .001;
+/** How far along a line starts and ends for a draw value. */
+export const drawn = (v: number): [number, number] => (v > 1 ? [Math.min(1, v - 1), 1] : [0, Math.max(0, v)]);
 const DEFAULT: Record<Prop, number> = { x: 0, y: 0, rotate: 0, scale: 1, scaleX: 1, scaleY: 1, opacity: 1, draw: 1 };
 export const PARTS: Part[] = ['all', 'body', 'secondary', 'detail'];
 
@@ -66,7 +74,7 @@ function bez(e: string) {
 export function valueAt(keys: [number, number][], time: number, easing: string): number {
   if (time <= keys[0][0]) return keys[0][1];
   for (let i = 1; i < keys.length; i++) if (time <= keys[i][0]) {
-    const [a, va] = keys[i - 1], [b, vb] = keys[i];
+    const [a, va] = keys[i - 1], [b, vb] = keys[i]; if (b - a <= STEP * 1.5) return time < b ? va : vb;
     return va + (vb - va) * bez(easing)((time - a) / (b - a || 1));
   }
   return keys[keys.length - 1][1];
@@ -80,6 +88,7 @@ export function poseAt(mo: Motion, has: Set<string>, time: number): Pose {
   return p;
 }
 const r = (v: number) => String(Math.round(v * 1000) / 1000);
+const shown = (v: number) => (v > 1 ? Math.max(0, 2 - v) : v);
 const decl = (v: Partial<Record<Prop, number>>) => {
   const g = (k: Prop) => v[k] ?? DEFAULT[k], sx = g('scale') * g('scaleX'), sy = g('scale') * g('scaleY');
   const tf: string[] = [];
@@ -88,15 +97,20 @@ const decl = (v: Partial<Record<Prop, number>>) => {
   if ('scale' in v || 'scaleX' in v || 'scaleY' in v) tf.push(`scale(${r(sx)},${r(sy)})`);
   return [tf.length ? `transform:${tf.join(' ')}` : '', 'opacity' in v ? `opacity:${r(g('opacity'))}` : ''].filter(Boolean).join(';');
 };
+/** Pixels have no line to draw along, so they come in this many steps. */
+export const PEN = 8;
+export const penAt = (v: number, step: number) => { const [a, b] = drawn(v), at = (step + .5) / PEN; return at >= a && at <= b; };
 /** Emit real CSS keyframes. Selectors are prefixed with the SVG's uid so several icons can share a page. */
-export function motionCss(mo: Motion, has: Set<string>, uid: string, o: { trigger?: Motion['trigger']; host?: string } = {}): string {
+export function motionCss(mo: Motion, has: Set<string>, uid: string, o: { trigger?: Motion['trigger']; host?: string; steps?: boolean } = {}): string {
   const trig = o.trigger ?? mo.trigger, tracks = resolveTracks(mo, has), host = o.host ?? `#${uid}`;
   const shorthand = `${mo.duration}ms ${mo.easing} ${mo.delay}ms ${mo.loop || trig === 'loop' ? 'infinite' : '1'} ${mo.direction} both`;
+  // Pointer, keyboard focus and tap all play it, on the drawing itself or on the button or link around it.
+  const on = trig === 'hover' ? `:is(${host}:hover,${host}:focus-visible,:is(a,button,label,summary,[tabindex],[role=button]):is(:hover,:focus-visible)>${host})` : trig === 'click' ? `:is(${host}:active,:is(a,button,label,summary,[tabindex],[role=button]):active>${host})` : host;
   let css = '';
   for (const part of new Set<string>([...PARTS, ...tracks.map((k) => k.part)])) {
     const own = tracks.filter((k) => k.part === part);
     if (!own.length) continue;
-    const sel = `.${uid}-${part}`, when = trig === 'hover' ? `${host}:hover ${sel}` : trig === 'click' ? `${host}:active ${sel}` : `${host} ${sel}`;
+    const sel = `.${uid}-${part}`, when = `${on} ${sel}`;
     const plain = own.filter((k) => k.prop !== 'draw');
     if (plain.length) {
       const times = [...new Set(plain.flatMap((k) => k.keys.map((x) => x[0])))].sort((a, b) => a - b);
@@ -105,9 +119,11 @@ export function motionCss(mo: Motion, has: Set<string>, uid: string, o: { trigge
     }
     const draw = own.find((k) => k.prop === 'draw');
     if (draw) {
-      const k = part === 'all' ? '' : `${part}-`, f = (name: string, fn: (v: number) => string) => `@keyframes ${uid}-${k}${name}{${draw.keys.map(([time, v]) => `${r(time * 100)}%{${fn(v)}}`).join('')}}`;
-      css += f('draw', (v) => `stroke-dasharray:1 1;stroke-dashoffset:${r(1 - v)}`) + f('ink', (v) => `opacity:${r(v)}`);
+      const k = part === 'all' ? '' : `${part}-`, cut = (i: number) => i < draw.keys.length - 1 && draw.keys[i + 1][0] - draw.keys[i][0] <= STEP * 1.5, f = (name: string, fn: (v: number) => string) => `@keyframes ${uid}-${k}${name}{${draw.keys.map(([time, v], i) => `${r(time * 100)}%{${fn(v)}${cut(i) ? ';animation-timing-function:step-end' : ''}}`).join('')}}`;
+      // The gap is longer than the line, so no round end is left behind while the line is away.
+      css += f('draw', (v) => `stroke-dasharray:1 2;stroke-dashoffset:${r((1 - v) * 1.02)}`) + f('ink', (v) => `opacity:${r(shown(v))}`);
       css += `${when} [pathLength="1"]{animation:${uid}-${k}draw ${shorthand}}${when} [data-ink]{animation:${uid}-${k}ink ${shorthand}}`;
+      if (o.steps) for (let i = 0; i < PEN; i++) { let last = -1, keys = ''; for (let j = 0; j <= 50; j++) { const now = penAt(valueAt(draw.keys, j / 50, mo.easing), i) ? 1 : 0; if (now !== last || j === 50) keys += `${j * 2}%{opacity:${now}}`; last = now; } css += `@keyframes ${uid}-${k}pen${i}{${keys}}${when} [data-ink="${i}"]{animation:${uid}-${k}pen${i} ${shorthand.replace(mo.easing, 'step-end')}}`; }
     }
   }
   return css + `@media (prefers-reduced-motion:reduce){${host} *{animation:none!important}}`;

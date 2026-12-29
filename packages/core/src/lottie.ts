@@ -1,7 +1,7 @@
 import type { Glyph } from './types';
 import { rings, splitSubs, toCubics } from './path';
 import { HEX } from './color';
-import { originOf, resolveTracks, valueAt, type Motion, type Part, type Prop } from './motion';
+import { drawn, STEP, originOf, resolveTracks, valueAt, type Motion, type Part, type Prop } from './motion';
 import { layerName, type StyleId } from './render';
 const FR = 60;
 const rgba = (h: string) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4)).concat(1);
@@ -37,7 +37,9 @@ export function toLottie(g: Glyph, motion: Motion, o: { style: StyleId; color: s
     const arr = (v: number | number[]) => (Array.isArray(v) ? v : [v]);
     const n = arr(at(0)).length, dim = (v: number) => Array(n).fill(v);
     const seq = rev ? times.map((t) => 1 - t).reverse() : times;
-    const ks = seq.map((t, i) => ({ t: start + Math.round(t * end), s: arr(at(rev ? 1 - t : t)), ...(i < seq.length - 1 ? { o: { x: dim(bz[0]), y: dim(bz[1]) }, i: { x: dim(bz[2]), y: dim(bz[3]) } } : {}) }));
+    const ks = seq.map((t, i) => ({ t: start + Math.round(t * end), s: arr(at(rev ? 1 - t : t)), ...(i < seq.length - 1 && seq[i + 1] - t <= STEP * 1.5 ? { h: 1 } : i < seq.length - 1 ? { o: { x: dim(bz[0]), y: dim(bz[1]) }, i: { x: dim(bz[2]), y: dim(bz[3]) } } : {}) }));
+    // A cut takes at least one frame.
+    ks.forEach((x, i) => { if (i && x.t <= ks[i - 1].t) x.t = ks[i - 1].t + 1; });
     return { a: 1, k: ks };
   };
   const ks = (part: string, og = originOf(tracks, part, mo)) => ({
@@ -49,7 +51,7 @@ export function toLottie(g: Glyph, motion: Motion, o: { style: StyleId; color: s
   const cap = o.style === 'outline' ? 1 : 2, join = o.style === 'outline' ? 1 : 2, draw = (part: string) => tracks.some((t) => t.prop === 'draw' && (t.part === 'all' || t.part === part));
   const st = (col: string, w: number, op = 100) => ({ ty: 'st', c: { a: 0, k: rgba(col) }, o: { a: 0, k: op }, w: { a: 0, k: w }, lc: cap, lj: join, ml: 4 });
   const fl = (col: string, op = 100) => ({ ty: 'fl', c: { a: 0, k: rgba(col) }, o: { a: 0, k: op }, r: 2 });
-  const tm = (part: string) => ({ ty: 'tm', s: { a: 0, k: 0 }, e: prop(part, ['draw'], (v) => v('draw', 1) * 100), o: { a: 0, k: 0 }, m: 1 });
+  const tm = (part: string) => ({ ty: 'tm', s: prop(part, ['draw'], (v) => drawn(v('draw', 1))[0] * 100), e: prop(part, ['draw'], (v) => drawn(v('draw', 1))[1] * 100), o: { a: 0, k: 0 }, m: 1 });
   const layers: { nm: string; part: string; shapes: unknown[] }[] = [];
   /** Pieces that move alone get their own layer, so the player can animate them separately. */
   const push = (nm: string, part: Part, d: string | undefined, paint: unknown[], trim = false) => {

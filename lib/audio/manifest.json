@@ -1,531 +1,1527 @@
 {
  "hover": {
-  "glass-chime": 540,
-  "pixel-tick": 44,
-  "layered-tap": 190,
-  "line-tick": 70,
-  "object-spatial": 440,
-  "motion-swish": 190,
-  "soft-hover": 110,
-  "door": 510,
-  "door-chime": 800,
-  "doorbell": 1125,
-  "school-bell": 623,
-  "desk-bell": 745,
-  "latch": 127,
-  "drawer": 311,
-  "elevator": 695,
-  "shutter-door": 490,
-  "blinds": 212,
-  "cloth": 210,
-  "fridge": 340,
-  "washer": 340,
-  "toaster": 150,
-  "flush": 520,
-  "vacuum": 380,
-  "sweep": 300,
-  "steam": 330,
-  "candle": 280,
-  "bell": 1055,
-  "alarm": 326,
-  "siren": 370,
-  "warning": 525,
-  "error": 600,
-  "success": 725,
-  "question": 590,
-  "info": 495,
-  "beep": 85,
-  "reverse-beep": 285,
-  "geiger": 360,
-  "sonar": 630,
-  "fuse": 330,
-  "add": 465,
-  "remove": 465,
-  "close": 157,
-  "expand": 290,
-  "split": 430,
-  "undo": 300,
-  "redo": 300,
-  "refresh": 390,
-  "copy": 107,
-  "select": 315,
-  "search": 590,
-  "focus": 330,
-  "swap": 195,
-  "link": 132,
-  "share": 450,
-  "send": 265,
-  "pin": 118,
-  "login": 170,
-  "logout": 218,
-  "trash": 273,
-  "tap": 72,
-  "button": 101,
-  "pop": 60,
-  "snap": 65,
-  "blink": 118,
-  "hush": 230,
-  "mouse": 100,
-  "swipe": 140,
-  "swipe-back": 140,
-  "rise": 150,
-  "fall": 150,
-  "fast": 155,
-  "skip": 137,
-  "folder": 167,
-  "paper": 180,
-  "page": 220,
-  "book": 240,
-  "binder": 151,
-  "clip": 124,
-  "staple": 95,
-  "stamp": 151,
-  "shred": 340,
-  "print": 320,
-  "tear": 175,
-  "peel": 150,
-  "pen": 255,
-  "rub": 230,
-  "chalk": 210,
-  "tape": 225,
-  "mail": 465,
-  "mail-open": 210,
-  "message": 420,
-  "typing": 262,
-  "voice": 290,
-  "murmur": 320,
-  "phone": 397,
-  "hangup": 245,
-  "vibrate": 270,
-  "modem": 300,
-  "signal": 340,
-  "wifi-on": 670,
-  "wifi-off": 625,
-  "bt-on": 575,
-  "bt-off": 575,
-  "bt-pair": 645,
-  "connect": 550,
-  "disconnect": 425,
-  "radio": 225,
-  "static": 210,
-  "charge": 600,
-  "charged": 915,
-  "power-on": 250,
-  "power-off": 270,
-  "switch-on": 44,
-  "switch-off": 115,
-  "zap": 170,
-  "hum": 330,
-  "click-in": 74,
-  "jack": 105,
-  "download": 455,
-  "upload": 235,
-  "target": 380,
-  "glass": 540,
-  "keyboard": 175,
-  "data": 184,
-  "circuit": 169,
-  "server": 300,
-  "disk": 260,
-  "commit": 275,
-  "ai": 802,
-  "idea": 895,
-  "robot": 285,
-  "servo": 300,
-  "drone": 360,
-  "machine": 399,
-  "scan": 310,
-  "pixelate": 156,
-  "projector": 310,
-  "monitor": 300,
-  "hello": 235,
-  "chart": 303,
-  "plot": 305,
-  "helicopter": 430,
-  "coin": 450,
-  "cash": 174,
-  "payment": 715,
-  "crypto": 350,
-  "register": 755,
-  "vend": 383,
-  "cart": 190,
-  "bag": 218,
-  "tag": 85,
-  "gift": 675,
-  "piggy": 250,
-  "vault": 535,
-  "balance": 430,
-  "lock": 161,
-  "unlock": 121,
-  "keys": 229,
-  "shield": 515,
-  "cuffs": 247,
-  "handshake": 190,
-  "heartbeat": 340,
-  "breath": 580,
-  "pills": 218,
-  "syringe": 150,
-  "dental": 230,
-  "hearing": 280,
-  "applause": 352,
-  "giggle": 260,
-  "sigh": 330,
-  "gasp": 150,
-  "growl": 300,
-  "steps": 271,
-  "cane": 186,
-  "bones": 209,
-  "wave-hand": 200,
-  "velcro": 230,
-  "zipper": 210,
-  "mic-on": 150,
-  "mic-off": 144,
-  "record": 95,
-  "record-stop": 180,
-  "play": 140,
-  "pause": 192,
-  "stop": 120,
-  "shutter": 107,
-  "clapper": 341,
-  "note": 850,
-  "vinyl": 350,
-  "amp": 210,
-  "dial": 206,
-  "piano": 690,
-  "guitar": 648,
-  "drum": 288,
-  "fanfare": 510,
-  "tuning": 620,
-  "gong": 1470,
-  "sweep-tone": 510,
-  "atom": 770,
-  "gavel": 478,
-  "air": 330,
-  "wind": 450,
-  "leaf": 288,
-  "rain": 382,
-  "thunder": 600,
-  "drip": 280,
-  "splash": 260,
-  "sea": 520,
-  "wave": 480,
-  "river": 380,
-  "bubble": 287,
-  "fire": 380,
-  "ice": 383,
-  "sun": 859,
-  "night": 265,
-  "bird": 245,
-  "buzz": 330,
-  "flutter": 290,
-  "meow": 320,
-  "bark": 255,
-  "feather": 420,
-  "bloom": 920,
-  "stone": 117,
-  "rumble": 480,
-  "slime": 220,
-  "space": 800,
-  "meteor": 555,
-  "ufo": 420,
-  "moo": 520,
-  "oink": 255,
-  "baa": 430,
-  "cluck": 278,
-  "coins": 269,
-  "cup": 156,
-  "pour": 420,
-  "clink": 358,
-  "fizz": 345,
-  "crunch": 188,
-  "bite": 175,
-  "crack": 124,
-  "popcorn": 316,
-  "sizzle": 360,
-  "chopsticks": 100,
-  "engine": 400,
-  "bus": 430,
-  "train": 362,
-  "tram": 685,
-  "plane": 520,
-  "jet": 460,
-  "rocket": 520,
-  "horn": 430,
-  "horn-car": 230,
-  "bike": 477,
-  "scooter": 290,
-  "wheel": 290,
-  "tire": 265,
-  "cable": 321,
-  "globe": 360,
-  "gear": 366,
-  "ratchet": 254,
-  "hammer": 289,
-  "anvil": 650,
-  "metal": 315,
-  "wood": 123,
-  "wood-chop": 233,
-  "saw": 340,
-  "drill": 330,
-  "dig": 257,
-  "knife": 90,
-  "scissors": 228,
-  "tape-pull": 231,
-  "magnet": 233,
-  "paint": 320,
-  "brush": 240,
-  "spray": 355,
-  "plastic": 115,
-  "spring": 380,
-  "pump": 330,
-  "valve": 370,
-  "weld": 340,
-  "recycle": 735,
-  "burner": 370,
-  "fan": 382,
-  "comb": 198,
-  "blow": 330,
-  "tick": 270,
-  "stopwatch": 280,
-  "sand": 420,
-  "compass": 385,
-  "kick": 153,
-  "dribble": 431,
-  "racket": 135,
-  "punch": 248,
-  "whistle": 260,
-  "golf": 138,
-  "bowling": 372,
-  "bat": 204,
-  "game": 182,
-  "arcade": 230,
-  "level-up": 380,
-  "dice": 281,
-  "chess": 77,
-  "cards": 240,
-  "beads": 128,
-  "sword": 645,
-  "ghost": 780,
-  "potion": 630,
-  "gem": 675,
-  "magic": 698,
-  "chest": 820,
-  "bullseye": 177,
-  "party": 470,
-  "balloon": 170,
-  "carousel": 860,
-  "flag": 265,
-  "hall": 595
+  "glass-chime": [
+   545,
+   4
+  ],
+  "pixel-tick": [
+   49,
+   0
+  ],
+  "layered-tap": [
+   195,
+   0
+  ],
+  "line-tick": [
+   75,
+   0
+  ],
+  "object-spatial": [
+   445,
+   4
+  ],
+  "motion-swish": [
+   195,
+   68
+  ],
+  "soft-hover": [
+   115,
+   4
+  ],
+  "door": [
+   515,
+   44
+  ],
+  "door-chime": [
+   805,
+   4
+  ],
+  "doorbell": [
+   1130,
+   4
+  ],
+  "school-bell": [
+   628,
+   0
+  ],
+  "desk-bell": [
+   750,
+   4
+  ],
+  "latch": [
+   132,
+   56
+  ],
+  "drawer": [
+   316,
+   184
+  ],
+  "elevator": [
+   700,
+   4
+  ],
+  "shutter-door": [
+   495,
+   312
+  ],
+  "blinds": [
+   217,
+   0
+  ],
+  "cloth": [
+   215,
+   8
+  ],
+  "fridge": [
+   345,
+   72
+  ],
+  "washer": [
+   345,
+   32
+  ],
+  "toaster": [
+   155,
+   0
+  ],
+  "flush": [
+   525,
+   0
+  ],
+  "vacuum": [
+   385,
+   36
+  ],
+  "sweep": [
+   305,
+   32
+  ],
+  "steam": [
+   335,
+   20
+  ],
+  "candle": [
+   285,
+   0
+  ],
+  "bell": [
+   1060,
+   4
+  ],
+  "alarm": [
+   331,
+   0
+  ],
+  "siren": [
+   375,
+   52
+  ],
+  "warning": [
+   530,
+   4
+  ],
+  "error": [
+   605,
+   4
+  ],
+  "success": [
+   730,
+   4
+  ],
+  "question": [
+   595,
+   4
+  ],
+  "info": [
+   500,
+   0
+  ],
+  "beep": [
+   133,
+   4
+  ],
+  "reverse-beep": [
+   290,
+   4
+  ],
+  "geiger": [
+   365,
+   0
+  ],
+  "sonar": [
+   635,
+   4
+  ],
+  "fuse": [
+   335,
+   4
+  ],
+  "add": [
+   470,
+   4
+  ],
+  "remove": [
+   470,
+   4
+  ],
+  "close": [
+   162,
+   40
+  ],
+  "expand": [
+   295,
+   112
+  ],
+  "split": [
+   435,
+   72
+  ],
+  "undo": [
+   305,
+   8
+  ],
+  "redo": [
+   305,
+   8
+  ],
+  "refresh": [
+   395,
+   212
+  ],
+  "copy": [
+   133,
+   72
+  ],
+  "select": [
+   320,
+   0
+  ],
+  "search": [
+   595,
+   56
+  ],
+  "focus": [
+   335,
+   152
+  ],
+  "swap": [
+   200,
+   40
+  ],
+  "link": [
+   137,
+   60
+  ],
+  "share": [
+   455,
+   4
+  ],
+  "send": [
+   270,
+   132
+  ],
+  "pin": [
+   123,
+   28
+  ],
+  "login": [
+   175,
+   48
+  ],
+  "logout": [
+   223,
+   12
+  ],
+  "trash": [
+   435,
+   264
+  ],
+  "tap": [
+   133,
+   0
+  ],
+  "button": [
+   133,
+   0
+  ],
+  "pop": [
+   133,
+   0
+  ],
+  "snap": [
+   133,
+   0
+  ],
+  "blink": [
+   123,
+   0
+  ],
+  "hush": [
+   235,
+   72
+  ],
+  "mouse": [
+   133,
+   0
+  ],
+  "swipe": [
+   145,
+   56
+  ],
+  "swipe-back": [
+   145,
+   36
+  ],
+  "rise": [
+   155,
+   8
+  ],
+  "fall": [
+   155,
+   8
+  ],
+  "fast": [
+   160,
+   24
+  ],
+  "skip": [
+   142,
+   64
+  ],
+  "folder": [
+   172,
+   96
+  ],
+  "paper": [
+   185,
+   24
+  ],
+  "page": [
+   225,
+   72
+  ],
+  "book": [
+   245,
+   104
+  ],
+  "binder": [
+   156,
+   0
+  ],
+  "clip": [
+   129,
+   0
+  ],
+  "staple": [
+   133,
+   32
+  ],
+  "stamp": [
+   156,
+   0
+  ],
+  "shred": [
+   345,
+   36
+  ],
+  "print": [
+   325,
+   12
+  ],
+  "tear": [
+   180,
+   112
+  ],
+  "peel": [
+   155,
+   40
+  ],
+  "pen": [
+   260,
+   20
+  ],
+  "rub": [
+   235,
+   28
+  ],
+  "chalk": [
+   215,
+   0
+  ],
+  "tape": [
+   230,
+   192
+  ],
+  "mail": [
+   470,
+   92
+  ],
+  "mail-open": [
+   215,
+   40
+  ],
+  "message": [
+   425,
+   4
+  ],
+  "typing": [
+   267,
+   0
+  ],
+  "voice": [
+   295,
+   24
+  ],
+  "murmur": [
+   325,
+   28
+  ],
+  "phone": [
+   402,
+   0
+  ],
+  "hangup": [
+   250,
+   8
+  ],
+  "vibrate": [
+   275,
+   12
+  ],
+  "modem": [
+   305,
+   24
+  ],
+  "signal": [
+   345,
+   16
+  ],
+  "wifi-on": [
+   675,
+   4
+  ],
+  "wifi-off": [
+   630,
+   4
+  ],
+  "bt-on": [
+   580,
+   4
+  ],
+  "bt-off": [
+   580,
+   4
+  ],
+  "bt-pair": [
+   650,
+   4
+  ],
+  "connect": [
+   555,
+   36
+  ],
+  "disconnect": [
+   430,
+   4
+  ],
+  "radio": [
+   230,
+   116
+  ],
+  "static": [
+   215,
+   0
+  ],
+  "charge": [
+   605,
+   84
+  ],
+  "charged": [
+   920,
+   4
+  ],
+  "power-on": [
+   255,
+   84
+  ],
+  "power-off": [
+   275,
+   88
+  ],
+  "switch-on": [
+   133,
+   0
+  ],
+  "switch-off": [
+   120,
+   16
+  ],
+  "zap": [
+   175,
+   0
+  ],
+  "hum": [
+   335,
+   104
+  ],
+  "click-in": [
+   133,
+   40
+  ],
+  "jack": [
+   133,
+   36
+  ],
+  "download": [
+   460,
+   48
+  ],
+  "upload": [
+   240,
+   112
+  ],
+  "target": [
+   385,
+   12
+  ],
+  "glass": [
+   545,
+   0
+  ],
+  "keyboard": [
+   180,
+   0
+  ],
+  "data": [
+   189,
+   8
+  ],
+  "circuit": [
+   174,
+   8
+  ],
+  "server": [
+   305,
+   48
+  ],
+  "disk": [
+   265,
+   48
+  ],
+  "commit": [
+   280,
+   0
+  ],
+  "ai": [
+   807,
+   40
+  ],
+  "idea": [
+   900,
+   4
+  ],
+  "robot": [
+   290,
+   20
+  ],
+  "servo": [
+   305,
+   20
+  ],
+  "drone": [
+   365,
+   144
+  ],
+  "machine": [
+   404,
+   0
+  ],
+  "scan": [
+   315,
+   48
+  ],
+  "pixelate": [
+   161,
+   0
+  ],
+  "projector": [
+   315,
+   0
+  ],
+  "monitor": [
+   305,
+   20
+  ],
+  "hello": [
+   240,
+   28
+  ],
+  "chart": [
+   308,
+   68
+  ],
+  "plot": [
+   310,
+   0
+  ],
+  "helicopter": [
+   435,
+   0
+  ],
+  "coin": [
+   455,
+   4
+  ],
+  "cash": [
+   179,
+   104
+  ],
+  "payment": [
+   720,
+   4
+  ],
+  "crypto": [
+   355,
+   4
+  ],
+  "register": [
+   760,
+   108
+  ],
+  "vend": [
+   388,
+   232
+  ],
+  "cart": [
+   195,
+   44
+  ],
+  "bag": [
+   216,
+   20
+  ],
+  "tag": [
+   133,
+   0
+  ],
+  "gift": [
+   680,
+   124
+  ],
+  "piggy": [
+   255,
+   72
+  ],
+  "vault": [
+   540,
+   176
+  ],
+  "balance": [
+   435,
+   0
+  ],
+  "lock": [
+   166,
+   64
+  ],
+  "unlock": [
+   126,
+   0
+  ],
+  "keys": [
+   234,
+   0
+  ],
+  "shield": [
+   520,
+   4
+  ],
+  "cuffs": [
+   252,
+   132
+  ],
+  "handshake": [
+   195,
+   8
+  ],
+  "heartbeat": [
+   345,
+   0
+  ],
+  "breath": [
+   585,
+   72
+  ],
+  "pills": [
+   206,
+   60
+  ],
+  "syringe": [
+   155,
+   0
+  ],
+  "dental": [
+   235,
+   64
+  ],
+  "hearing": [
+   285,
+   76
+  ],
+  "applause": [
+   361,
+   8
+  ],
+  "giggle": [
+   265,
+   16
+  ],
+  "sigh": [
+   335,
+   92
+  ],
+  "gasp": [
+   155,
+   80
+  ],
+  "growl": [
+   305,
+   80
+  ],
+  "steps": [
+   276,
+   0
+  ],
+  "cane": [
+   191,
+   0
+  ],
+  "bones": [
+   214,
+   0
+  ],
+  "wave-hand": [
+   205,
+   28
+  ],
+  "velcro": [
+   235,
+   48
+  ],
+  "zipper": [
+   215,
+   60
+  ],
+  "mic-on": [
+   155,
+   84
+  ],
+  "mic-off": [
+   149,
+   24
+  ],
+  "record": [
+   133,
+   24
+  ],
+  "record-stop": [
+   185,
+   20
+  ],
+  "play": [
+   145,
+   60
+  ],
+  "pause": [
+   197,
+   0
+  ],
+  "stop": [
+   125,
+   0
+  ],
+  "shutter": [
+   133,
+   64
+  ],
+  "clapper": [
+   346,
+   0
+  ],
+  "note": [
+   855,
+   4
+  ],
+  "vinyl": [
+   339,
+   96
+  ],
+  "amp": [
+   215,
+   4
+  ],
+  "dial": [
+   211,
+   88
+  ],
+  "piano": [
+   695,
+   8
+  ],
+  "guitar": [
+   653,
+   28
+  ],
+  "drum": [
+   293,
+   4
+  ],
+  "fanfare": [
+   515,
+   8
+  ],
+  "tuning": [
+   625,
+   4
+  ],
+  "gong": [
+   1195,
+   4
+  ],
+  "sweep-tone": [
+   515,
+   96
+  ],
+  "atom": [
+   775,
+   96
+  ],
+  "gavel": [
+   483,
+   0
+  ],
+  "air": [
+   335,
+   144
+  ],
+  "wind": [
+   455,
+   212
+  ],
+  "leaf": [
+   288,
+   88
+  ],
+  "rain": [
+   395,
+   120
+  ],
+  "thunder": [
+   605,
+   40
+  ],
+  "drip": [
+   285,
+   0
+  ],
+  "splash": [
+   265,
+   20
+  ],
+  "sea": [
+   525,
+   220
+  ],
+  "wave": [
+   485,
+   84
+  ],
+  "river": [
+   385,
+   36
+  ],
+  "bubble": [
+   292,
+   16
+  ],
+  "fire": [
+   385,
+   8
+  ],
+  "ice": [
+   386,
+   24
+  ],
+  "sun": [
+   864,
+   8
+  ],
+  "night": [
+   270,
+   4
+  ],
+  "bird": [
+   250,
+   20
+  ],
+  "buzz": [
+   335,
+   112
+  ],
+  "flutter": [
+   295,
+   20
+  ],
+  "meow": [
+   325,
+   48
+  ],
+  "bark": [
+   260,
+   0
+  ],
+  "feather": [
+   425,
+   64
+  ],
+  "bloom": [
+   925,
+   8
+  ],
+  "stone": [
+   122,
+   0
+  ],
+  "rumble": [
+   485,
+   144
+  ],
+  "slime": [
+   225,
+   24
+  ],
+  "space": [
+   805,
+   104
+  ],
+  "meteor": [
+   560,
+   284
+  ],
+  "ufo": [
+   425,
+   116
+  ],
+  "moo": [
+   525,
+   76
+  ],
+  "oink": [
+   260,
+   28
+  ],
+  "baa": [
+   435,
+   32
+  ],
+  "cluck": [
+   283,
+   112
+  ],
+  "coins": [
+   274,
+   0
+  ],
+  "cup": [
+   161,
+   0
+  ],
+  "pour": [
+   425,
+   76
+  ],
+  "clink": [
+   363,
+   4
+  ],
+  "fizz": [
+   350,
+   0
+  ],
+  "crunch": [
+   189,
+   0
+  ],
+  "bite": [
+   180,
+   0
+  ],
+  "crack": [
+   130,
+   0
+  ],
+  "popcorn": [
+   321,
+   60
+  ],
+  "sizzle": [
+   365,
+   32
+  ],
+  "chopsticks": [
+   133,
+   0
+  ],
+  "engine": [
+   405,
+   120
+  ],
+  "bus": [
+   435,
+   116
+  ],
+  "train": [
+   367,
+   0
+  ],
+  "tram": [
+   690,
+   4
+  ],
+  "plane": [
+   525,
+   140
+  ],
+  "jet": [
+   465,
+   168
+  ],
+  "rocket": [
+   525,
+   68
+  ],
+  "horn": [
+   435,
+   48
+  ],
+  "horn-car": [
+   235,
+   12
+  ],
+  "bike": [
+   482,
+   0
+  ],
+  "scooter": [
+   295,
+   60
+  ],
+  "wheel": [
+   295,
+   0
+  ],
+  "tire": [
+   270,
+   128
+  ],
+  "cable": [
+   326,
+   0
+  ],
+  "globe": [
+   365,
+   100
+  ],
+  "gear": [
+   371,
+   140
+  ],
+  "ratchet": [
+   259,
+   0
+  ],
+  "hammer": [
+   294,
+   0
+  ],
+  "anvil": [
+   655,
+   0
+  ],
+  "metal": [
+   320,
+   0
+  ],
+  "wood": [
+   128,
+   0
+  ],
+  "wood-chop": [
+   238,
+   80
+  ],
+  "saw": [
+   345,
+   36
+  ],
+  "drill": [
+   335,
+   32
+  ],
+  "dig": [
+   266,
+   0
+  ],
+  "knife": [
+   133,
+   0
+  ],
+  "scissors": [
+   233,
+   44
+  ],
+  "tape-pull": [
+   236,
+   72
+  ],
+  "magnet": [
+   238,
+   92
+  ],
+  "paint": [
+   325,
+   64
+  ],
+  "brush": [
+   245,
+   28
+  ],
+  "spray": [
+   360,
+   108
+  ],
+  "plastic": [
+   120,
+   0
+  ],
+  "spring": [
+   385,
+   0
+  ],
+  "pump": [
+   335,
+   120
+  ],
+  "valve": [
+   375,
+   24
+  ],
+  "weld": [
+   345,
+   48
+  ],
+  "recycle": [
+   740,
+   172
+  ],
+  "burner": [
+   375,
+   56
+  ],
+  "fan": [
+   387,
+   60
+  ],
+  "comb": [
+   203,
+   0
+  ],
+  "blow": [
+   335,
+   104
+  ],
+  "tick": [
+   275,
+   0
+  ],
+  "stopwatch": [
+   285,
+   0
+  ],
+  "sand": [
+   425,
+   44
+  ],
+  "compass": [
+   390,
+   0
+  ],
+  "kick": [
+   158,
+   0
+  ],
+  "dribble": [
+   436,
+   0
+  ],
+  "racket": [
+   140,
+   72
+  ],
+  "punch": [
+   253,
+   68
+  ],
+  "whistle": [
+   265,
+   12
+  ],
+  "golf": [
+   143,
+   88
+  ],
+  "bowling": [
+   378,
+   236
+  ],
+  "bat": [
+   209,
+   80
+  ],
+  "game": [
+   187,
+   0
+  ],
+  "arcade": [
+   235,
+   0
+  ],
+  "level-up": [
+   385,
+   4
+  ],
+  "dice": [
+   286,
+   0
+  ],
+  "chess": [
+   133,
+   0
+  ],
+  "cards": [
+   245,
+   92
+  ],
+  "beads": [
+   133,
+   52
+  ],
+  "sword": [
+   650,
+   40
+  ],
+  "ghost": [
+   785,
+   176
+  ],
+  "potion": [
+   635,
+   24
+  ],
+  "gem": [
+   680,
+   4
+  ],
+  "magic": [
+   703,
+   4
+  ],
+  "chest": [
+   825,
+   200
+  ],
+  "bullseye": [
+   182,
+   80
+  ],
+  "party": [
+   475,
+   0
+  ],
+  "balloon": [
+   175,
+   68
+  ],
+  "carousel": [
+   865,
+   4
+  ],
+  "flag": [
+   270,
+   32
+  ],
+  "hall": [
+   600,
+   0
+  ],
+  "xylophone": [
+   596,
+   4
+  ],
+  "maracas": [
+   315,
+   4
+  ],
+  "tambourine": [
+   405,
+   4
+  ],
+  "harmonica": [
+   545,
+   28
+  ],
+  "accordion": [
+   635,
+   72
+  ],
+  "violin": [
+   785,
+   60
+  ],
+  "ping-pong": [
+   376,
+   0
+  ],
+  "bow": [
+   325,
+   0
+  ],
+  "blender": [
+   525,
+   64
+  ],
+  "microwave": [
+   1150,
+   332
+  ],
+  "sewing": [
+   396,
+   8
+  ],
+  "jackhammer": [
+   431,
+   0
+  ]
  },
  "packs": {
   "soft": {
    "hover": [
     60,
-    182
+    187
    ],
    "click": [
-    332,
-    199
+    337,
+    204
    ],
    "select": [
-    621,
-    271
+    631,
+    276
    ],
    "deselect": [
-    982,
-    254
+    997,
+    259
    ],
    "copy": [
-    1326,
-    320
+    1346,
+    325
    ],
    "favorite": [
-    1736,
-    404
+    1761,
+    409
    ],
    "collection": [
-    2230,
-    318
+    2260,
+    323
    ],
    "animation": [
-    2638,
-    272
+    2673,
+    277
    ],
    "download": [
-    3000,
-    407
+    3040,
+    412
    ],
    "export": [
-    3497,
-    575
+    3542,
+    580
    ]
   },
   "minimal": {
    "hover": [
     60,
-    36
+    41
    ],
    "click": [
-    186,
-    42
+    191,
+    47
    ],
    "select": [
-    318,
-    103
+    328,
+    108
    ],
    "deselect": [
-    511,
-    97
+    526,
+    102
    ],
    "copy": [
-    698,
-    130
+    718,
+    135
    ],
    "favorite": [
-    918,
-    192
+    943,
+    197
    ],
    "collection": [
-    1200,
-    139
+    1230,
+    144
    ],
    "animation": [
-    1429,
-    150
+    1464,
+    155
    ],
    "download": [
-    1669,
-    206
+    1709,
+    211
    ],
    "export": [
-    1965,
-    330
+    2010,
+    335
    ]
   },
   "digital": {
    "hover": [
     60,
-    42
+    47
    ],
    "click": [
-    192,
-    49
+    197,
+    54
    ],
    "select": [
-    331,
-    111
+    341,
+    116
    ],
    "deselect": [
-    532,
-    104
+    547,
+    109
    ],
    "copy": [
-    726,
-    140
+    746,
+    145
    ],
    "favorite": [
-    956,
-    204
+    981,
+    209
    ],
    "collection": [
-    1250,
-    148
+    1280,
+    153
    ],
    "animation": [
-    1488,
-    150
+    1523,
+    155
    ],
    "download": [
-    1728,
-    217
+    1768,
+    222
    ],
    "export": [
-    2035,
-    345
+    2080,
+    350
    ]
   },
   "glass": {
    "hover": [
     60,
-    348
+    353
    ],
    "click": [
-    498,
-    381
+    503,
+    386
    ],
    "select": [
-    969,
-    469
+    979,
+    474
    ],
    "deselect": [
-    1528,
-    436
+    1543,
+    441
    ],
    "copy": [
-    2054,
-    550
+    2074,
+    555
    ],
    "favorite": [
-    2694,
-    666
+    2719,
+    671
    ],
    "collection": [
-    3450,
-    532
+    3480,
+    537
    ],
    "animation": [
-    4072,
-    438
+    4107,
+    443
    ],
    "download": [
-    4600,
-    653
+    4640,
+    658
    ],
    "export": [
-    5343,
-    885
+    5388,
+    890
    ]
   },
   "studio": {
    "hover": [
     60,
-    204
+    209
    ],
    "click": [
-    354,
-    223
+    359,
+    228
    ],
    "select": [
-    667,
-    297
+    677,
+    302
    ],
    "deselect": [
-    1054,
-    278
+    1069,
+    283
    ],
    "copy": [
-    1422,
-    350
+    1442,
+    355
    ],
    "favorite": [
-    1862,
-    438
+    1887,
+    443
    ],
    "collection": [
-    2390,
-    346
+    2420,
+    351
    ],
    "animation": [
-    2826,
-    294
+    2861,
+    299
    ],
    "download": [
-    3210,
-    439
+    3250,
+    444
    ],
    "export": [
-    3739,
-    615
+    3784,
+    620
    ]
   }
  }

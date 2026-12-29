@@ -121,7 +121,10 @@ export const solids = (q: Fitted, sw: number, gap: number, cutout: 'all' | 'top'
   const sheer = region(q.f), pips = q.f ? minus(solidOnly(sheer), sheer) : [];
   const name = (a: Region, d: string | undefined, k: string) => { const l = d ? splitSubs(d).map((x) => region(x)) : []; const own = l.map((x) => size(x)); return pieces(a).filter((p) => { const n = size(p), i = own.length === 1 ? 0 : l.findIndex((x) => size(both(p, grow(x, H))) > n * .5); return n > Math.min(1.6, Math.max(.55, (own[i] ?? 9) * .6)) || (n > .3 && size(both(p, pips)) > n * .8); }).map((p) => { const out = outlineOf(p), mine = l.map((x, i) => [size(both(p, grow(x, H))), i]).filter((x) => x[0] > .3); if (mine.length === 1) names.set(tidy(out), `${k}${mine[0][1]}`); return out; }).join(''); };
   // Details that lie on the lower part are drawn, those on the upper part are cut out of it.
-  const rest = cutout === 'top' && holes.length ? outlineOf(soften(minus(join(q.d ? inked(q.d, sw * 1.15) : [], region(q.f)), grow(top, .2)), .3)) : '';
+  const clear = (d: string | undefined, f?: string) => soften(minus(join(d ? inked(d, sw * 1.15) : [], region(f)), grow(top, .2)), .3);
+  // A line that belongs to the upper part and only just reaches past its edge leaves no stub behind.
+  const lines = q.d ? splitSubs(q.d) : [], upper = lines.filter((x) => { const i = inked(x, .2); return size(both(i, S0)) > size(i) * .5; }), stub = (x: string) => { const a = clear(x); return size(a) > size(inked(x, sw * 1.15)) * .45 ? a : []; };
+  const rest = cutout === 'top' && holes.length ? outlineOf(upper.length ? join(clear(lines.filter((x) => !upper.includes(x)).join(''), q.f), ...upper.map(stub)) : clear(q.d, q.f)) : '';
   return { b: name(B, q.b, 'b'), s: name(S, q.s, 's'), d: rest, o: free.join('') || undefined, from: names };
 });
 /** Which part of a plain shape takes the darker tone: whole pieces where there are several, else its right half. */
