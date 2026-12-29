@@ -12,7 +12,7 @@ import { F } from './f';
 import { G } from './g';
 import { FRAMES } from './frames';
 import { HOST_CLASS } from './hosts';
-import { MARKS, type Mark } from './marks';
+import { INNER, MARKS, type Mark } from './marks';
 
 const VERSION = '1.0.0';
 /** Wording, motion and sound of the first statuses. Their drawing comes from the shared symbols, like every other status. */
@@ -80,7 +80,7 @@ const marks = new Map(MARKS.map((m) => [m.id, m]));
 function compose(out: Glyph[], byId: Map<string, Glyph>) {
   const add = (g: Glyph) => { if (byId.has(g.id)) return; byId.set(g.id, g); out.push(g); };
   for (const g of out) byId.set(g.id, g);
-  for (const fr of FRAMES) { const [x, y, k] = fr.at, d0 = fr.shape[fr.free ? 'o' : 'd'] ? splitSubs(fr.shape[fr.free ? 'o' : 'd']!).length : 0, f0 = fr.shape[fr.free ? 'g' : 'f'] ? splitSubs(fr.shape[fr.free ? 'g' : 'f']!).length : 0, own = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const m of MARKS) {
+  for (const fr of FRAMES) { const [x, y, k] = fr.at, d0 = fr.shape[fr.free ? 'o' : 'd'] ? splitSubs(fr.shape[fr.free ? 'o' : 'd']!).length : 0, f0 = fr.shape[fr.free ? 'g' : 'f'] ? splitSubs(fr.shape[fr.free ? 'g' : 'f']!).length : 0, own = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const mark of MARKS) { const m = INNER[mark.id] ? { ...mark, d: undefined, move: INNER[mark.id][0], f: INNER[mark.id][1] } : mark;
     if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const q = smooth(fr.shape), D = fr.free ? 'o' : 'd', F = fr.free ? 'g' : 'f';
     const shape = (): Shape => ({ ...q, [D]: [q[D], m.d && place(m.d, x, y, k)].filter(Boolean).join('') || undefined, [F]: [q[F], m.f && place(m.f, x, y, k)].filter(Boolean).join('') || undefined }), tags = [...new Set([...m.tags.split(' '), ...m.topic.toLowerCase().split(' ').filter((w) => w.length > 2), ...own])];
     add(lazy({ id: `${fr.id}-${m.id}`, name: `${fr.name} ${title(m.id)}`, category: fr.category, tags, keywords: [...new Set([m.id, ...tags, ...m.place.toLowerCase().split(' '), ...kin, ...said(fr.say(m))])], description: `${fr.say(m)}.`, anim: aim(m, D, F, d0, f0), sound: m.sound, version: '2.0.0', kind: 'pair', frame: fr.id }, shape));
