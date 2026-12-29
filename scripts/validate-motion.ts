@@ -1,6 +1,6 @@
 /** Checks the animation of every icon and writes ICON_MOTION_VALIDATION.json. Run: npm run validate:motion */
 import { writeFileSync } from 'node:fs';
-import { ambient, buildLayers, GLYPHS, motionOf, renderIcon, validateSvg, type Prop } from '../packages/core/src/index';
+import { ambient, GLYPHS, motionOf, renderIcon, validateSvg, type Prop } from '../packages/core/src/index';
 const REST: Partial<Record<Prop, number>> = { opacity: 1, draw: 1, scale: 1, scaleX: 1, scaleY: 1, x: 0, y: 0, rotate: 0 }, problems: string[] = [], sets = new Set<string>(), use: Record<string, number> = {}; let loops = 0;
 const rest0 = (p: Prop, v: number) => REST[p] !== undefined && v !== REST[p];
 const icons = GLYPHS.map((g) => {

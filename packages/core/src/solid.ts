@@ -1,5 +1,5 @@
 import { Clipper64, ClipType, FillRule, PathType, type Path64, type Paths64 } from 'clipper2-ts';
-import { splitSubs, toCubics, type Pt } from './path';
+import { splitSubs, toCubics } from './path';
 /**
  * Real geometry for icon parts: offsets, unions and cuts on the drawing itself instead of masks laid over it.
  * Work happens on fine polygons (a ten-thousandth of a unit) and is turned back into lines and cubic curves, so what
@@ -122,7 +122,6 @@ const N = (v: number) => { const s = (v / U).toFixed(3).replace(/\.?0+$/, ''); r
 type V = [number, number];
 const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1]], add = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k], dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1], len = (a: V) => Math.hypot(a[0], a[1]), unit = (a: V): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
 const angle = (a: V, b: V) => Math.atan2(a[0] * b[1] - a[1] * b[0], dot(a, b));
-const spin = (a: V, by: number): V => [a[0] * Math.cos(by) - a[1] * Math.sin(by), a[0] * Math.sin(by) + a[1] * Math.cos(by)];
 /** Least squares cubic through a run of points with fixed end directions (Schneider). */
 function fit(p: V[], t0: V, t1: V, out: V[][], deep = 0): void {
   const n = p.length - 1, first = p[0], last = p[n], span = len(sub(last, first));

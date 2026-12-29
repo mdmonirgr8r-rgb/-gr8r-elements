@@ -11,7 +11,7 @@ The same numbers are used for every icon. "Free stroke" is a line that belongs t
 | Style | Id | Stroke | Fill and opacity | Colour | Corners and ends |
 | --- | --- | --- | --- | --- | --- |
 | Glass | `glass` | Details 1.5. Free strokes 3.15 | Tinted gradient body, one reflection, bright edge, shadow at 0.2 to 0.25 | The hue of the icon, light to full. Marks white or deep | As drawn, round ends |
-| Layered | `layered` | Details 1.5. Free strokes 3 | Shadow 0.26 to 0.3, plate, body, highlight 0.5 to 0.6 | The hue of the icon, a darker plate, a second hue for the second part | As drawn, round ends |
+| Layered | `layered` | Details 1.5. Free strokes 2.85 | Shadow 0.26 to 0.3, plate, body, highlight 0.5 to 0.6 | The hue of the icon, a darker plate, a second hue for the second part | As drawn, round ends |
 | Color | `color` | Details 1.6. Free strokes 3 | Flat fill, one shade plane at 0.16 | One colour per part. Free strokes use one hue in two strengths | As drawn, round ends |
 | Soft | `soft` | Details 1.7. Free strokes 3.7 | Matte fill with an inner glow, shadow 0.26 | The hue of the icon at half strength, details deep | As drawn, round ends |
 | 3D-inspired | `3d` | Details 1.6. Free strokes 2.9 | Lit face, solid side, edge light 0.6. Light from the top left | The hue of the icon and one darker side | As drawn, round ends |
@@ -32,6 +32,8 @@ One colour styles are drawn in `currentColor`, so they take the colour of the te
 - A status is one of 29 masters: same place, same size, same weight, an even gap of 1.5 to the object. In Pixel each status has its own cell master laid over the drawn one.
 - Separate parts are fine when they mean something: Wi-Fi arcs, chart bars, connected nodes, a status mark.
 - An object made of strokes only, such as a bicycle, is drawn as heavy as its open spaces allow. The more crowded it is, the closer its strokes stay to 1.5.
+- Two pieces of one part that touch, such as books in a stack, stay apart in every style: by a gap, a shade or a line.
+- Pale hues, such as amber, get more colour in Glass and Soft, so they are seen on white.
 - The deep tone of a hue keeps a contrast of 3 to 1 on `#141414`, so nothing disappears on dark.
 - In Outline Duo the second tone goes to the details. An object without details that carries a status takes the second tone as a whole.
 

@@ -1,5 +1,5 @@
 import type { Authored } from '../types';
-import { c, e, gear, r, rays, seal } from '../geom';
+import { c, e, r, seal } from '../geom';
 /** Third drawing pass: subjects the library did not cover. */
 export const F: Record<string, Authored[]> = {
   Agriculture: [
@@ -32,7 +32,7 @@ export const F: Record<string, Authored[]> = {
     ['memory-card', 'sd storage photo data', { b: 'M8 2.500h9.500A1.500 1.500 0 0 1 19 4v16a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 20V6Z', d: 'M10 5.500v3M13 5.500v3M16 5.500v3M8.500 16h7' }, 'sink', 'click-in'],
     ['ring-light', 'studio selfie beauty lighting', { b: c(12, 9.500, 7), s: c(12, 9.500, 3.800), o: 'M12 16.500v5M8.500 21.500h7' }, 'pulse:s', 'switch-on'],
     ['softbox', 'studio lighting diffuser photo', { b: 'M3.500 4.500 17 3v13L3.500 14.500Z', o: 'M17 8h3.500v4H17M12 15.500v6M8.500 21.500h7', d: 'M7.500 4.200v10.600M3.500 9.500H17' }, 'flash:d', 'switch-on'],
-    ['photo-album', 'scrapbook pictures memories', { b: r(3, 4, 18, 16, 2), s: r(8.500, 7.500, 9.500, 7.500, 1), d: 'M6 4v16M10 13.500l2-2.500 1.500 1.500 1-1 2 2M10.500 17.500h5.500' }, 'page:s', 'page'],
+    ['photo-album', 'scrapbook pictures memories', { b: r(3, 4, 18, 16, 2), s: r(8.500, 7.500, 9.500, 7.500, 1), d: 'M6 4v16M11 12.500l1.400-1.700 1 1 .7-.7 1.400 1.400M10.500 17.500h5.500' }, 'page:s', 'page'],
     ['viewfinder', 'frame composition exposure', { b: c(12, 12, 2.300), o: 'M3 8V5.500A1.500 1.500 0 0 1 4.500 4H8M16 4h3.500A1.500 1.500 0 0 1 21 5.500V8M21 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H4.500A1.500 1.500 0 0 1 3 18.500V16M12 6.200v0M12 17.800v0M6.200 12h0M17.800 12h0' }, 'pulse:b', 'focus'],
     ['selfie-stick', 'phone pole group photo', { b: r(11, 2.500, 8, 12, 1.500), o: 'M12.500 14.500 4 21.500M9.500 14h4', d: 'M14 12.200h2', f: c(15, 6, 1.300) }, 'sway', 'shutter'],
   ],

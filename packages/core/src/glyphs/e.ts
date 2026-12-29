@@ -1,5 +1,5 @@
 import type { Authored } from '../types';
-import { c, e, gear, ng, place, r, rays, seal, spark, st } from '../geom';
+import { c, e, gear, ng, place, r, seal, spark, st } from '../geom';
 /** New categories. Each has twelve original drawings. */
 export const E: Record<string, Authored[]> = {
   'Smart Home': [

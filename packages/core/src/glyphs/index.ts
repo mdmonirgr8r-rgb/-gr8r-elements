@@ -1,6 +1,6 @@
 import type { Authored, Glyph, Shape } from '../types';
-import { c, place, r, shift } from '../geom';
-import { bounds, ease, splitSubs } from '../path';
+import { c, place, r } from '../geom';
+import { bounds, splitSubs } from '../path';
 import { A } from './a';
 import { B } from './b';
 import { C } from './c';
@@ -13,7 +13,7 @@ import { F } from './f';
 import { G } from './g';
 import { FRAMES } from './frames';
 import { HOST_CLASS } from './hosts';
-import { INNER, MARKS, type Mark } from './marks';
+import { INNER, MARKS } from './marks';
 import { SNUG } from './snug';
 import { settled, statused, statusParts, twoHands } from '../pair/drawn';
 import { swell, type Drawing } from '../pair/kit';

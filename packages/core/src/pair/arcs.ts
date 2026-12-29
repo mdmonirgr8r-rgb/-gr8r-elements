@@ -1,12 +1,14 @@
 import type { Region } from '../solid';
 type V = [number, number]; const TOL = .006; /** Coordinates that miss a clean value by a hair are set on it. */ const n = (x: number) => { const c = Math.round(x * 20) / 20; return String(+(Math.abs(c - x) < .009 ? c : x).toFixed(3)); };
-interface Piece { to: number; arc?: { r: number; sweep: number; large: number; c: V } }
+interface Piece { to: number; arc?: { r: number; sweep: number; large: number; c: V; half?: true } }
+/** The radius of half a circle between two points as they are written. A radius a hair too long would move the centre and make an egg of it, so it never is. */
+const halfOf = (a: V, b: V) => String(Math.floor(Math.hypot(+n(b[0]) - +n(a[0]), +n(b[1]) - +n(a[1])) * 500 + 1e-6) / 1000);
 /** Writes an area as nothing but straight lines and circular arcs, with as few points as the shape allows. */
 export function arcs(a: Region): string { return a.map((q) => one(q.map((v): V => [v.x / 10000, v.y / 10000]))).join(''); }
 const near = (x: number, by: number) => { const c = Math.round(x / by) * by; return Math.abs(c - x) < .004 ? +c.toFixed(4) : x; };
 function one(p0: V[]): string {
   // A circle is written as a circle.
-  if (p0.length > 20) { const xs = p0.map((v) => v[0]), ys = p0.map((v) => v[1]), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2, r = (Math.max(...xs) - Math.min(...xs)) / 2; if (p0.every((v) => Math.abs(Math.hypot(v[0] - x, v[1] - y) - r) < .004) && p0.every((v, i) => Math.hypot(v[0] - p0[(i + 1) % p0.length][0], v[1] - p0[(i + 1) % p0.length][1]) < r)) { const R = near(r, .05), X = near(x, .05), Y = near(y, .05), w = p0.reduce((t, v, i) => { const q = p0[(i + 1) % p0.length]; return t + v[0] * q[1] - q[0] * v[1]; }, 0) > 0 ? 1 : 0; return `M${n(X - R)} ${n(Y)}A${n(R)} ${n(R)} 0 1 ${w} ${n(X + R)} ${n(Y)}A${n(R)} ${n(R)} 0 1 ${w} ${n(X - R)} ${n(Y)}Z`; } }
+  if (p0.length > 20) { const xs = p0.map((v) => v[0]), ys = p0.map((v) => v[1]), x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2, r = (Math.max(...xs) - Math.min(...xs)) / 2; if (p0.every((v) => Math.abs(Math.hypot(v[0] - x, v[1] - y) - r) < .004) && p0.every((v, i) => Math.hypot(v[0] - p0[(i + 1) % p0.length][0], v[1] - p0[(i + 1) % p0.length][1]) < r)) { const R = near(r, .05), X = near(x, .05), Y = near(y, .05), w = p0.reduce((t, v, i) => { const q = p0[(i + 1) % p0.length]; return t + v[0] * q[1] - q[0] * v[1]; }, 0) > 0 ? 1 : 0; const h = halfOf([X - R, Y], [X + R, Y]); return `M${n(X - R)} ${n(Y)}A${h} ${h} 0 1 ${w} ${n(X + R)} ${n(Y)}A${h} ${h} 0 1 ${w} ${n(X - R)} ${n(Y)}Z`; } }
   let p = p0.filter((v, i) => Math.hypot(v[0] - p0[(i + p0.length - 1) % p0.length][0], v[1] - p0[(i + p0.length - 1) % p0.length][1]) > .0008); const L = p.length;
   // Start where a long straight edge begins, or at the sharpest corner: never in the middle of a curve.
   const len = (i: number) => Math.hypot(p[(i + 1) % L][0] - p[i][0], p[(i + 1) % L][1] - p[i][1]); let at = 0; for (let i = 1; i < L; i++) if (len(i) > len(at)) at = i; p = [...p.slice(at), ...p.slice(0, at)]; const P = [...p, p[0]], N = P.length - 1;
@@ -20,7 +22,7 @@ function one(p0: V[]): string {
     const lo = r > TOL ? (r - TOL) ** 2 : 0, hi = (r + TOL) ** 2; for (let k = i; k < j; k++) { const u = X[k] - cx, v = Y[k] - cy, q = u * u + v * v; if (q < lo || q > hi) return null; }
     const dir = Math.sign((bx - ax) * (ey - ay) - (by - ay) * (ex - ax)); let turn = 0, u = X[i] - cx, v = Y[i] - cy, e = 0;
     for (let k = i; k < j; k++) { const x = X[k + 1] - cx, y = Y[k + 1] - cy, t = Math.atan2(u * y - v * x, u * x + v * y); if (t * dir < 0 || t > .7 || t < -.7 || (t * t * r > .06 && r * (1 - Math.cos(t / 2)) > TOL * 1.5)) return null; turn += t; u = x; v = y; if (k + 1 < j) e += Math.abs(Math.sqrt(x * x + y * y) - r); }
-    stray = e; const t = Math.abs(turn), c: V = [cx, cy]; if (t > Math.PI * 1.9 || (t > Math.PI * .92 && t < Math.PI * 1.15 && Math.abs(t - Math.PI) > .02)) return null; if (Math.abs(t - Math.PI) <= .02) { const R = Math.hypot(ex - ax, ey - ay) / 2; stray = 0; for (let k = i + 1; k < j; k++) stray += Math.abs(Math.hypot(X[k] - cx, Y[k] - cy) - R); return { r: R, sweep: dir > 0 ? 1 : 0, large: 0, c }; } return { r, sweep: dir > 0 ? 1 : 0, large: t > Math.PI ? 1 : 0, c };
+    stray = e; const t = Math.abs(turn), c: V = [cx, cy]; if (t > Math.PI * 1.9 || (t > Math.PI * .92 && t < Math.PI * 1.15 && Math.abs(t - Math.PI) > .02)) return null; if (Math.abs(t - Math.PI) <= .02) { const R = Math.hypot(ex - ax, ey - ay) / 2; stray = 0; for (let k = i + 1; k < j; k++) stray += Math.abs(Math.hypot(X[k] - cx, Y[k] - cy) - R); return { r: R, sweep: dir > 0 ? 1 : 0, large: 0, c, half: true }; } return { r, sweep: dir > 0 ? 1 : 0, large: t > Math.PI ? 1 : 0, c };
   };
   // Fewest pieces overall, not greedy: a short look ahead keeps joints at the true tangent points.
   const cost = new Array(N + 1).fill(1e9), back: { i: number; arc?: Piece['arc'] }[] = []; cost[0] = 0;
@@ -31,6 +33,6 @@ function one(p0: V[]): string {
     for (let j = i + 1, miss = 0; j <= N && miss < 6; j++) { if (cost[i] + 1.1 >= cost[j]) continue; const r = round(i, j); if (r) { put(j, stray, r); miss = 0; } else miss++; }
   }
   const out: string[] = []; let j = N; const chain: { j: number; arc?: Piece['arc'] }[] = []; while (j > 0) { chain.unshift({ j, arc: back[j].arc }); j = back[j].i; }
-  let c = P[0]; for (const s of chain) { const e = P[s.j]; if (s.arc) { const r = Math.abs(s.arc.r * 20 - Math.round(s.arc.r * 20)) < .06 ? Math.round(s.arc.r * 20) / 20 : s.arc.r; out.push(`A${n(r)} ${n(r)} 0 ${s.arc.large} ${s.arc.sweep} ${n(e[0])} ${n(e[1])}`); } else if (s !== chain[chain.length - 1]) out.push(Math.abs(e[1] - c[1]) < .001 ? `H${n(e[0])}` : Math.abs(e[0] - c[0]) < .001 ? `V${n(e[1])}` : `L${n(e[0])} ${n(e[1])}`); c = e; }
+  let c = P[0]; for (const s of chain) { const e = P[s.j]; if (s.arc) { const r = s.arc.half ? halfOf(c, e) : n(Math.abs(s.arc.r * 20 - Math.round(s.arc.r * 20)) < .06 ? Math.round(s.arc.r * 20) / 20 : s.arc.r); out.push(`A${r} ${r} 0 ${s.arc.large} ${s.arc.sweep} ${n(e[0])} ${n(e[1])}`); } else if (s !== chain[chain.length - 1]) out.push(Math.abs(e[1] - c[1]) < .001 ? `H${n(e[0])}` : Math.abs(e[0] - c[0]) < .001 ? `V${n(e[1])}` : `L${n(e[0])} ${n(e[1])}`); c = e; }
   return `M${n(P[0][0])} ${n(P[0][1])}${out.join('')}Z`;
 }

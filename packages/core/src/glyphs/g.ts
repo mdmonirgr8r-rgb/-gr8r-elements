@@ -1,5 +1,5 @@
 import type { Authored } from '../types';
-import { c, e, r, rays, seal, st } from '../geom';
+import { c, e, r, rays, st } from '../geom';
 /** Fourth drawing pass, made to close the gap the strict audit left. */
 export const G: Record<string, Authored[]> = {
   Interface: [

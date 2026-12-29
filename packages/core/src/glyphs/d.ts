@@ -1,5 +1,5 @@
 import type { Authored } from '../types';
-import { c, e, gear, heart, ng, r, rays, seal, spark, st } from '../geom';
+import { c, e, heart, ng, r, rays, seal, spark, st } from '../geom';
 /** Second drawing pass: brings every group that had 11 to 15 originals up to 20. */
 export const D: Record<string, Authored[]> = {
   Communication: [
@@ -94,7 +94,7 @@ export const D: Record<string, Authored[]> = {
     ['hospital-bed', 'patient ward care rest', { b: 'M9.500 9.500H18a3 3 0 0 1 3 3V16H3v-2.700h6.500Z', o: 'M3 5v14M21 16v3M12 6h5', g: c(6.200, 10, 1.500) }, 'roll-r', 'wheel'],
   ],
   Education: [
-    ['school', 'campus building classroom learn', { b: 'M7.500 9.500 12 6l4.500 3.500V21h-9Z', s: 'M7.500 12.500H2.500V21h5ZM16.500 12.500h5V21h-5Z', o: 'M12 6V2.500h3.500', d: 'M10.500 21v-3.500h3V21', f: c(12, 12.3, 1.4) }, 'sway:o', 'school-bell'],
+    ['school', 'campus building classroom learn', { b: 'M7.500 9.500 12 6l4.500 3.500V21h-9Z', s: 'M7.500 12.500H2.500V21h5ZM16.500 12.500h5V21h-5Z', o: 'M12 6V2.500h3.500', d: 'M10.500 21v-3.500h3V21', f: c(12, 12.3, 1.4) }, 'sway:o:11', 'school-bell'],
     ['exam-paper', 'test grade score homework', { b: 'M5 3h14v15.500L16 21.500H5Z', d: 'M7.400 11l2-5 2 5M8.100 9.300h2.600M15 6.300v3M13.500 7.800h3M8 14.600h7M8 17.800h4' }, 'draw:d', 'pen'],
     ['drafting-compass', 'geometry circle drawing math', { b: c(12, 5.5, 2.3), o: 'M12 3.200V2M11 7.600 5.500 20.500M13 7.600 18.500 20.500M4 14.500c4.500 3.300 11.500 3.300 16 0' }, 'swing:o1-2', 'pen'],
     ['protractor', 'angle degrees measure geometry', { b: 'M2.500 17.500a9.500 9.500 0 0 1 19 0Z', s: 'M7.500 17.500a4.500 4.500 0 0 1 9 0Z', d: 'M12 8v2M5.300 10.800l1.400 1.400M18.700 10.800l-1.400 1.400' }, 'seq:d', 'wood'],

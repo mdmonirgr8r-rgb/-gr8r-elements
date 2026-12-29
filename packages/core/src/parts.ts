@@ -1,4 +1,4 @@
-import { splitSubs, tidy } from './path';
+import { rings, splitSubs, tidy } from './path';
 import { apart, both, box, corner, cramped, grow, hull, inked, join, minus, outlineOf, pieces, recent, region, rough, ROUGH, settle, size, slots, soften, solidOnly, tips, trim, divides, type Region } from './solid';
 import type { Shape } from './types';
 import { clearOf } from './pair/kit';
@@ -40,7 +40,15 @@ const cleared = (a: Region, r: Region, round: number): Region => {
 };
 /** Takes away the narrow strips an opening leaves between itself and the edge of the drawing. */
 const sturdy = (cut: Region, r: Region, wide = .5): Region => { const by = grow(r, .12, ROUGH), plain = rough(cut), thin = pieces(minus(plain, soften(plain, wide, ROUGH))).filter((p) => size(p) > .6 && size(both(p, by)) > .02); return thin.length ? minus(cut, grow(join(...thin), .02)) : cut; };
-const area = (d: string | undefined, r: Region, round: number): string | undefined => { if (!d) return undefined; const a = region(d), c = cleared(a, r, round); return c === a ? d : outlineOf(c) || undefined; };
+/** The closed pieces of a path, each with its own holes. */
+const whole = (d: string): string[] => { const l = splitSubs(d), of = rings(l); return l.map((x, i) => (of[i] === i ? x + l.filter((_, j) => j !== i && of[j] === i).join('') : '')).filter(Boolean); };
+const area = (d: string | undefined, r: Region, round: number): string | undefined => {
+  if (!d) return undefined; const a = region(d), c = cleared(a, r, round); if (c === a) return d;
+  // Pieces that only touch, such as books in a stack, stay apart: cut together they would melt into one.
+  const own = whole(d);
+  if (own.length > pieces(a).length && c.length) return own.map((x) => { const p = region(x), left = both(p, c); return size(left) > size(p) * .995 ? x : outlineOf(left); }).join('') || undefined;
+  return outlineOf(c) || undefined;
+};
 
 export interface Fit { /** Half the width of the status strokes. */ half: number; /** Half the width of the outline a style adds around closed shapes. */ rim: number; /** Width of strokes on closed shapes, and of free ones. */ line: number; free: number; cap: 'round' | 'butt' | 'square'; /** Closed shapes become one solid here, so the opening is cut from the result. */ solid?: boolean; /** Details are cut out here, so they need a wall next to the opening. */ holes?: boolean; status: boolean }
 /** The drawing behind a status, opened up around it. */
@@ -51,6 +59,15 @@ export const opened = (q: Shape, w: Fit): Fitted => once(q, `open ${JSON.stringi
   const lb = b && strokes(q.b, q.x && s ? join(R(end(w.line)), region(q.s)) : R(end(w.line)), 3).filter(belongs(q.b)), ls = s && strokes(q.s, R(end(w.line)), 3).filter(belongs(q.s));
   const d = r.d.flatMap((x) => (w.holes && (r.cross.has(x) || uncut(x, R(end(w.line) + WALL))) ? [{ d: x }] : trim(x, R(end(w.line) + (w.holes ? WALL : 0)), 1.5))).filter((x) => rests(x.d));
   return { all: q.all, b, s, lb: lb ? text(lb) : undefined, ls: ls ? text(ls) : undefined, d: text(d), o: text(r.o.flatMap((x) => trim(x, R(end(w.free)), 1.8))), f: r.f, g: r.g, x: s ? q.x : undefined, sh: b && area(q.b, R(1.8), .35), bite: w.solid ? R(0) : undefined, from: new Map() };
+});
+/** Solids without an outline need air where two pieces of one part touch, such as books in a stack. Both give way by the same amount. */
+export const parted = (q: Fitted, by: number): Fitted => once(q, `parted ${by}`, () => {
+  const out: Fitted = { ...q, from: new Map(q.from) }; let hit = false;
+  for (const k of ['b', 's'] as const) {
+    const d = q[k]; if (!d) continue; const own = whole(d); if (own.length < 2 || own.length <= pieces(region(d)).length) continue; const all = own.map(region), subs = splitSubs(d); hit = true;
+    out[k] = own.map((x, i) => { const first = splitSubs(x)[0], near = all.filter((r, j) => j !== i && size(both(grow(r, .1), all[i])) > .02); if (!near.length) return x; const y = outlineOf(soften(minus(all[i], grow(join(...near), by)), .35)); out.from.set(splitSubs(y)[0], q.from.get(first) ?? `${k}${subs.indexOf(first)}`); return y; }).join('');
+  }
+  return hit ? out : q;
 });
 /** Which parts of a drawing survive next to a status. Decided once, so every style shows the same parts: a piece stays whole, is trimmed cleanly, or goes. */
 const keeps = (q: Shape, status: boolean) => once(q, 'keeps', () => {

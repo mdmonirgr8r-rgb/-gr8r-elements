@@ -51,7 +51,7 @@ ${STYLES.map((s) => `| \`${s}\` | ${n(done[s])} of ${n(GLYPHS.length)} |`).join(
 | QA, frames | \`npm run check:motion\` | In every style the first frame is the still picture and something moves after it |
 | Sound | \`npm run validate:sounds\` | Files exist, length, loudness, clean start and end, no clipping |
 
-These are measurements. People looked at contact sheets of every base drawing and at samples of the combinations, not at all ${n(cells)} pictures one by one. No person has approved the sounds yet. The ones to hear first are listed in \`SOUNDS.md\`.${one.length ? `\n\nIn some styles the moving pieces are merged with the body. There the same movement is played by the whole icon: ${one.map(([k, v]) => `${k} ${n(v)}`).join(', ')}.` : ''}
+These are measurements. The AI agent that drew the icons also looked at contact sheets of every base drawing and at samples of the combinations, not at all ${n(cells)} pictures one by one. No person has approved the sounds yet. The ones to hear first are listed in \`SOUNDS.md\`.${one.length ? `\n\nIn some styles the moving pieces are merged with the body. There the same movement is played by the whole icon: ${one.map(([k, v]) => `${k} ${n(v)}`).join(', ')}.` : ''}
 
 ## Known weak spots
 

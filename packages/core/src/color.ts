@@ -15,10 +15,12 @@ export const mix = (a: string, b: string, t: number) => {
 export const light = (h: string, t: number) => mix(h, '#ffffff', t);
 export const dark = (h: string, t: number) => mix(h, '#0b0b24', t);
 const linear = (v: number) => (v / 255 <= .04045 ? v / 255 / 12.92 : ((v / 255 + .055) / 1.055) ** 2.4), glow = (h: string) => { const [r, g, b] = rgb(h).map(linear); return .2126 * r + .7152 * g + .0722 * b; };
+/** How pale a hue is by itself, 0 to 1. Amber glass needs more colour than blue glass to be seen on white. */
+export const paleness = (h: string): number => (HEX.test(h) ? Math.min(1, Math.max(0, (glow(h) - .24) / .16)) : 0);
 /** The deeper tone for a part that stands alone on the page. It stops while it can still be told from a dark page: 3 to 1 against #141414. */
 export const deeper = (h: string, t: number): string => { if (!HEX.test(h)) return h; const seen = (c: string) => glow(c) >= .122; if (!seen(h)) { let k = 0; while (k < 1 && !seen(light(h, k))) k += .02; return light(h, k); } let k = t; while (k > 0 && !seen(dark(h, k))) k = Math.max(0, k - .02); return dark(h, k); };
 export const PALETTE: Record<string, [string, string]> = {
-  violet: ['#625BEE', '#F59EC4'], blue: ['#2F7BFF', '#7FD4FF'], teal: ['#12A594', '#B8E45C'], green: ['#1EAD80', '#FFD35C'],
+  violet: ['#625BEE', '#F59EC4'], blue: ['#2F7BFF', '#7FD4FF'], teal: ['#12A594', '#A6DA3E'], green: ['#1EAD80', '#FBBF2D'],
   amber: ['#F59A12', '#FF6B5B'], coral: ['#F2553D', '#FFC24B'], pink: ['#E5489B', '#8C7BFF'], slate: ['#525D7B', '#8FA6FF'],
 };
 const BY_CATEGORY: Record<string, keyof typeof PALETTE> = {

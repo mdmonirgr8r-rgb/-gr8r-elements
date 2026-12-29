@@ -97,7 +97,7 @@ export function lay(q: Drawing, badge?: Badge, wide = SW): Pair {
   const bs = subs(q.b), B0 = region(q.b); const front: string[] = [], frontAt: number[] = [], holes: Hole[] = [], asked = q.as ?? {}; let nth = 0;
   // What is set into the main part, and what stands before or beside it.
   for (const d of subs(q.s)) { const a = region(d), i = nth++, c = area(both(a, B0)); if (!q.x && c > area(a) * .97) holes.push({ d, a, how: asked[i] ?? 'ring', name: `s${i}` }); else { front.push(d); frontAt.push(i); } }
-  const S0 = region(front.join('')), lap = front.length > 0 && area(both(S0, B0)) > .02, over = lap && !!q.x, body0 = join(B0, S0), rim = grow(body0, H);
+  const S0 = region(front.join('')), lap = front.length > 0 && area(both(S0, B0)) > .02, over = lap && !!q.x, body0 = join(B0, S0);
   const open: { d: string; name: string }[] = []; for (const [at, d] of subs(q.d).entries()) { const i = nth, closed = /Z/.test(d); if (closed) nth++; const a = closed ? region(d) : []; if (closed && area(a) > .4 && area(both(a, body0)) > area(a) * .97) holes.push({ d, a, how: asked[i] ?? 'ring', name: `d${at}` }); else open.push({ d, name: `d${at}` }); }
   for (const [at, d] of subs(q.o).entries()) open.push({ d, name: `o${at}` });
   // Inner parts: a small one is an opening, a large one a line around a solid middle. Inside an opening things are solid again.

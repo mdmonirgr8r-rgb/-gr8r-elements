@@ -1,4 +1,4 @@
-import { c, e, r, ng, st, gear, rays, seal, heart } from '../geom';
+import { c, r, ng, rays } from '../geom';
 import type { Authored } from '../types';
 export const C: Record<string, Authored[]> = {
   Food: [

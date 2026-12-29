@@ -1,4 +1,4 @@
-import { c, e, r, ng, st, gear, rays, seal, heart } from '../geom';
+import { c, e, r, rays, seal, heart } from '../geom';
 import type { Authored } from '../types';
 const SHIELD = 'M12 2.8L19.3 5.5C19.691 5.645 20 5.983 20 6.4V11.5C20 16.2 16.8 19.5 12 21.3C7.2 19.5 4 16.2 4 11.5V6.4C4 5.983 4.302 5.625 4.7 5.5C4.7 5.5 12 2.8 12 2.8Z';
 const CLOUD = 'M7 15.500a4 4 0 0 1-.6-7.950A5.500 5.500 0 0 1 17 7.500 4 4 0 0 1 17 15.500Z';

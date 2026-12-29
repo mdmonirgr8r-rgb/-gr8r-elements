@@ -4,7 +4,7 @@
  */
 import { execFile } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { ACCENT, GLYPHS, SOUND_STATES, soundOf } from '../packages/core/src/index';
+import { GLYPHS, SOUND_STATES, soundOf } from '../packages/core/src/index';
 import { NOTES } from './sound-notes';
 const DIR = 'public/sounds/hover', RATE = 48000, r = (v: number, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 type Verdict = { verdict: 'approved' | 'rejected'; note?: string; at?: string };

@@ -1,9 +1,9 @@
 import type { Glyph, Shape } from './types';
 import type { Pair } from './pair/kit';
-import { autoColors, dark, deeper, light, mix, safeColor, HEX } from './color';
+import { autoColors, dark, deeper, light, paleness, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys, spaces } from './raster';
 import { bounds, distance, flatten, halves, inside, rings, splitSubs, tidy, type Bounds } from './path';
-import { GAP, half, layered, light as slim, opened, room, roominess, solids, weight, within, type Fitted } from './parts';
+import { GAP, half, layered, light as slim, opened, parted, room, roominess, solids, weight, within, type Fitted } from './parts';
 import { grow, inked, join as joined, minus, outlineOf, region } from './solid';
 import { pairOf } from './pair/drawn';
 import { motionCss, originOf, PEN, penAt, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
@@ -132,6 +132,7 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     const status = style === 'layered' ? at(.35, .55, paint(low, 1.45)) + paint(tone1, 1.45) : style === '3d' ? [4, 3, 2, 1].map((i) => at(i * .14, i * .2, paint(low, 1.4))).join('') + paint(sig, 1.4) : style === 'glass' ? at(0, .5, paint(low, 1.45), ' opacity=".25"') + paint(tone1, 1.45) + (q.o ? at(-.15, -.3, `<path d="${q.o}" fill="none" stroke="#fff" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`) : '') : style === 'soft' ? paint(tone1, 1.35) : style === 'color' ? paint(tone1, 1.3) : style === 'fill' || style === 'fill-duo' ? paint(sig, 1.35) : style === 'halftone' ? paint(sig, 1.2) : paint(sig);
     return { layers: [...hosts(host.layers), { name: layerName(glyph.id, 'Accent', true), part: 'detail', markup: `<g data-status="">${status}</g>` }], defs, c1: host.c1, c2: host.c2, from: host.from };
   }
+  if (/^(color|layered|soft|3d)$/.test(style)) { const now = 'from' in q ? (q as Fitted) : layered(q), air = parted(now, .8); if (air !== now) return buildLayers({ ...glyph, shape: { ...air, parted: true } as Fitted }, given); }
   // Dots alone, as in More: in the line styles they stay dots, everywhere else they are the body.
   const dots = !q.b && !q.o && !q.s && !!q.g; if (dots && info.group !== 'Line' && style !== 'pixel' && style !== 'fill-duo') return buildLayers({ ...glyph, shape: { b: q.g, p: q.p, k: undefined } }, given);
   const auto = autoColors(glyph.id, glyph.category, glyph.base), rich = isRich(style);
@@ -159,11 +160,11 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   const solidOpen = !q.b; // stroke-only glyphs need extra weight in solid styles
   /** How heavy a drawing made of strokes alone becomes. One with little room inside, such as a bicycle, stays slimmer so its spaces remain open. */
   const roomy = roominess(q), stout = (m: number) => sw * (Math.min(m, 1.15) + (m - Math.min(m, 1.15)) * roomy);
-  /** Closed parts, with each one that moves by itself drawn on its own: its shine, its shade and its edge go along. */
-  const each = (k: 'b' | 's', draw: (d: string, id: string, tag: (m: string) => string, alone: boolean) => void) => {
+  /** Closed parts, with each one that moves by itself drawn on its own: its shine, its shade and its edge go along. `stack` draws every piece on its own, so one lying on another throws its shade on it. */
+  const each = (k: 'b' | 's', draw: (d: string, id: string, tag: (m: string) => string, alone: boolean) => void, stack = false) => {
     const d = q[k]!, l = splitSubs(d), of = rings(l), named = l.map((x, i) => ((q as Fitted).from?.get(x) ?? fromJoined(q, `${k}${i}`))), runs: [string, string][] = [];
-    if (movers.size) l.forEach((x, i) => { if (of[i] !== i) return; const n = movers.has(named[i]) ? named[i] : '', whole = x + l.filter((_, j) => j !== i && of[j] === i).join(''), last = runs[runs.length - 1]; if (last && last[0] === n) last[1] += whole; else runs.push([n, whole]); });
-    if (!runs.some(([n]) => n)) return draw(d, '', (m) => m, true); runs.forEach(([n, x], i) => draw(x, i ? `-${i}` : '', (m) => (n && m ? `<g data-part="${n}">${m}</g>` : m), runs.length === 1));
+    if (movers.size || stack) l.forEach((x, i) => { if (of[i] !== i) return; const n = movers.has(named[i]) ? named[i] : '', whole = x + l.filter((_, j) => j !== i && of[j] === i).join(''), last = runs[runs.length - 1]; if (!stack && last && last[0] === n) last[1] += whole; else runs.push([n, whole]); });
+    if (!stack && !runs.some(([n]) => n)) return draw(d, '', (m) => m, true); runs.forEach(([n, x], i) => draw(x, i ? `-${i}` : '', (m) => (n && m ? `<g data-part="${n}">${m}</g>` : m), runs.length === 1));
   };
   const fit: Fitted = 'from' in q ? (q as Fitted) : layered(q), lb = fit.lb ?? q.b, ls = fit.ls ?? q.s, from = new Map(fit.from);
   if (style === 'line' || style === 'outline' || style === 'outline-duo') {
@@ -225,8 +226,8 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   } else if (style === 'pixel') {
     const n = o.pixels ?? 24, Q = q.k ? boxed(q, !!glyph.base) : q, broad = roomy > .95 || pen(q.all ?? q.o ?? '', n), grid = (x: Shape) => pixelGrid(x, n, broad), cells = grid(Q), two = safeColor(o.color2, c1), low = two === c1;
     const crisp = ' shape-rendering="crispEdges"', body = (c: Uint8Array) => gridPath(c, n, [2]), sec = (c: Uint8Array) => gridPath(c, n, [3]), marks = (c: Uint8Array) => gridPath(c, n, [1, 4]);
-    // A part that moves takes its own cells along: those that look different when it is left out.
-    const loose: [string, Uint8Array][] = [], still = cells.slice(); for (const at of new Set((o.motion?.tracks ?? []).map((t) => t.part))) { const now = toJoined(q, at), m = SOLO.test(at) && [now[0], now.slice(1)]; if (!m || (q.m && /[og]/.test(m[0]))) continue; const k = ROLE[m[0] as 'b'], l = splitSubs(Q[k] ?? ''); if (!l[+m[1]]) continue; const without = grid({ ...Q, [k]: l.filter((_, i) => i !== +m[1]).join('') || undefined }), own = new Uint8Array(cells.length); cells.forEach((v, i) => { if (v && still[i] === v && without[i] !== v) { own[i] = v; /* What lies under a tinted cell would show through it, so it stays open there. */ still[i] = v === 1 || v === 4 ? without[i] : 0; } }); loose.push([at, own]); }
+    // A part that moves takes its own cells along: those that look different when it is left out. They are lifted off from the top down, so a label leaves nothing of its book behind.
+    const loose: [string, Uint8Array][] = [], still = cells.slice(), gone: Record<string, Set<number>> = {}, depth = (t: string) => 'sb'.indexOf(toJoined(q, t)[0]); for (const at of [...new Set((o.motion?.tracks ?? []).map((t) => t.part))].sort((a, b) => depth(a) - depth(b))) { const now = toJoined(q, at), m = SOLO.test(at) && [now[0], now.slice(1)]; if (!m || (q.m && /[og]/.test(m[0]))) continue; const k = ROLE[m[0] as 'b'], l = splitSubs(Q[k] ?? ''); if (!l[+m[1]]) continue; (gone[k] ??= new Set()).add(+m[1]); const without = grid({ ...Q, ...Object.fromEntries(Object.entries(gone).map(([r, off]) => [r, splitSubs(Q[r as 'b'] ?? '').filter((_, i) => !off.has(i)).join('') || undefined])) }), own = new Uint8Array(cells.length); still.forEach((v, i) => { if (v && without[i] !== v) { own[i] = v; /* What lies under a tinted cell would show through it, so it stays open there. */ still[i] = v === 1 || v === 4 ? without[i] : 0; } }); loose.unshift([at, own]); }
     // A line that draws itself is laid down pixel by pixel, in the order the pen travels.
     const drawn = new Set((o.motion?.tracks ?? []).filter((t) => t.prop === 'draw').map((t) => t.part)), penned = (d: string, path: string, name: string) => { const s = P(d, ink(name, main), crisp), line = splitSubs(path).map((x) => flatten(x).flatMap((l) => l.pts)).filter((l) => l.length > 1); if (!line.length) return s; const steps = Array.from({ length: PEN }, () => ''); for (const [, x, y, w, h] of d.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)h-[\d.]+Z/g)) for (let i = 0; i < +w / (24 / n) - .01; i++) { const u = 24 / n, X = +x + i * u, cx = X + u / 2, cy = +y + +h / 2; let best = 1e9, at = 0; for (const l of line) { const run = [0]; for (let k = 1; k < l.length; k++) run.push(run[k - 1] + Math.hypot(l[k][0] - l[k - 1][0], l[k][1] - l[k - 1][1])); l.forEach((p, k) => { const e = Math.hypot(p[0] - cx, p[1] - cy); if (e < best) { best = e; at = run[k] / (run[run.length - 1] || 1); } }); } steps[Math.min(PEN - 1, Math.floor(at * PEN))] += `M${f(X)} ${y}h${f(u)}v${h}h-${f(u)}Z`; } return steps.map((x, i) => (x ? P(x, ink(name, main), crisp).replace('data-ink=""', `data-ink="${i}"`) : '')).join(''); };
     const paintCells = (c: Uint8Array) => { const a = body(c), b = sec(c), d = marks(c); return (a ? P(a, ink('Body-Pixels', two), crisp + (low ? ' opacity=".22"' : '')) : '') + (b ? P(b, ink('Secondary-Pixels', two), crisp + (low ? ' opacity=".5"' : '')) : '') + (d ? P(d, ink('Ink-Pixels', main), crisp) : ''); };
@@ -270,9 +271,9 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     const body = grad ?? lin('main', light(c1, .28), dark(c1, .12)), sec = lin('sec', light(c2, .45), c2), plate = dark(c1, .32);
     const sh = blur('shadow', 1);
     if (solidOpen) {
-      add('Shadow', 'body', `<g transform="translate(0 1.200)" opacity=".26"${sh}>${S(q.o!, ink('Shadow', plate), stout(2))}</g>`);
-      add('Plate', 'body', `<g transform="translate(.7 .9)">${S(q.o!, ink('Plate', plate), stout(2))}</g>`);
-      add('Main-Shape', 'body', S(q.o!, ink('Main-Shape', body), stout(2)));
+      add('Shadow', 'body', `<g transform="translate(0 1.100)" opacity=".22"${sh}>${S(q.o!, ink('Shadow', plate), stout(1.9))}</g>`);
+      add('Plate', 'body', `<g transform="translate(.55 .7)">${S(q.o!, ink('Plate', plate), stout(1.9))}</g>`);
+      add('Main-Shape', 'body', S(q.o!, ink('Main-Shape', body), stout(1.9)));
       add('Highlight', 'secondary', `<g transform="translate(-.35 -.5)">${S(q.o!, ink('Highlight', '#ffffff'), sw * .4, ' opacity=".6"')}</g>`);
       add('Marks', 'detail', q.g && P(q.g, ink('Marks', body)));
     } else {
@@ -288,8 +289,8 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     }
   } else if (style === 'glass') {
     // Glass is a material. Every layer below sits on, in or directly under a part of the drawing.
-    const deep = dark(c1, .3), W = q.b ? sw * 2.1 : stout(2.1);
-    const pane = grad ?? lin('pane', light(c1, .42), c1, 60, .82, .95), rim = lin('rim', '#ffffff', '#ffffff', 60, .95, .12), sheen = lin('sheen', '#ffffff', '#ffffff', 60, .62, .06);
+    const deep = dark(c1, .3), W = q.b ? sw * 2.1 : stout(2.1), wash = paleness(c1);
+    const pane = grad ?? lin('pane', light(c1, .42 - wash * .3), dark(c1, wash * .06), 60, .82, .95), rim = lin('rim', '#ffffff', '#ffffff', 60, .95 - wash * .35, .12), sheen = lin('sheen', '#ffffff', '#ffffff', 60, .62 - wash * .24, .06);
     const tube = grad ?? lin('tube', light(c1, .3), dark(c1, .05), 60, .9, .95), lit = lin('lit', '#ffffff', '#ffffff', 60, .9, .35);
     const rod = (d: string, w: string | number, on = 'Accent') => S(d, ink(on, tube), +w) + `<g transform="translate(-.2 -.38)">${S(d, lit, +w * .15)}</g>`;
     const bead = (d: string) => P(d, tube);
@@ -314,8 +315,8 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       if (nested) { const inset = ink('Secondary-Shape', lin('inset', '#ffffff', light(c1, .82), 60)); each('s', (d, _, tag) => add('Secondary-Shape', 'secondary', tag(F(d, inset, .4)))); }
       if (hasS) {
         // The second part is a frosted pane, so the part behind it shows through softened.
-        const frost = lin('frosted', light(c1, .72), light(c1, .4), 60, .86, .84), soft = blur('frost', o.blur ?? 1.1);
-        each('s', (d, i, tag) => { const cs = clip(`front${i}`, d); add('Secondary-Shape', 'secondary', tag(`<g transform="translate(0 .6)" opacity=".25">${P(d, deep)}</g><g${cs}><path d="${d}" fill="#fff" fill-rule="evenodd" data-ink=""/><g${soft}>${F(q.b!, c1, .8)}</g><path d="${d}" fill="${ink('Secondary-Shape', frost)}" fill-rule="evenodd" data-ink=""/>${S(d, '#ffffff', 1.1, ' opacity=".85"')}</g>`)); });
+        const frost = lin('frosted', light(c1, .72 - wash * .32), light(c1, .4 - wash * .32), 60, .86, .84), soft = blur('frost', o.blur ?? 1.1);
+        each('s', (d, i, tag) => { const cs = clip(`front${i}`, d); add('Secondary-Shape', 'secondary', tag(`<g transform="translate(0 .6)" opacity=".25">${P(d, deep)}</g><g${cs}><path d="${d}" fill="#fff" fill-rule="evenodd" data-ink=""/><g${soft}>${F(q.b!, c1, .8)}</g><path d="${d}" fill="${ink('Secondary-Shape', frost)}" fill-rule="evenodd" data-ink=""/>${S(d, '#ffffff', 1.1, ` opacity="${f(.85 - wash * .4)}"`)}</g>`)); });
       }
       const pale = q.s ? flatten(q.s) : null, onPale = (x: string) => { if (!pale) return false; const p = flatten(x).flatMap((k) => k.pts); return inside(pale, p.reduce((a, v) => a + v[0], 0) / p.length, p.reduce((a, v) => a + v[1], 0) / p.length); };
       // Marks over a pale pane turn dark, marks over the tinted body stay white with a thin shade that keeps them readable.
@@ -324,7 +325,7 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Details', 'detail', marks && (q.x ? marks : `<g${clip('marks', q.b!, q.s ? `<path d="${q.s}"/>` : '')}>${marks}</g>`));
     }
   } else if (style === 'soft') {
-    const base = light(c1, .22), body = grad ?? lin('main', light(c1, .5), base, 60), deep = dark(c1, .42), sec = lin('sec', light(c2, .78), light(c2, .42), 60);
+    const base = light(c1, .22), body = grad ?? lin('main', light(c1, .5), base, 60), deep = dark(c1, .42), wash = paleness(c2), sec = lin('sec', light(c2, .78 - wash * .4), light(c2, .42 - wash * .4), 60);
     const sh = blur('shadow', .8), inn = blur('inner', .7);
     if (solidOpen) {
       add('Shadow', 'body', `<g transform="translate(0 1)" opacity=".26"${sh}>${S(q.o!, ink('Shadow', c1), stout(2))}</g>`);
@@ -359,7 +360,7 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
         add('Face', 'body', shift(tag(F(d, ink('Face', face), .8))));
         add('Edge-Light', 'body', shift(tag(`<g${clip(`edge${i}`, d)}><g transform="translate(.35 .35)">${S(d, ink('Edge-Light', '#ffffff'), .9, ' opacity=".6"')}</g></g>`)));
       });
-      if (q.s) each('s', (d, _, tag) => add('Secondary-Shape', 'secondary', shift(`<g transform="translate(-.2 -.3)">${tag(Array.from({ length: 4 }, (_, i) => `<g transform="translate(${f((4 - i) * .14)} ${f((4 - i) * .21)})">${F(d, side2, .6)}</g>`).join('') + F(d, ink('Secondary-Shape', sec), .6))}</g>`)));
+      let stack = ''; if (q.s) each('s', (d, _, tag) => { stack += shift(`<g transform="translate(-.2 -.3)">${tag(Array.from({ length: 4 }, (_, i) => `<g transform="translate(${f((4 - i) * .14)} ${f((4 - i) * .21)})">${F(d, side2, .6)}</g>`).join('') + F(d, ink('Secondary-Shape', sec), .6))}</g>`); }, true); add('Secondary-Shape', 'secondary', stack);
       const dc = q.x ? dark(c2, .6) : '#ffffff';
       add('Details', 'detail', (q.d || q.f) && shift(`<g transform="translate(${q.s ? '-.2 -.3' : '0 0'})">${G((q.d ? `<g transform="translate(.25 .4)">${S(q.d, side, sw, ' opacity=".45"')}</g>` + S(q.d, ink('Details', dc)) : '') + (q.f ? P(q.f, ink('Details', dc)) : ''), '')}</g>`));
     }

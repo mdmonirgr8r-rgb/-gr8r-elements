@@ -1,4 +1,4 @@
-import { c, e, r, ng, st, gear, rays, seal, heart } from '../geom';
+import { c, r, st, gear, heart } from '../geom';
 import type { Authored } from '../types';
 export const A: Record<string, Authored[]> = {
   Interface: [
