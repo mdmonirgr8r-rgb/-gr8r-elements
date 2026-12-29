@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { ITEMS, make } from './library'; import { fillSvg, lineSvg, measure } from './kit';
+import { ITEMS, make } from './library'; import { fillSvg, lineSvg, measure } from '../../packages/core/src/pair/kit';
 /** npx tsx run.ts out part parts : draws one part of the library, writes both files of every icon and a report. */
 const [, , out, part, parts] = process.argv; mkdirSync(`${out}/svg`, { recursive: true }); const rows: { id: string; kind: string; badge?: string; m: string[]; notes: string[] }[] = [], t0 = Date.now();
 ITEMS.forEach((i, at) => { if (at % +parts !== +part) return; try { const r = make(i), f = fillSvg(r), l = lineSvg(r); if (/NaN|undefined|mask|clip/.test(f + l)) throw new Error('bad path'); writeFileSync(`${out}/svg/${i.id}-fill.svg`, f + '\n'); writeFileSync(`${out}/svg/${i.id}-line.svg`, l + '\n'); rows.push({ id: i.id, kind: i.kind, badge: i.badge, m: measure(r, i.kind === 'pair'), notes: r.notes }); } catch (e) { rows.push({ id: i.id, kind: i.kind, badge: i.badge, m: [`ERROR ${String(e).slice(0, 90)}`], notes: [] }); } });

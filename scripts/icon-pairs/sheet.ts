@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'; import { ITEMS, make, type Item } from './library'; import { fillSvg, lineSvg, measure } from './kit';
+import { writeFileSync } from 'node:fs'; import { ITEMS, make, type Item } from './library'; import { fillSvg, lineSvg, measure } from '../../packages/core/src/pair/kit';
 /** npx tsx sheet.ts out.html size columns filter [from] [count] : contact sheet of fill and outline, with what the measuring found. */
 const [, , out, px = '72', cols = '8', filter = 'glyph', from = '0', count = '96'] = process.argv; const P = +px;
 const list: Item[] = /^(glyph|badge|pair)$/.test(filter) ? ITEMS.filter((i) => i.kind === filter) : filter.startsWith('/') ? ITEMS.filter((i) => new RegExp(filter.replace(/^\/|\/$/g, '')).test(i.id)) : filter.split(',').map((id) => { const i = ITEMS.find((x) => x.id === id); if (!i) console.log('no', id); return i!; }).filter(Boolean);

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'; import { ITEMS } from './library'; import { AWAY, REDRAW, PATCH } from './redraw';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'; import { ITEMS } from './library'; import { AWAY, REDRAW, PATCH } from '../../packages/core/src/pair/redraw';
 /** npx tsx progress.ts dir : writes PROGRESS.md from what is really on disk. */
 const dir = process.argv[2], rows = new Map(readdirSync(dir).filter((f) => /^part-.*json$/.test(f)).flatMap((f) => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as { id: string; m: string[]; notes: string[] }[]).map((r) => [r.id, r])), twins = new Map<string, string[]>();
 for (const f of readdirSync(dir).filter((f) => /^twins-.*json$/.test(f))) for (const [a, b] of JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as [string, string][]) { twins.set(a, [...(twins.get(a) ?? []), b]); twins.set(b, [...(twins.get(b) ?? []), a]); }

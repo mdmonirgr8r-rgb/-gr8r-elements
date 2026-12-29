@@ -1,5 +1,5 @@
-import type { Shape } from '../../packages/core/src/types';
-import { apart, both, box, cramped, grow, inked, join, minus, pieces, region, settle, size, soften, solidOnly, type Region } from '../../packages/core/src/solid';
+import type { Shape } from '../types';
+import { apart, both, box, cramped, grow, inked, join, minus, pieces, region, settle, size, soften, solidOnly, type Region } from '../solid';
 import { arcs } from './arcs';
 import { abs, length, move, n, round, segs, span, subs, tidy, write, type Seg, type V } from './path';
 import type { Badge } from './badges';
@@ -15,13 +15,17 @@ export interface Drawing extends Shape {
   /** Corner radius for hard corners. */ r?: number;
   /** The drawing already fits the grid and is not to be scaled. */ still?: 1;
 }
-export interface Pair { fill: string; line: string; dots: string; badge?: Badge; mark?: string; notes: string[]; /** Outlines are open here by design. */ cutLine?: boolean }
-interface Hole { d: string; a: Region; how: 'open' | 'ring' | 'solid' }
+export const ROLES = ['b', 's', 'd', 'o', 'f', 'g'] as const; export type Role = (typeof ROLES)[number];
+/** Both styles of one drawing. The solid is worked out when it is first asked for. */
+/** A part that moves by itself inside a solid: a stroke, a solid piece, or an opening. */
+export interface Loose { name: string; kind: 'stroke' | 'solid' | 'cut' | 'hole'; d: string }
+export interface Pair { free: (want: Set<string>) => { still: string; loose: Loose[] }; readonly fill: string; readonly solid: Region; line: string; dots: string; /** The outline by role: strokes b s d o, solid marks f g. */ parts: Partial<Record<Role, string>>; /** Which authored piece each path of the outline came from. */ from: Map<string, string>; badge?: Badge; mark?: string; notes: string[]; /** Outlines are open here by design. */ cutLine?: boolean }
+interface Hole { d: string; a: Region; how: 'open' | 'ring' | 'solid'; name: string }
 const ALL = box(-8, -8, 40, 40), ext = (a: Region) => { const e = [1e9, 1e9, -1e9, -1e9]; for (const p of a) for (const v of p) { e[0] = Math.min(e[0], v.x); e[1] = Math.min(e[1], v.y); e[2] = Math.max(e[2], v.x); e[3] = Math.max(e[3], v.y); } return e.map((v) => v / 10000); };
 const area = (a: Region) => Math.abs(size(a)), filled = (a: Region): Region => pieces(a).map((p) => p[0]);
 const inradius = (a: Region) => { let k = 0; while (k < 6 && grow(a, -(k + .25)).length) k += .25; return k; };
 export const within = (a: Region, x: number, y: number) => { let w = false; const X = x * 10000, Y = y * 10000; for (const p of a) for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i].y > Y) !== (p[j].y > Y) && X < ((p[j].x - p[i].x) * (Y - p[i].y)) / (p[j].y - p[i].y) + p[i].x) w = !w; return w; };
-interface Run { a: V; b: V; d: string; len: number; whole: boolean; from: number }
+interface Run { a: V; b: V; d: string; len: number; whole: boolean; from: number; name?: string }
 /** Exact pieces of a path that stay outside an area. */
 export function runs(d: string | undefined, away: Region): Run[] {
   if (!d) return []; return segs(d).flatMap((s, from) => {
@@ -42,12 +46,13 @@ export function runs(d: string | undefined, away: Region): Run[] {
   });
 }
 const text = (l: { d: string }[]) => l.map((r) => r.d).join('');
-const solidBadge = (b?: Badge): Region => (b ? minus(join(region(b.solid), inked(b.stroke, SW)), b.cut ? inked(b.cut, SW) : []) : []);
+const solidBadge = (b?: Badge, w = SW): Region => (b ? minus(join(region(b.solid), inked(b.stroke, w)), b.cut ? inked(b.cut, SW) : []) : []);
 /** The clear space: the badge's own shape, 1.5 wider on every side. Where it reaches the edge of the canvas it runs straight on, so no beak is left there. */
-const rooms = new Map<Badge, Region>();
-const roomOf = (b: Badge): Region => {
-  const was = rooms.get(b); if (was) return was; const g = settle(grow(filled(solidBadge(b)), GAP), b.calm ?? .4), y0 = b.solid && !b.stroke ? 20.4 : 21.25, x0 = b.solid && !b.stroke ? 21.15 : 21.25, low = both(g, box(0, y0, 30, .02)), right = both(g, box(x0, 0, .02, 30)), L = low.length ? ext(low) : null, R = right.length ? ext(right) : null;
-  const r = settle(join(g, L ? box(L[0], y0, 30 - L[0], 9) : [], R ? box(x0, R[1], 9, 30 - R[1]) : []), .4); rooms.set(b, r); return r;
+const rooms = new Map<string, Region>(), names = new WeakMap<Badge, number>(); let seen = 0;
+export const roomOf = (b: Badge, w = SW): Region => clearOf(b, GAP, w);
+export const clearOf = (b: Badge, gap: number, w = SW): Region => {
+  if (!names.has(b)) names.set(b, ++seen); const key = `${names.get(b)}|${b.stroke ? w : SW}|${gap.toFixed(2)}`, was = rooms.get(key); if (was) return was; const g = settle(grow(filled(solidBadge(b, w)), gap), b.calm ?? .4), y0 = b.solid && !b.stroke ? 20.4 : 21.25, x0 = b.solid && !b.stroke ? 21.15 : 21.25, low = both(g, box(0, y0, 30, .02)), right = both(g, box(x0, 0, .02, 30)), L = low.length ? ext(low) : null, R = right.length ? ext(right) : null;
+  const r = settle(join(g, L ? box(L[0], y0, 30 - L[0], 9) : [], R ? box(x0, R[1], 9, 30 - R[1]) : []), .4); rooms.set(key, r); return r;
 };
 /** Rounds the corners a cut leaves and takes away tails thinner than a stroke, and crumbs. */
 function clean(a: Region, was: Region, notes: string[]): Region {
@@ -76,23 +81,27 @@ export function swell(q: Drawing): Drawing {
   }).join(''); return { ...q, b };
 }
 /** Hard corners become arcs, and the whole drawing sits inside 2 to 22. */
-export function prepare(raw: Drawing): Drawing {
+export function prepare(raw: Drawing, told?: (x: number, y: number, k: number) => void): Drawing {
   const q = swell(raw), t: Drawing = { ...q }; for (const k of PARTS) if (t[k]) t[k] = k === 'b' || k === 's' ? round(t[k], q.r ?? 1.25, false, rests(q, k)) : k === 'f' || k === 'g' || k === 'front' ? round(t[k], .5) : round(t[k], .6); if (q.k && q.o && !q.over) { t.over = t.o; t.o = undefined; } delete t.k; pips(t); if (q.still) return t;
   const strokes = [t.b, t.s, t.d, t.o, t.over].filter(Boolean).join(''), e = ext(join(inked(strokes, SW), region(t.f), region(t.g), region(t.front))), w = e[2] - e[0], h = e[3] - e[1], most = 20.001; let k = 1;
   if (w > most || h > most) k = Math.min((20 - SW) / (w - SW), (20 - SW) / (h - SW), 1); const cx = (e[0] + e[2]) / 2, cy = (e[1] + e[3]) / 2, pull = (c: number, half: number) => Math.min(22 - half, Math.max(2 + half, c)), nx = pull(k === 1 ? cx : 12 + (cx - 12) * k, ((w - SW) * k + SW) / 2), ny = pull(k === 1 ? cy : 12 + (cy - 12) * k, ((h - SW) * k + SW) / 2);
-  if (k < 1 || Math.abs(nx - cx) > .004 || Math.abs(ny - cy) > .004) for (const p of PARTS) t[p] = move(t[p], nx - cx * k, ny - cy * k, k); return t;
+  if (k < 1 || Math.abs(nx - cx) > .004 || Math.abs(ny - cy) > .004) { told?.(nx - cx * k, ny - cy * k, k); for (const p of PARTS) t[p] = move(t[p], nx - cx * k, ny - cy * k, k); } return t;
 }
-export function build(raw: Drawing, badge?: Badge): Pair {
-  const q = prepare(raw), notes: string[] = [], room = badge ? roomOf(badge) : [], stop = badge ? grow(room, H) : [], far = badge ? grow(room, WALL + H) : [];
-  const bs = subs(q.b), B0 = region(q.b); let front: string[] = []; const holes: Hole[] = [], asked = q.as ?? {}; let nth = 0;
+export const build = (raw: Drawing, badge?: Badge): Pair => lay(prepare(raw), badge);
+const edges = new Map<string, [Region, Region, Region]>();
+/** Everything around a status, worked out once for each master and stroke width. */
+const around = (b: Badge, w: number) => { const room = roomOf(b, w), key = `${names.get(b)}|${w}`; let l = edges.get(key); if (!l) { if (edges.size > 400) edges.clear(); edges.set(key, l = [room, grow(room, w / 2), grow(room, WALL + w / 2)]); } return l; };
+/** Both styles of a drawing that is already fitted to the grid, at any stroke width. The solid always uses the plain width. */
+export function lay(q: Drawing, badge?: Badge, wide = SW): Pair {
+  const SW = wide, H = SW / 2, notes: string[] = [], [room, stop, far] = badge ? around(badge, SW) : [[], [], []] as [Region, Region, Region];
+  const bs = subs(q.b), B0 = region(q.b); const front: string[] = [], frontAt: number[] = [], holes: Hole[] = [], asked = q.as ?? {}; let nth = 0;
   // What is set into the main part, and what stands before or beside it.
-  const inset0 = grow(B0, .06); for (const d of subs(q.s)) { const a = region(d), i = nth++, c = area(both(a, B0)); if (!q.x && c > area(a) * .97) holes.push({ d, a, how: asked[i] ?? 'ring' }); else front.push(d); }
+  for (const d of subs(q.s)) { const a = region(d), i = nth++, c = area(both(a, B0)); if (!q.x && c > area(a) * .97) holes.push({ d, a, how: asked[i] ?? 'ring', name: `s${i}` }); else { front.push(d); frontAt.push(i); } }
   const S0 = region(front.join('')), lap = front.length > 0 && area(both(S0, B0)) > .02, over = lap && !!q.x, body0 = join(B0, S0), rim = grow(body0, H);
-  const open: string[] = []; for (const d of subs(q.d)) { const i = nth, closed = /Z/.test(d); if (closed) nth++; const a = closed ? region(d) : []; if (closed && area(a) > .4 && area(both(a, body0)) > area(a) * .97) holes.push({ d, a, how: asked[i] ?? 'ring' }); else open.push(d); }
-  for (const d of subs(q.o)) open.push(d);
+  const open: { d: string; name: string }[] = []; for (const [at, d] of subs(q.d).entries()) { const i = nth, closed = /Z/.test(d); if (closed) nth++; const a = closed ? region(d) : []; if (closed && area(a) > .4 && area(both(a, body0)) > area(a) * .97) holes.push({ d, a, how: asked[i] ?? 'ring', name: `d${at}` }); else open.push({ d, name: `d${at}` }); }
+  for (const [at, d] of subs(q.o).entries()) open.push({ d, name: `o${at}` });
   // Inner parts: a small one is an opening, a large one a line around a solid middle. Inside an opening things are solid again.
-  holes.sort((x, y) => area(y.a) - area(x.a)); const ids = new Map(holes.map((h) => [h, Object.keys(asked).length]));
-  void ids; void inset0;
+  holes.sort((x, y) => area(y.a) - area(x.a));
   for (const h of holes) { const up = holes.filter((p) => p !== h && area(p.a) > area(h.a) + .01 && area(both(p.a, h.a)) > area(h.a) * .97).pop(); if (up?.how === 'open') { h.how = 'solid'; continue; } if (h.how === 'ring' && !Object.values(asked).length && inradius(h.a) < 3.3) h.how = 'open'; }
   // Next to a badge a small part stays whole or goes, in both styles.
   const kept = holes.filter((h) => { if (!badge) return true; const c = area(both(h.a, stop)); if (c < .01 && apart(h.a, room, 3) >= (h.how === 'ring' ? H + .9 : 1.3)) return true; if (h.how === 'ring' && c < area(h.a) * .75) return true; notes.push(`part gone ${area(h.a).toFixed(1)}`); return false; });
@@ -111,36 +120,52 @@ export function build(raw: Drawing, badge?: Badge): Pair {
   const inWindow = (r: { d: string }) => { const i = inked(r.d, .3); return area(both(i, windows)) > area(i) * .6; };
   /** A line that only brushes past the badge stays whole instead of being pinched for a moment. */
   const near = badge ? grow(room, H + .72) : [], brush = (d: string, away: Region) => { const l = runs(d, away); return l.length > 1 && away === far && runs(d, near).length < l.length ? runs(d, near) : l; };
-  const inner = grow(body0, -.02), deep = grow(body0, -(WALL)), notdeep = minus(ALL, deep), solidRuns: Run[] = [], cutRuns: Run[] = [], lineRuns: Run[] = [];
-  for (const d of open) {
+  const inner = grow(body0, -.02), deep = grow(body0, -(WALL)), notdeep = minus(ALL, deep), solidRuns: Run[] = [], cutRuns: Run[] = [], tag = (name: string) => (r: Run): Run => ({ ...r, name }), lineRuns: Run[] = [], keepRun = (name: string, ...l: Run[]) => lineRuns.push(...l.map((r) => ({ ...r, name })));
+  for (const { d, name } of open) {
     const all = badge ? runs(d, slashed) : [{ a: [0, 0], b: [0, 0], d, len: length(segs(d)[0]), whole: true, from: 0 } as Run], own = all.reduce((t, r) => t + r.len, 0);
     for (const piece of all) {
       const inside = body0.length ? runs(piece.d, notdeep) : [], out = body0.length ? runs(piece.d, inner) : [piece];
       const inLen = inside.reduce((t, r) => t + r.len, 0), dot = piece.len < .02;
-      if (!badge) { lineRuns.push(...(slash.length ? least(runs(piece.d, slashed), 1) : [piece])); }
-      else if (dot) { if (within(grow(room, dot && within(body0, ...segs(piece.d)[0].start) ? H + .9 : H), ...segs(piece.d)[0].start)) { notes.push('dot gone'); continue; } lineRuns.push(piece); }
-      else { const l = brush(piece.d, inLen > piece.len * .5 ? far : stop), left = l.reduce((t, r) => t + r.len, 0); if (left < Math.min(1.2, own * .7) || (left < own * .34 && left < 3)) { notes.push(`line gone ${left.toFixed(1)}/${own.toFixed(1)}`); continue; } lineRuns.push(...least(l, 1)); }
-      const lim = badge ? join(notdeep, far) : notdeep; if (dot ? within(body0, ...segs(piece.d)[0].start) : inside.length) { if (dot) cutRuns.push(piece); else for (const r of badge && brush(piece.d, far).length < runs(piece.d, far).length ? runs(piece.d, notdeep) : runs(piece.d, slash.length ? join(lim, slashed) : lim)) { if (!r.whole && r.len <= .7) continue; const own = shy.length && !inWindow(r) ? runs(r.d, shy).filter((t) => t.len > .4) : []; cutRuns.push(...(own.length ? own : [r])); } }
-      if (dot ? !within(body0, ...segs(piece.d)[0].start) : out.length) solidRuns.push(...(dot ? [piece] : runs(piece.d, badge ? join(inner, stop) : slash.length ? join(inner, slashed) : inner)).filter((r) => r.whole || r.len > .1));
+      if (!badge) { keepRun(name, ...(slash.length ? least(runs(piece.d, slashed), 1) : [piece])); }
+      else if (dot) { if (within(grow(room, dot && within(body0, ...segs(piece.d)[0].start) ? H + .9 : H), ...segs(piece.d)[0].start)) { notes.push('dot gone'); continue; } keepRun(name, piece); }
+      else { const l = brush(piece.d, inLen > piece.len * .5 ? far : stop), left = l.reduce((t, r) => t + r.len, 0); if (left < Math.min(1.2, own * .7) || (left < own * .34 && left < 3)) { notes.push(`line gone ${left.toFixed(1)}/${own.toFixed(1)}`); continue; } keepRun(name, ...least(l, 1)); }
+      const lim = badge ? join(notdeep, far) : notdeep; if (dot ? within(body0, ...segs(piece.d)[0].start) : inside.length) { if (dot) cutRuns.push({ ...piece, name }); else for (const r of badge && brush(piece.d, far).length < runs(piece.d, far).length ? runs(piece.d, notdeep) : runs(piece.d, slash.length ? join(lim, slashed) : lim)) { if (!r.whole && r.len <= .7) continue; const own = shy.length && !inWindow(r) ? runs(r.d, shy).filter((t) => t.len > .4) : []; cutRuns.push(...(own.length ? own : [r]).map(tag(name))); } }
+      if (dot ? !within(body0, ...segs(piece.d)[0].start) : out.length) solidRuns.push(...(dot ? [piece] : runs(piece.d, badge ? join(inner, stop) : slash.length ? join(inner, slashed) : inner)).filter((r) => r.whole || r.len > .1).map(tag(name)));
     }
   }
   if (q.cut) cutRuns.push(...runs(q.cut, badge ? join(notdeep, far) : notdeep).filter((r) => r.whole || r.len > .5));
   const dotsOf = (d: string | undefined) => (d ? pieces(region(d)) : []).filter((p) => { if (!badge) return true; const ok = apart(p, room, 3) >= .9 && area(both(p, room)) < .01; if (!ok) notes.push(`mark gone ${area(p).toFixed(1)}`); return ok; });
-  const fs = dotsOf(q.f), gs = dotsOf(q.g), F = fs.flat(), G = gs.flat(), keepAll = !badge, dots = keepAll ? tidy([q.f, q.g, q.front].filter(Boolean).map((d) => abs(d!)).join('')) : [...fs, ...gs].map((p) => arcs(p)).join('') + (q.front ? abs(q.front) : '');
+  const fs = dotsOf(q.f), gs = dotsOf(q.g), keepAll = !badge, dots = keepAll ? tidy([q.f, q.g, q.front].filter(Boolean).map((d) => abs(d!)).join('')) : [...fs, ...gs].map((p) => arcs(p)).join('') + (q.front ? abs(q.front) : '');
+  const solve = (skip?: Set<string>, loose: Loose[] = []): Region => {
+  const stays = (r: { name?: string }) => !skip || !r.name || !skip.has(r.name), leave = (kind: Loose['kind'], l: { d: string; name?: string }[]) => l.filter((r) => !stays(r)).forEach((r) => loose.push({ name: r.name!, kind, d: tidy(r.d) }));
   // Openings, rings and what lies in them.
   const safe = grow(body, -SW), openings = kept.filter((h) => h.how === 'open').reduce((t, h) => join(t, both(grow(h.a, .45), safe)), [] as Region), solidIn = kept.filter((h) => h.how === 'solid').reduce((t, h) => join(t, grow(h.a, .45)), [] as Region);
-  const reach = grow(body, -(WALL + H)), ringRuns = kept.filter((h) => h.how === 'ring').flatMap((h) => runs(h.d, minus(ALL, reach))).filter((r) => r.whole || r.len > .5);
+  const reach = grow(body, -(WALL + H)), ringRuns = kept.filter((h) => h.how === 'ring').flatMap((h) => runs(h.d, minus(ALL, reach)).map(tag(h.name))).filter((r) => r.whole || r.len > .5);
   const inOpen = (r: { d: string }) => { if (!openings.length) return false; const i = inked(r.d, .3); return area(both(i, openings)) > area(i) * .6; };
-  const cuts = join(inked(text(cutRuns.filter((r) => !inOpen(r))), SW), inked(text(ringRuns), SW), inked(text(seams), SW)), ink = inked(text(cutRuns.filter(inOpen)), SW), Fin = F.length && openings.length ? both(F, openings) : [], Fcut = F.length ? minus(F, openings) : [];
+  if (skip) { leave('cut', cutRuns.filter((r) => !inOpen(r))); leave('stroke', cutRuns.filter(inOpen)); leave('cut', ringRuns); leave('stroke', solidRuns); fs.forEach((p, i) => { if (skip.has(`f${i}`)) loose.push({ name: `f${i}`, kind: openings.length && area(both(p, openings)) > area(p) * .5 ? 'solid' : 'hole', d: arcs(p) }); }); gs.forEach((p, i) => { if (skip.has(`g${i}`)) loose.push({ name: `g${i}`, kind: 'solid', d: arcs(p) }); }); }
+  const F = fs.filter((_, i) => !skip?.has(`f${i}`)).flat(), G = gs.filter((_, i) => !skip?.has(`g${i}`)).flat(), cuts = join(inked(text(cutRuns.filter((r) => stays(r) && !inOpen(r))), SW), inked(text(ringRuns.filter(stays)), SW), inked(text(seams), SW)), ink = inked(text(cutRuns.filter((r) => stays(r) && inOpen(r))), SW), Fin = F.length && openings.length ? both(F, openings) : [], Fcut = F.length ? minus(F, openings) : [];
   let fill = body.length ? minus(body, cuts) : []; if (Fcut.length) fill = minus(fill, Fcut); if (openings.length) fill = join(minus(fill, minus(openings, solidIn)), ink, Fin);
-  if (solidRuns.length) fill = join(fill, inked(text(solidRuns), SW)); if (G.length) fill = join(fill, G); if (q.over) fill = join(fill, inked(q.over, SW)); if (ahead.length) fill = join(fill, ahead); if (badge && fill.length) fill = minus(fill, room);
+  if (solidRuns.length) fill = join(fill, inked(text(solidRuns.filter(stays)), SW)); if (G.length) fill = join(fill, G); if (q.over) fill = join(fill, inked(q.over, SW)); if (ahead.length) fill = join(fill, ahead); if (badge && fill.length) fill = minus(fill, room);
   if (body.length && (cuts.length || openings.length)) fill = tidyCrumbs(fill, notes);
+  if ((badge || slash.length) && body.length) { const ink = inked(text(lb) + text(ls), SW), gone = pieces(body).filter((p) => size(p) < 12 && area(both(ink, p)) < .2); if (gone.length) { notes.push(`piece gone ${gone.map((p) => size(p).toFixed(1)).join(' ')}`); fill = minus(fill, grow(gone.flat(), .02)); } }
+  return fill; };
   // An outline goes with the solid piece it belongs to.
   if (badge) { const all = grow(body, .3); lb = lb.filter((r) => { const i = inked(r.d, .4), ok = r.whole || area(both(i, all)) > area(i) * .6; if (!ok) notes.push(`edge gone ${r.len.toFixed(1)}`); return ok; }); }
-  if ((badge || slash.length) && body.length) { const ink = inked(text(lb) + text(ls), SW), gone = pieces(body).filter((p) => size(p) < 12 && area(both(ink, p)) < .2); if (gone.length) { notes.push(`piece gone ${gone.map((p) => size(p).toFixed(1)).join(' ')}`); fill = minus(fill, grow(gone.flat(), .02)); } }
-  const ringLines = kept.flatMap((h) => (badge ? runs(h.d, h.how === 'ring' ? stop : []) : [{ d: h.d }])), line = tidy(text(lb) + text(ls) + text(ringLines) + text(lineRuns) + (q.over ? abs(q.over) : ''));
-  return { fill: arcs(fill), line, dots, badge, mark: badge ? arcs(solidBadge(badge)) : undefined, notes, cutLine: slash.length > 0 };
+  const ringLines = kept.flatMap((h) => (badge ? runs(h.d, h.how === 'ring' ? stop : []).map((r) => ({ d: r.d, name: h.name })) : [{ d: h.d, name: h.name }])), line = tidy(text(lb) + text(ls) + text(ringLines) + text(lineRuns) + (q.over ? abs(q.over) : ''));
+  // The same paths by role, and where each one came from.
+  const from = new Map<string, string>(), parts: Pair['parts'] = {}, put = (k: Role, l: { d: string; name?: string }[]) => { const t = l.map((r) => { const d = tidy(r.d); if (r.name) from.set(d, r.name); return d; }).join(''); if (t) parts[k] = (parts[k] ?? '') + t; }, of = (k: string, l: { d: string; name?: string }[]) => l.filter((r) => r.name![0] === k);
+  put('b', lb.map((r) => ({ d: r.d, name: `b${r.from}` }))); put('s', [...ls.map((r) => ({ d: r.d, name: `s${frontAt[r.from]}` })), ...of('s', ringLines)]); put('d', [...of('d', ringLines), ...of('d', lineRuns)]); put('o', of('o', lineRuns)); if (q.over) put('o', subs(q.over).map((d) => ({ d })));
+  if (keepAll) { put('f', subs(q.f).map((d, i) => ({ d, name: `f${i}` }))); put('g', [...subs(q.g).map((d, i) => ({ d, name: `g${i}` })), ...subs(q.front).map((d) => ({ d }))]); } else { put('f', fs.map((p) => ({ d: arcs(p) }))); put('g', [...gs.map((p) => ({ d: arcs(p) })), ...subs(q.front).map((d) => ({ d }))]); }
+  let solid: Region | undefined, path: string | undefined; const area0 = () => (solid ??= wide === 1.5 ? solve() : lay(q, badge).solid);
+  /** The solid with some of its parts set free, so they can move. Put together again at rest it is the same picture. */
+  const free = (want: Set<string>): { still: string; loose: Loose[] } => {
+    const loose: Loose[] = []; let rest = solve(want, loose);
+    for (const k of ['b', 's'] as const) subs(q[k]).forEach((d, i) => { const name = `${k}${i}`; if (!want.has(name) || loose.some((l) => l.name === name)) return; const own = grow(region(d), H + .05), others = k === 'b' ? grow(S0, H + .05) : [], mine = both(rest, others.length ? minus(own, others) : own); if (area(mine) < .3) return; loose.push({ name, kind: 'solid', d: arcs(mine) }); rest = minus(rest, k === 'b' && others.length ? minus(grow(region(d), H + .02), others) : grow(region(d), H + .02)); });
+    return { still: arcs(rest), loose };
+  };
+  return { free, get solid() { return area0(); }, get fill() { return (path ??= arcs(area0())); }, line, dots, parts, from, badge, mark: badge ? markOf(badge) : undefined, notes, cutLine: slash.length > 0 };
 }
+const marked = new WeakMap<Badge, string>(), markOf = (b: Badge) => { let m = marked.get(b); if (!m) marked.set(b, m = arcs(solidBadge(b))); return m; };
 const tidyCrumbs = (a: Region, notes: string[]): Region => pieces(a).filter((p) => { const ok = size(p) > .5; if (!ok) notes.push(`speck ${size(p).toFixed(2)}`); return ok; }).flat();
 const svg = (inner: string, px = 24) => `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none">${inner}</svg>`;
 export const fillSvg = (r: Pair, px?: number) => svg(`<path fill="currentColor" fill-rule="evenodd" d="${r.fill}"/>${r.mark ? `<path fill="currentColor" fill-rule="evenodd" d="${r.mark}"/>` : ''}`, px);

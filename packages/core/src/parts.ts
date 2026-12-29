@@ -1,11 +1,13 @@
 import { splitSubs, tidy } from './path';
 import { apart, both, box, corner, cramped, grow, hull, inked, join, minus, outlineOf, pieces, recent, region, rough, ROUGH, settle, size, slots, soften, solidOnly, tips, trim, divides, type Region } from './solid';
 import type { Shape } from './types';
+import { clearOf } from './pair/kit';
+import { BADGES } from './pair/badges';
 /**
  * Fits the parts of an icon together. A drawing is authored as whole shapes that overlap; here the overlaps are resolved
  * into real edges, so nothing has to be hidden by a mask later on.
  */
-export interface Fitted extends Shape { /** Outlines as strokes, open where something passes in front. */ lb?: string; ls?: string; /** Area that throws a shadow. */ sh?: string; /** Clear space to take out of the finished solid. */ cut?: Region; /** Which drawn piece a new path came from. */ from: Map<string, string> }
+export interface Fitted extends Shape { /** Outlines as strokes, open where something passes in front. */ lb?: string; ls?: string; /** Area that throws a shadow. */ sh?: string; /** Clear space to take out of the finished solid. */ bite?: Region; /** Which drawn piece a new path came from. */ from: Map<string, string> }
 /** Clear space between two solid parts, and between a drawing and its status. The same everywhere, in units of the 24 grid. */
 export const GAP = 1.25;
 /** Between solids the space is as wide as a stroke, so ground and figure carry the same line. */
@@ -19,7 +21,9 @@ const nook = (a: Region): Region => corner(settle(a, .5));
 const rooms = new Map<string, Region>();
 /** Space kept clear around whatever stands in front: a smooth contour at an even distance, not a box. */
 export function room(q: Shape, status: boolean, by: number): Region {
-  const key = `${status}|${q.u ?? ''}|${by.toFixed(3)}|${q.o ?? ''}|${q.g ?? ''}`; let r = rooms.get(key); if (r) return r;
+  const key = `${status}|${q.m ?? q.u ?? ''}|${by.toFixed(3)}|${q.o ?? ''}|${q.g ?? ''}`; let r = rooms.get(key); if (r) return r;
+  // A status from the shared set brings its own clear space, the same in every style.
+  if (q.m) { rooms.set(key, r = clearOf(BADGES[q.m], Math.max(.2, by - .75))); return r; }
   r = status ? nook(grow(q.u ? hull(join(inked(q.o, .1), region(q.g))) : join(inked(q.o, .1), solidOnly(region(q.g))), by)) : settle(join(inked(q.o, by * 2), q.g ? grow(hull(region(q.g)), by) : []), .8); if (rooms.size > 600) rooms.clear(); rooms.set(key, r); return r;
 }
 const text = (l: { d: string }[]) => l.map((x) => x.d).join('') || undefined;
@@ -41,12 +45,12 @@ const area = (d: string | undefined, r: Region, round: number): string | undefin
 export interface Fit { /** Half the width of the status strokes. */ half: number; /** Half the width of the outline a style adds around closed shapes. */ rim: number; /** Width of strokes on closed shapes, and of free ones. */ line: number; free: number; cap: 'round' | 'butt' | 'square'; /** Closed shapes become one solid here, so the opening is cut from the result. */ solid?: boolean; /** Details are cut out here, so they need a wall next to the opening. */ holes?: boolean; status: boolean }
 /** The drawing behind a status, opened up around it. */
 export const opened = (q: Shape, w: Fit): Fitted => once(q, `open ${JSON.stringify(w)}`, () => {
-  const reach = w.half + (w.solid ? CLEAR : GAP), end = (width: number) => (w.cap === 'butt' ? 0 : width / 2), R = (by: number) => room(q, w.status, reach + by), r = keeps(q, w.status), part = (d?: string) => (w.solid ? d : area(d, R(w.rim), w.rim ? .1 : .3)), b = r.b ? part(q.b) : undefined, s = r.s ? part(q.s) : undefined;
+  const reach = q.m ? .75 + 1.5 : w.half + (w.solid ? CLEAR : GAP), end = (width: number) => (w.cap === 'butt' ? 0 : width / 2), R = (by: number) => room(q, w.status, reach + by), r = keeps(q, w.status), part = (d?: string) => (w.solid ? d : area(d, R(w.rim), w.rim ? .1 : .3)), b = r.b ? part(q.b) : undefined, s = r.s ? part(q.s) : undefined;
   // An outline or a detail goes when the piece it belongs to has gone.
   const seen = join(region(b), region(s)), all = join(region(q.b), region(q.s)), belongs = (src: string | undefined) => { const l = splitSubs(src ?? ''); return (x: { from: number }) => size(both(grow(region(l[x.from]), .3), seen)) > .05; }, rests = (d: string) => { const i = inked(d, .2), n = size(i); return size(both(i, all)) < n * .5 || size(both(i, w.solid ? minus(seen, R(0)) : seen)) > n * .5; };
   const lb = b && strokes(q.b, q.x && s ? join(R(end(w.line)), region(q.s)) : R(end(w.line)), 3).filter(belongs(q.b)), ls = s && strokes(q.s, R(end(w.line)), 3).filter(belongs(q.s));
   const d = r.d.flatMap((x) => (w.holes && (r.cross.has(x) || uncut(x, R(end(w.line) + WALL))) ? [{ d: x }] : trim(x, R(end(w.line) + (w.holes ? WALL : 0)), 1.5))).filter((x) => rests(x.d));
-  return { b, s, lb: lb ? text(lb) : undefined, ls: ls ? text(ls) : undefined, d: text(d), o: text(r.o.flatMap((x) => trim(x, R(end(w.free)), 1.8))), f: r.f, g: r.g, x: s ? q.x : undefined, sh: b && area(q.b, R(1.8), .35), cut: w.solid ? R(0) : undefined, from: new Map() };
+  return { b, s, lb: lb ? text(lb) : undefined, ls: ls ? text(ls) : undefined, d: text(d), o: text(r.o.flatMap((x) => trim(x, R(end(w.free)), 1.8))), f: r.f, g: r.g, x: s ? q.x : undefined, sh: b && area(q.b, R(1.8), .35), bite: w.solid ? R(0) : undefined, from: new Map() };
 });
 /** Which parts of a drawing survive next to a status. Decided once, so every style shows the same parts: a piece stays whole, is trimmed cleanly, or goes. */
 const keeps = (q: Shape, status: boolean) => once(q, 'keeps', () => {
@@ -112,7 +116,7 @@ export const solids = (q: Fitted, sw: number, gap: number, cutout: 'all' | 'top'
   if (q.g && B.length) { const room = grow(region(q.g), gap * .85), c = minus(B, room); if (size(B) - size(c) > .01 && size(both(region(q.g), B)) < .05) B = soften(c, .4); }
   const edge = (q.b ?? '') + (q.s ?? ''), holes = q.d || q.f ? join(q.d ? slots(q.d, edge, sw, H) : [], region(q.f)) : [], bite = (a: Region, h = holes) => (h.length ? soften(minus(a, h), .3) : a), top = S;
   if (cutout === 'all') B = bite(B); if (cutout !== 'none') { const mine = q.d ? splitSubs(q.d).filter((x) => { const i = inked(x, .2); return size(both(i, S0)) > Math.min(.1, size(i) * .5); }) : []; S = bite(S, join(mine.length ? slots(mine.join(''), edge, sw, H) : [], region(q.f))); }
-  if (q.cut) { B = cleared(B, q.cut, .3); S = cleared(S, q.cut, .3); }
+  if (q.bite) { B = cleared(B, q.bite, .3); S = cleared(S, q.bite, .3); }
   // Dots left standing inside a symbol are part of it: eyes, keys, pips.
   const sheer = region(q.f), pips = q.f ? minus(solidOnly(sheer), sheer) : [];
   const name = (a: Region, d: string | undefined, k: string) => { const l = d ? splitSubs(d).map((x) => region(x)) : []; const own = l.map((x) => size(x)); return pieces(a).filter((p) => { const n = size(p), i = own.length === 1 ? 0 : l.findIndex((x) => size(both(p, grow(x, H))) > n * .5); return n > Math.min(1.6, Math.max(.55, (own[i] ?? 9) * .6)) || (n > .3 && size(both(p, pips)) > n * .8); }).map((p) => { const out = outlineOf(p), mine = l.map((x, i) => [size(both(p, grow(x, H))), i]).filter((x) => x[0] > .3); if (mine.length === 1) names.set(tidy(out), `${k}${mine[0][1]}`); return out; }).join(''); };

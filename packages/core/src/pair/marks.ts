@@ -1,4 +1,4 @@
-import { grow, inked, join, minus, region, type Region } from '../../packages/core/src/solid';
+import { grow, inked, join, minus, region, type Region } from '../solid';
 import { arcs } from './arcs';
 import { poly } from './path';
 /** Small symbols for the inside of an object, in a nine unit box around 0,0. Every bar is at least 1.4 and every opening at least 1.1, so they stay open at 24 pixels. */

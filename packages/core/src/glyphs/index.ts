@@ -14,8 +14,13 @@ import { FRAMES } from './frames';
 import { HOST_CLASS } from './hosts';
 import { INNER, MARKS, type Mark } from './marks';
 import { SNUG } from './snug';
+import { settled, statused, statusParts } from '../pair/drawn';
+import { swell, type Drawing } from '../pair/kit';
+import { move, round } from '../pair/path';
+import { AWAY, FRAME, MARK, PATCH, REDRAW } from '../pair/redraw';
+import { SIZES } from '../pair/sizes';
 
-const VERSION = '1.0.0';
+const VERSION = '3.0.0';
 /** Wording, motion and sound of the first statuses. Their drawing comes from the shared symbols, like every other status. */
 const BADGE: Record<string, { tags: string; verb: string; anim: string; sound: string }> = {
   plus: { tags: 'add new create', verb: 'with an add badge', anim: 'twist:o', sound: 'add' },
@@ -41,11 +46,6 @@ const HOSTS: Record<string, string> = {
 const SPELL: Record<string, string> = { wifi: 'Wi-Fi', tshirt: 'T-shirt', 'printer-3d': '3D Printer', 'e-reader': 'E-reader', 'u-turn': 'U-turn', 'i-beam': 'I-beam', 'x-ray': 'X-ray' };
 const title = (id: string) => SPELL[id] ?? id.split('-').map((w) => (/^(ai|qr|vr|id|tv|usb|nfc|dna|cpu|ufo|api|rss|cctv|atm|sim|ram|ev|vpn)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(' ');
 
-/** Optical centring found by the QA pass: drawings whose ink sat more than 1.3 units off the middle. */
-const NUDGE: Record<string, [number, number]> = { 'barrier-gate': [0, -1.5], 'area-chart': [0, -1.5], 'u-turn': [2, 0], rainbow: [0, -1.5], faucet: [1.25, -1.5], 'desk-lamp': [-1.5, 0], conveyor: [0, -1.5], caliper: [0, 1.75], pulley: [1.5, 0], 'concierge-bell': [0, -1.5], 'spray-bottle': [-1.5, 0] };
-const smooth = (q: Shape): Shape => ({ ...q, ...(q.b && { b: ease(q.b) }), ...(q.s && { s: ease(q.s) }) });
-const centre = (id: string, q: Shape): Shape => { const m = NUDGE[id]; return m ? { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((k) => q[k]).map((k) => [k, shift(q[k]!, ...m)])) } : q; };
-
 /** Statuses that make sense for each kind of thing. Hosts are listed in hosts.ts, which `npm run hosts` measures. */
 const STATUS: Record<string, string> = {
   data: 'plus minus check x alert lock up down refresh search edit link share star heart clock question gear user dollar play pause code right left',
@@ -54,15 +54,9 @@ const STATUS: Record<string, string> = {
   place: 'plus minus check x alert lock search star heart clock question user dollar key', vehicle: 'plus minus check x alert lock clock search refresh bolt dollar star heart question gear user',
   product: 'plus minus check x star heart search dollar percent question alert clock', living: 'plus minus check x heart star search alert question',
 };
-/** Room for a status: a round bite that runs out to the corner, so no crumbs of the base are left beside it. */
-const ROOM = 'M12.920 19.500A5.300 5.300 0 0 1 19.500 12.920V12.400H30V30H12.400V19.500Z';
-/** Statuses open enough for the clear space to follow every arm. It runs round the others as a whole. */
-const HUG = new Set(['plus', 'check']);
-/** Centre and scale of a status. It fills the corner, out to the edge of the canvas. */
-const SPOT = [17.9, 17.9, .86] as const;
 const SAY: Record<string, string> = { plus: 'add', minus: 'remove', check: 'confirmed', x: 'failed or cancelled', alert: 'needs attention', lock: 'locked', up: 'upload', down: 'download', refresh: 'sync or renew', search: 'search', edit: 'edit', link: 'link', share: 'share', star: 'favorite', heart: 'liked', clock: 'scheduled or recent', question: 'help', info: 'details', gear: 'settings', user: 'personal or assigned', dollar: 'price or cost', play: 'start', pause: 'paused', code: 'developer', right: 'export', left: 'import', bolt: 'fast or charging', wifi: 'connected', percent: 'discount', key: 'access' };
 /** Where a symbol's pieces sit once they are added to a drawing that already has marks of its own. */
-const aim = (m: Mark, d: string, f: string, d0: number, f0: number) => { const n = m.d ? splitSubs(m.d).length : 0, k = m.f ? splitSubs(m.f).length : 0; return `${m.move}:${[n && `${d}${d0}-${d0 + n - 1}`, k && `${f}${f0}-${f0 + k - 1}`].filter(Boolean).join('+')}`; };
+const aim = (verb: string, [n, k]: [number, number], d: string, f: string, d0: number, f0: number) => `${verb}:${[n && `${d}${d0}-${d0 + n - 1}`, k && `${f}${f0}-${f0 + k - 1}`].filter(Boolean).join('+')}`;
 /** Artwork is put together when it is first needed, so ten thousand icons load as quickly as a few hundred. */
 const lazy = (g: Omit<Glyph, 'shape'>, make: () => Shape): Glyph => { let q: Shape | undefined; return Object.defineProperty(g, 'shape', { enumerable: true, configurable: true, get: () => (q ??= make()) }) as Glyph; };
 /**
@@ -93,6 +87,25 @@ export const behind = (id: string, whole: Shape): Shape => {
   const q: Shape = LEAVE[id] ? { ...whole, [LEAVE[id]]: undefined } : ASIDE[id] ? { ...whole, ...ASIDE[id] } : whole, fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
   return { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((n) => q[n]).map((n) => [n, place(q[n]!, x, y, k)])) };
 };
+/** The authored drawing: a redrawn one where there is one, else the first drawing with its corrections. */
+const own = new Map<string, Shape>();
+const bare = (q: Shape): Drawing => { const { u, ho, hg, ...rest } = q; void u; void ho; void hg; return rest as Drawing; };
+const drawing = (id: string): Drawing => REDRAW[id] ?? { ...bare(own.get(id)!), ...PATCH[id] };
+/** The same drawing when a status takes its corner: what it shows moves aside. */
+const hosts = new Map<string, Shape>();
+const hosted = (id: string): Shape => { let q = hosts.get(id); if (!q) hosts.set(id, q = settled(AWAY[id] ? { ...drawing(id), ...AWAY[id] } : bare(behind(id, drawing(id))))); return q; };
+/** A blank object ready to take a symbol, and where the symbol goes. */
+export interface Frame { shape: Drawing; readonly drawn: Shape; /** How the grid moved and scaled the object. What sits in it goes along. */ by: [number, number, number]; at: [number, number, number]; free: boolean }
+const blanks = new Map<string, Frame>();
+export const frameOf = (fr: (typeof FRAMES)[number]): Frame => { let f = blanks.get(fr.id); if (!f) { const x = FRAME[fr.id], shape = swell(x?.shape ?? (fr.shape as Drawing)); let drawn: Shape | undefined; const by: Frame['by'] = [0, 0, 1]; blanks.set(fr.id, f = { shape, by, get drawn() { return (drawn ??= settled(shape, (...v) => { by.splice(0, 3, ...v); })); }, at: (x?.at ?? fr.at) as [number, number, number], free: !!(fr.free || x?.free) }); } return f; };
+/** A symbol as it is drawn inside a frame: strokes, solid parts, and its size against the others. */
+export const markOf = (id: string): { d?: string; f?: string; k: number; move: string } => { const m = marks.get(id)!, x = MARK[id], i = INNER[id]; return { d: x ? x.d : i ? undefined : m.d, f: x ? x.f : i ? i[1] : m.f, k: x?.k ?? 1, move: i ? i[0] : m.move }; };
+const fits = new Map(SIZES.split('|').filter(Boolean).flatMap((l) => { const [frame, rest] = l.split(': '), w = rest.split(' '); return w.flatMap((x, i): [string, [number, number, number]][] => { if (i % 2) return []; const [k, a = 0, b = 0] = w[i + 1].split(',').map(Number); return [[`${frame}-${x}`, [k, a, b]]]; }); }));
+const framed = (fr: (typeof FRAMES)[number], mark: string): Shape => {
+  const F = frameOf(fr), m = markOf(mark), [x, y, most] = F.at, [k, dx, dy] = fits.get(`${fr.id}-${mark}`) ?? [Math.round((snug.get(`${fr.id}-${mark}`) ?? most * m.k) * 100) / 100, 0, 0], D = F.free ? 'o' : 'd', S = F.free ? 'g' : 'f', d = move(m.d, x + dx, y + dy, k), f = move(m.f, x + dx, y + dy, k), both = (a?: string, b?: string) => [a, b].filter(Boolean).join('') || undefined;
+  if (F.free) return settled({ ...F.shape, [D]: both(F.shape[D], d), [S]: both(F.shape[S], f) });
+  const q = F.drawn; return { ...q, [D]: both(q[D], move(round(d, .6), ...F.by)), [S]: both(q[S], move(round(f, .5), ...F.by)) };
+};
 const said = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/^(that|with|about|shows|made)$/.test(w));
 const marks = new Map(MARKS.map((m) => [m.id, m]));
 /** Symbols that need a little more room in a frame than the rest. */
@@ -100,15 +113,14 @@ export const snug = new Map(SNUG.split('|').filter(Boolean).flatMap((l) => { con
 function compose(out: Glyph[], byId: Map<string, Glyph>) {
   const add = (g: Glyph) => { if (byId.has(g.id)) return; byId.set(g.id, g); out.push(g); };
   for (const g of out) byId.set(g.id, g);
-  for (const fr of FRAMES) { const [x, y, most] = fr.at, d0 = fr.shape[fr.free ? 'o' : 'd'] ? splitSubs(fr.shape[fr.free ? 'o' : 'd']!).length : 0, f0 = fr.shape[fr.free ? 'g' : 'f'] ? splitSubs(fr.shape[fr.free ? 'g' : 'f']!).length : 0, own = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const mark of MARKS) { const m = INNER[mark.id] ? { ...mark, d: undefined, move: INNER[mark.id][0], f: INNER[mark.id][1] } : mark;
-    if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const k = snug.get(`${fr.id}-${m.id}`) ?? most, q = smooth(fr.shape), D = fr.free ? 'o' : 'd', F = fr.free ? 'g' : 'f';
-    const shape = (): Shape => ({ ...q, [D]: [q[D], m.d && place(m.d, x, y, k)].filter(Boolean).join('') || undefined, [F]: [q[F], m.f && place(m.f, x, y, k)].filter(Boolean).join('') || undefined }), tags = [...new Set([...m.tags.split(' '), ...m.topic.toLowerCase().split(' ').filter((w) => w.length > 2), ...own])];
-    add(lazy({ id: `${fr.id}-${m.id}`, name: `${fr.name} ${title(m.id)}`, category: fr.category, tags, keywords: [...new Set([m.id, ...tags, ...m.place.toLowerCase().split(' '), ...kin, ...said(fr.say(m))])], description: `${fr.say(m)}.`, anim: aim(m, D, F, d0, f0), sound: m.sound, version: '2.0.0', kind: 'pair', frame: fr.id }, shape));
+  const count = (d?: string) => (d ? splitSubs(d).length : 0);
+  for (const fr of FRAMES) { const F = frameOf(fr), D = F.free ? 'o' : 'd', S = F.free ? 'g' : 'f', d0 = count(F.shape[D]), f0 = count(F.shape[S]), title0 = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const m of MARKS) {
+    if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const x = markOf(m.id), tags = [...new Set([...m.tags.split(' '), ...m.topic.toLowerCase().split(' ').filter((w) => w.length > 2), ...title0])];
+    add(lazy({ id: `${fr.id}-${m.id}`, name: `${fr.name} ${title(m.id)}`, category: fr.category, tags, keywords: [...new Set([m.id, ...tags, ...m.place.toLowerCase().split(' '), ...kin, ...said(fr.say(m))])], description: `${fr.say(m)}.`, anim: aim(x.move, [count(x.d), count(x.f)], D, S, d0, f0), sound: m.sound, version: '3.0.0', kind: 'pair', frame: fr.id }, () => framed(fr, m.id)));
   } }
   for (const [kind, ids] of Object.entries(HOST_CLASS)) for (const id of ids.split(' ')) { const h = byId.get(id); if (!h) throw new Error(`Unknown host ${id}`); for (const key of (STATUS[kind] ?? '').split(' ').filter(Boolean)) {
-    if (CLASH.has(`${id}-${key}`)) continue; const m = marks.get(key)!, tags = [...h.tags.slice(0, 3), ...m.tags.split(' ')];
-    const shape = (): Shape => { const t = behind(id, h.shape); return ({ ...t, k: ROOM, ...(HUG.has(key) ? {} : { u: 1 as const }), ho: t.o, hg: t.g, o: m.d && place(m.d, ...SPOT), g: m.f && place(m.f, ...SPOT) }); };
-    add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: aim(m, 'o', 'g', 0, 0), sound: m.sound, version: '2.0.0', base: id, kind: 'badge' }, shape));
+    if (CLASH.has(`${id}-${key}`) || byId.has(`${id}-${key}`)) continue; const m = marks.get(key)!, tags = [...h.tags.slice(0, 3), ...m.tags.split(' ')];
+    add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: aim(m.move, statusParts(key), 'o', 'g', 0, 0), sound: m.sound, version: '3.0.0', base: id, kind: 'badge' }, () => statused(hosted(id), key)));
   } }
 }
 /** Pairs that would repeat a drawing the library already has. Found by the near-duplicate scan. */
@@ -121,12 +133,12 @@ function build(): Glyph[] {
   for (const [category, list] of Object.entries(groups))
     for (const [id, tagStr, shape, ownMove, ownSound] of list) {
       const [anim, sound] = ASSIGN.get(id) ?? [ownMove, ownSound]; if (!anim || !sound) throw new Error(`${id} needs a motion and a sound`);
-      const tags = tagStr.split(' ');
-      out.push({
+      const tags = tagStr.split(' '); own.set(id, shape);
+      out.push(lazy({
         id, name: title(id), category, tags, keywords: [...new Set([...id.split('-'), ...tags, ...category.toLowerCase().split(/[^a-z]+/).filter(Boolean)])],
         description: `${title(id)} icon for ${category.toLowerCase()} interfaces. Works for ${tags.slice(0, 3).join(', ')}.`,
-        shape: smooth(centre(id, shape)), anim, sound, version: VERSION, kind: 'glyph',
-      });
+        anim, sound, version: VERSION, kind: 'glyph',
+      }, () => settled(drawing(id))));
     }
   const byId = new Map(out.map((g) => [g.id, g]));
   for (const [hostId, badges] of Object.entries(HOSTS)) {
@@ -136,12 +148,8 @@ function build(): Glyph[] {
       const b = BADGE[key];
       const id = `${hostId}-${key}`;
       if (byId.has(id)) continue;
-      const t = behind(hostId, h.shape), shape: Shape = { ...t, k: ROOM, ...(HUG.has(key) ? {} : { u: 1 as const }) };
-      // The base keeps its own free strokes, so it looks the same with and without a status.
-      shape.ho = t.o; shape.hg = t.g;
-      const m = marks.get(key)!; shape.o = m.d && place(m.d, ...SPOT); shape.g = m.f && place(m.f, ...SPOT);
       const tags = [...h.tags.slice(0, 3), ...b.tags.split(' ')];
-      out.push({ id, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), ...tags])], description: `${h.name} icon ${b.verb}.`, shape, anim: b.anim, sound: b.sound, version: '1.1.0', base: hostId, kind: 'badge' });
+      out.push(lazy({ id, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), ...tags])], description: `${h.name} icon ${b.verb}.`, anim: b.anim, sound: b.sound, version: '3.0.0', base: hostId, kind: 'badge' }, () => statused(hosted(hostId), key)));
     }
   }
   compose(out, byId);

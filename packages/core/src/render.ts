@@ -1,9 +1,11 @@
 import type { Glyph, Shape } from './types';
+import type { Pair } from './pair/kit';
 import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
 import { bounds, distance, flatten, halves, inside, rings, splitSubs, tidy, type Bounds } from './path';
 import { GAP, half, layered, light as slim, opened, room, solids, weight, within, type Fitted } from './parts';
 import { grow, inked, join as joined, minus, outlineOf, region } from './solid';
+import { pairOf } from './pair/drawn';
 import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
 export const STYLES = ['glass', 'layered', 'color', 'pixel', 'halftone', 'duotone', 'line', 'outline', 'outline-duo', 'fill', 'fill-duo', 'soft', '3d'] as const;
@@ -77,24 +79,48 @@ export const layerName = (id: string, role: string, badge = false) => `${object(
 const roleOf = (id: string, name: string) => { const p = `${object(id)}-`; if (!name.startsWith(p)) return name; const r = name.slice(p.length); return r === 'Body' ? 'Main-Shape' : r === 'Status' ? 'Accent' : r === 'Status-Fill' ? 'Marks' : r; };
 /** How much heavier than a plain stroke a status is drawn, so it holds up next to a solid body. */
 const STATUS_WEIGHT: Partial<Record<StyleId, number>> = { layered: 1.45, '3d': 1.4, glass: 1.45, soft: 1.35, color: 1.3, fill: 1.15, 'fill-duo': 1.15, halftone: 1.2 };
+/** Fill: one clean solid. While an icon moves, the parts that move are set free; at rest they add up to the same picture. */
+const solidLayers = (q: Shape, r: Pair, glyph: Pick<Glyph, 'id' | 'base'>, o: RenderOptions, uid: string, moves: Set<string> | null) => {
+  const main = o.gradient && HEX.test(o.gradient.from) && HEX.test(o.gradient.to) ? `url(#${uid}-user)` : safeColor(HEX.test(o.layers?.['Main-Shape']?.color ?? '') ? o.layers!['Main-Shape'].color : o.color, 'currentColor'), from = new Map<string, string>(), P = (d: string, c = main) => (d ? `<path d="${d}" fill="${c}" fill-rule="evenodd" data-ink=""/>` : ''), S = (d: string, c = main) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>`;
+  let defs = ''; if (main.startsWith('url')) { const g = o.gradient!, t = ((g.angle - 90) * Math.PI) / 180, dx = -Math.sin(t) * 10, dy = Math.cos(t) * 10; defs = `<linearGradient id="${uid}-user" gradientUnits="userSpaceOnUse" x1="${f(12 - dx)}" y1="${f(12 - dy)}" x2="${f(12 + dx)}" y2="${f(12 + dy)}"><stop stop-color="${g.from}"/><stop offset="1" stop-color="${g.to}"/></linearGradient>`; }
+  let body = P(r.fill), extra = '';
+  if (moves?.size) {
+    const { still, loose } = r.free(moves), cuts = loose.filter((l) => l.kind === 'cut' || l.kind === 'hole'), solid = loose.filter((l) => l.kind === 'solid'), strokes = loose.filter((l) => l.kind === 'stroke'); for (const l of loose) from.set(l.d, l.name);
+    if (loose.length) { body = P(still) + solid.filter((l) => /^[bs]/.test(l.name)).map((l) => P(l.d)).join(''); if (cuts.length) body = `<mask id="${uid}-cuts" maskUnits="userSpaceOnUse" ${FULL}><path d="M-6-6H30V30H-6Z" fill="#fff"/>${cuts.map((l) => (l.kind === 'cut' ? S(l.d, '#000') : P(l.d, '#000'))).join('')}</mask><g mask="url(#${uid}-cuts)">${body}</g>`; extra = strokes.map((l) => S(l.d)).join('') + solid.filter((l) => !/^[bs]/.test(l.name)).map((l) => P(l.d)).join(''); }
+  }
+  const layers: Layer[] = [{ name: layerName(glyph.id, 'Main-Shape', !!glyph.base), part: 'body', markup: body }]; if (extra) layers.push({ name: layerName(glyph.id, 'Accent'), part: 'detail', markup: extra });
+  return { layers: layers.filter((l) => l.markup), defs, c1: main, c2: main, from };
+};
 const boxes = new WeakMap<Shape, Shape>();
 /** The same clear space as a closed path, for the style that works in cells. */
 const boxed = (q: Shape, status: boolean): Shape => { let t = boxes.get(q); if (!t) boxes.set(q, t = { ...q, k: outlineOf(room(q, status, .75 + GAP)) }); return t; };
+/** Only the status is called Status. Strokes of the object it belongs to keep their own names. */
+const hosts = (l: Layer[]): Layer[] => l.map((x) => ({ ...x, name: x.name.replace(/-Status(-Fill)?$/, (_, fill) => (fill ? '-Marks' : '-Accent')) }));
 /** Build the named layers of an icon in one style, plus the defs they rely on. */
 export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'base'>, given: RenderOptions = {}): { layers: Layer[]; defs: string; c1: string; c2: string; from: Map<string, string> } {
   const o = given.layers ? { ...given, layers: Object.fromEntries(Object.entries(given.layers).map(([k, v]) => [roleOf(glyph.id, k), v])) } : given;
   const style = o.style ?? 'line', q = 'from' in glyph.shape ? glyph.shape : pair(clean(glyph.shape)), uid = o.ref ?? o.uid ?? 'lm', info = STYLE_INFO[style];
+  // The line styles and Fill come straight from the shared drawing: the same skeleton as strokes, and as one clean solid.
+  if (q.p && (info.group === 'Line' || style === 'fill')) {
+    const w = info.group === 'Line' ? Math.round((o.stroke ?? info.stroke) * 20) / 20 : 1.5, r = pairOf(q, w)!, moves = style === 'fill' && o.motion ? new Set(o.motion.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))) : null, base = { ...glyph, shape: { ...r.parts, from: r.from } as Fitted }, next = { ...given, style, uid, layers: o.layers, stroke: w };
+    const host = style === 'fill' ? solidLayers(q, r, glyph, o, uid, q.m ? null : moves) : buildLayers(base, next);
+    if (!q.m) return host; const col = safeColor(HEX.test(o.layers?.Accent?.color ?? '') ? o.layers!.Accent.color : o.color, 'currentColor');
+    const mark = (q.o ? `<path d="${q.o}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="${o.cap ?? 'round'}" stroke-linejoin="${o.join ?? 'round'}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${col}" fill-rule="evenodd" data-ink=""/>` : '');
+    return { ...host, layers: [...hosts(host.layers), { name: layerName(glyph.id, 'Accent', true), part: 'detail', markup: `<g data-status="">${style === 'fill' && !o.motion ? `<path d="${r.mark}" fill="${col}" fill-rule="evenodd"/>` : mark}</g>` }] };
+  }
   if (q.k && style !== 'pixel') {
     // What stands in front is drawn once, and the drawing behind it is opened up around that contour. The cut is part of the paths, so there is no mask to lose.
-    const w = o.stroke ?? info.stroke, k = STATUS_WEIGHT[style] ?? 1, fine = (k: number) => slim(q, w * (q.g ? Math.min(k, .95) : k)), solid = style === 'fill' || style === 'fill-duo', flat = info.group === 'Line' || style === 'duotone' || style === 'halftone';
+    const w = o.stroke ?? info.stroke, k = q.m ? 1.5 / w : STATUS_WEIGHT[style] ?? 1, fine = (k: number) => (q.m ? 1.5 : slim(q, w * (q.g ? Math.min(k, .95) : k))), solid = style === 'fill' || style === 'fill-duo', flat = info.group === 'Line' || style === 'duotone' || style === 'halftone';
     const shape = opened(q, { half: fine(k) / 2, rim: flat ? 0 : solid ? w / 2 : .45, line: style === 'halftone' ? w * .8 : w, free: solid ? w * (q.b ? 1.3 : 1.9) : style === 'glass' ? w * 1.45 : isRich(style) ? w * 1.4 : w, cap: o.cap ?? 'round', solid, holes: style === 'fill', status: !!glyph.base });
     const host = buildLayers({ ...glyph, shape }, { ...given, style, uid, layers: o.layers }), col = safeColor(o.color, isRich(style) && HEX.test(host.c1) ? host.c1 : 'currentColor'), sig = HEX.test(o.layers?.Accent?.color ?? '') ? o.layers!.Accent.color! : col, { defs } = host;
     const paint = (c: string, k = 1) => (q.o ? `<path d="${q.o}" fill="none" stroke="${c}" stroke-width="${f(fine(k))}" stroke-linecap="${o.cap ?? 'round'}" stroke-linejoin="${o.join ?? 'round'}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${c}" fill-rule="evenodd" data-ink=""/>` : '');
     const at = (x: number, y: number, m: string, extra = '') => `<g transform="translate(${f(x)} ${f(y)})"${extra}>${m}</g>`, tone1 = isRich(style) ? dark(sig, .18) : sig, low = dark(sig, .5);
     // A status is small, so it stays one solid colour. Only the material changes with the style.
     const status = style === 'layered' ? at(.35, .55, paint(low, 1.45)) + paint(tone1, 1.45) : style === '3d' ? [4, 3, 2, 1].map((i) => at(i * .14, i * .2, paint(low, 1.4))).join('') + paint(sig, 1.4) : style === 'glass' ? at(0, .5, paint(low, 1.45), ' opacity=".25"') + paint(tone1, 1.45) + (q.o ? at(-.15, -.3, `<path d="${q.o}" fill="none" stroke="#fff" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`) : '') : style === 'soft' ? paint(tone1, 1.35) : style === 'color' ? paint(tone1, 1.3) : style === 'fill' || style === 'fill-duo' ? paint(sig, 1.35) : style === 'halftone' ? paint(sig, 1.2) : paint(sig);
-    return { layers: [...host.layers.map((l) => ({ ...l, name: l.name.replace(/-Status(-Fill)?$/, (_, x) => (x ? '-Marks' : '-Accent')), })), { name: layerName(glyph.id, 'Accent', true), part: 'detail', markup: `<g data-status="">${status}</g>` }], defs, c1: host.c1, c2: host.c2, from: host.from };
+    return { layers: [...hosts(host.layers), { name: layerName(glyph.id, 'Accent', true), part: 'detail', markup: `<g data-status="">${status}</g>` }], defs, c1: host.c1, c2: host.c2, from: host.from };
   }
+  // Dots alone, as in More: in the line styles they stay dots, everywhere else they are the body.
+  const dots = !q.b && !q.o && !q.s && !!q.g; if (dots && info.group !== 'Line' && style !== 'pixel' && style !== 'fill-duo') return buildLayers({ ...glyph, shape: { b: q.g, p: q.p, k: undefined } }, given);
   const auto = autoColors(glyph.id, glyph.category, glyph.base), rich = isRich(style);
   let c1 = safeColor(o.color, rich ? auto[0] : 'currentColor'), c2 = safeColor(o.color2, rich ? (o.color && HEX.test(c1) ? light(c1, .5) : auto[1]) : c1);
   if (rich && !HEX.test(c1)) c1 = auto[0];
@@ -123,22 +149,26 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     const second = style === 'outline-duo' ? (safeColor(o.color2, HEX.test(c1) ? light(c1, .5) : c1)) : main;
     const dim = style === 'outline-duo' && second === c1 ? ' opacity=".42"' : '';
     if (style === 'outline-duo' && !q.s && !q.d && !q.f) {
+      // Behind a status a plain object steps back as a whole, and the status carries the strong tone.
+      if (dots) { const l = splitSubs(q.g!); add('Secondary-Shape', 'secondary', P(l.filter((_, i) => i % 2).join(''), ink('Secondary-Shape', second), dim)); add('Main-Shape', 'body', P(l.filter((_, i) => !(i % 2)).join(''), ink('Main-Shape', main))); }
+      else if (glyph.base && 'from' in q) add('Secondary-Shape', 'secondary', S((lb ?? '') + (q.o ?? ''), ink('Secondary-Shape', second), sw, dim)); else
       if (q.o && q.b) { add('Main-Shape', 'body', S(lb!, ink('Main-Shape', main))); add('Accent', 'detail', S(q.o, ink('Accent', second), sw, dim)); }
       else {
         const [near, far] = tones(q.o ?? lb!);
         add('Secondary-Shape', 'secondary', S(near, ink('Secondary-Shape', second), sw, dim)); add('Main-Shape', 'body', S(far, ink('Main-Shape', main)));
       }
     } else {
-      const thin = within(fit, sw);
+      const thin = 'from' in q ? sw : within(fit, sw);
       add('Main-Shape', 'body', q.b && S(lb!, ink('Main-Shape', main)), !q.b && q.o && S(q.o, ink('Main-Shape', main)));
       add('Secondary-Shape', 'secondary', q.s && G(S(ls!, ink('Secondary-Shape', second), thin, dim), ''));
       add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', second), thin, dim) : '') + (q.f ? P(q.f, ink('Details', second), dim) : ''), ''));
       if (q.b) add('Accent', 'detail', q.o && S(q.o, ink('Accent', main)));
     }
-    add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
+    if (style !== 'outline-duo' || !dots) add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
   } else if (style === 'fill' || style === 'fill-duo') {
     const duo = style === 'fill-duo', two = safeColor(o.color2, c1), low = duo && two === c1 ? ` opacity="${f(tone + .05)}"` : '';
-    if (solidOpen) {
+    if (dots) { const l = splitSubs(q.g!); add('Secondary-Shape', 'secondary', P(l.filter((_, i) => i % 2).join(''), ink('Secondary-Shape', two), low)); add('Main-Shape', 'body', P(l.filter((_, i) => !(i % 2)).join(''), ink('Main-Shape', main))); }
+    else if (solidOpen) {
       const parts = duo ? tones(q.o!) : [];
       if (duo) { add('Secondary-Shape', 'secondary', S(parts[0], ink('Secondary-Shape', two), weight(q, sw), low)); add('Main-Shape', 'body', S(parts.slice(1).join(''), ink('Main-Shape', main), weight(q, sw))); }
       else add('Main-Shape', 'body', S(q.o!, ink('Main-Shape', main), weight(q, sw)));
@@ -152,7 +182,7 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
         add('Accent', 'detail', a.o && S(a.o, ink('Accent', main), weight(q, sw)));
       }
     }
-    add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
+    if (!dots) add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
   } else if (style === 'duotone') {
     const two = safeColor(o.color2, c1), op = ` opacity="${f(tone * .8)}"`;
     if (q.b || q.s) add('Tint', 'body', G(P((q.b ?? '') , ink('Tint', two)) + (q.s ? P(q.s, ink('Tint', two)) : ''), op));
@@ -167,12 +197,16 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     if (q.b) add('Accent', 'detail', q.o && S(q.o, ink('Accent', main)));
     add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
   } else if (style === 'pixel') {
-    const n = o.pixels ?? 24, cells = pixelGrid(q.k ? boxed(q, !!glyph.base) : q, n), two = safeColor(o.color2, c1), low = two === c1;
-    const body = gridPath(cells, n, [2]), sec = gridPath(cells, n, [3]);
-    const crisp = ' shape-rendering="crispEdges"';
-    add('Body-Pixels', 'body', body && P(body, ink('Body-Pixels', two), crisp + (low ? ' opacity=".22"' : '')));
-    add('Secondary-Pixels', 'secondary', sec && P(sec, ink('Secondary-Pixels', two), crisp + (low ? ' opacity=".5"' : '')));
-    add('Ink-Pixels', 'detail', P(gridPath(cells, n, [1, 4]), ink('Ink-Pixels', main), crisp));
+    const n = o.pixels ?? 24, grid = (x: Shape) => pixelGrid(x.k ? boxed(x, !!glyph.base) : x, n), cells = grid(q), two = safeColor(o.color2, c1), low = two === c1;
+    const crisp = ' shape-rendering="crispEdges"', body = (c: Uint8Array) => gridPath(c, n, [2]), sec = (c: Uint8Array) => gridPath(c, n, [3]), marks = (c: Uint8Array) => gridPath(c, n, [1, 4]);
+    // A part that moves takes its own cells along: those that look different when it is left out.
+    const loose: [string, Uint8Array][] = [], still = cells.slice(); for (const at of q.k ? [] : new Set((o.motion?.tracks ?? []).map((t) => t.part))) { const m = /^([bsdofg])(\d+)$/.exec(at); if (!m) continue; const k = m[1] as 'b', l = splitSubs(q[k] ?? ''); if (!l[+m[2]]) continue; const without = grid({ ...q, [k]: l.filter((_, i) => i !== +m[2]).join('') || undefined }), own = new Uint8Array(cells.length); cells.forEach((v, i) => { if (v && still[i] === v && without[i] !== v) { own[i] = v; still[i] = without[i]; } }); loose.push([at, own]); }
+    const paintCells = (c: Uint8Array) => { const a = body(c), b = sec(c), d = marks(c); return (a ? P(a, ink('Body-Pixels', two), crisp + (low ? ' opacity=".22"' : '')) : '') + (b ? P(b, ink('Secondary-Pixels', two), crisp + (low ? ' opacity=".5"' : '')) : '') + (d ? P(d, ink('Ink-Pixels', main), crisp) : ''); };
+    add('Body-Pixels', 'body', body(still) && P(body(still), ink('Body-Pixels', two), crisp + (low ? ' opacity=".22"' : '')));
+    add('Secondary-Pixels', 'secondary', sec(still) && P(sec(still), ink('Secondary-Pixels', two), crisp + (low ? ' opacity=".5"' : '')));
+    add('Ink-Pixels', 'detail', marks(still) && P(marks(still), ink('Ink-Pixels', main), crisp));
+    for (const [at, c] of loose) { const m = paintCells(c); if (m) add('Moving-Pixels', 'detail', `<g data-part="${at}">${m}</g>`); }
+    const badge = gridPath(cells, n, [5]); if (badge) add('Accent', 'detail', `<g data-part="*">${P(badge, ink('Accent', main), crisp)}</g>`);
   } else if (style === 'halftone') {
     const two = safeColor(o.color2, c1), dots = halftone(q, 2.5 - (o.density ?? .5) * 1.7, o.contrast ?? .5);
     // The screen stops short of every detail. The space is cut out of the area the dots may fill.
@@ -305,6 +339,8 @@ export const partsOf = (layers: Layer[]) => new Set<Part>(layers.map((l) => l.pa
 function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<string>, glass: boolean, from: Map<string, string>): Layer[] {
   const want = new Set(mo.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))); if (!want.size) return layers;
   const map = new Map<string, string>(), own = new Map<string, string>(), status = q.k; if (status) for (const k of ['o', 'g'] as const) if (q[k]) splitSubs(q[k]!).forEach((x, i) => own.set(x, `${k}${i}`)); for (const k of ['g', 'f', 'o', 'd', 's', 'b'] as const) if (q[k] && !(status && (k === 'o' || k === 'g')) && !(glass && q.b && (k === 'b' || k === 's'))) splitSubs(q[k]!).forEach((x, i) => map.set(x, `${k}${i}`)); from.forEach((v, x) => splitSubs(x).forEach((y) => map.set(y, v)));
+  // Cells are merged into one path per tone, so the grid says itself which of them belong to a moving part.
+  layers = layers.map((l) => (/data-part/.test(l.markup) ? { ...l, markup: l.markup.replace(/<g data-part="([^"]+)">/g, (all, at: string) => { const n = at === '*' ? mo.tracks.map((t) => t.part).find((x) => /^[og]\d+$/.test(x)) : at; if (!n) return all; found.add(n); return `<g class="${uid}-${n}">`; }) } : l));
   // A glass body and its reflections share one silhouette, so they only ever move together.
   return layers.map((l) => (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: ((map) => l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; /* A ring and its holes stay one path, whatever part each came from. */ const of = /evenodd/.test(rest) ? rings(l2) : l2.map((_, i) => i), runs: [string, string][] = []; l2.forEach((x, i) => { if (of[i] !== i) return; const n = names[i]!, last = runs[runs.length - 1], whole = x + l2.filter((_, j) => j !== i && of[j] === i).join(''); if (last && last[0] === n) last[1] += whole; else runs.push([n, whole]); }); return runs.map(([n, x]) => { const p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }))(/data-status/.test(l.markup) ? own : map) }));
 }
@@ -341,4 +377,4 @@ export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shap
   const size = o.size ?? 24;
   return `<svg${o.xmlns === false ? '' : ' xmlns="http://www.w3.org/2000/svg"'} id="${uid}" width="${f(size)}" height="${f(size)}" viewBox="${vb}" fill="none"${mo ? ' overflow="visible"' : ''}${o.opacity !== undefined && o.opacity < 1 ? ` opacity="${f(o.opacity)}"` : ''}${o.title ? ` role="img" aria-label="${esc(o.title)}"` : ' aria-hidden="true"'}>${css ? `<style>${css}</style>` : ''}${defs ? `<defs>${tidyAttrs(defs)}</defs>` : ''}${rect}${tidyAttrs(body)}</svg>`;
 }
-const tidyAttrs = (s: string) => s.replace(/ data-status=""/g, '').replace(/(\d\.\d*?)0+(?=[\s)"a-zA-Z-])/g, '$1').replace(/(\d)\.(?=[\s)"a-zA-Z-])/g, '$1');
+const tidyAttrs = (s: string) => s.replace(/ data-(status|part)="[^"]*"/g, '').replace(/(\d\.\d*?)0+(?=[\s)"a-zA-Z-])/g, '$1').replace(/(\d)\.(?=[\s)"a-zA-Z-])/g, '$1');
