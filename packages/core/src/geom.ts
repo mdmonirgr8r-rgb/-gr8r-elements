@@ -13,6 +13,11 @@ const polar = (cx: number, cy: number, rad: number, a: number) => [cx + rad * Ma
 export const ng = (k: number, R: number, rot = -90, cx = 12, cy = 12) =>
   'M' + Array.from({ length: k }, (_, i) => polar(cx, cy, R, ((rot + (360 / k) * i) * Math.PI) / 180).map(n).join(' ')).join('L') + 'Z';
 /** Star with k points. */
+/** A four point sparkle with round tips and a full waist, so it stays readable when it is small. */
+export const spark = (R: number, x = 12, y = 12) => {
+  const t = R * .17, a = R - t, m = R * .3, k = R * .4, n = (v: number) => +v.toFixed(3), p = (u: number, v: number) => `${n(x + u)} ${n(y + v)}`, arc = `A${n(t)} ${n(t)} 0 0 1 `;
+  return `M${p(-t, -a)}${arc}${p(t, -a)}C${p(m, -k)} ${p(k, -m)} ${p(a, -t)}${arc}${p(a, t)}C${p(k, m)} ${p(m, k)} ${p(t, a)}${arc}${p(-t, a)}C${p(-m, k)} ${p(-k, m)} ${p(-a, t)}${arc}${p(-a, -t)}C${p(-k, -m)} ${p(-m, -k)} ${p(-t, -a)}Z`;
+};
 export const st = (k: number, R: number, q: number, cx = 12, cy = 12, rot = -90) =>
   'M' + Array.from({ length: k * 2 }, (_, i) => polar(cx, cy, i % 2 ? q : R, ((rot + (180 / k) * i) * Math.PI) / 180).map(n).join(' ')).join('L') + 'Z';
 /** Gear outline with k teeth. */

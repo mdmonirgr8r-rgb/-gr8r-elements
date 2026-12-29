@@ -117,6 +117,28 @@ export function distance(polys: Poly[], x: number, y: number) {
   }
   return best;
 }
+/**
+ * Eases round corners into the straight sides next to them. A plain quarter circle meets a straight line with a sudden
+ * change of bend, which the eye reads as a knuckle; here the bend builds up gradually. The size of the corner stays the same.
+ */
+export function ease(d: string): string {
+  const near = (a: number, b: number) => Math.abs(a - b) < .02; let out = '', any = false;
+  for (const { start, curves, closed } of toCubics(d)) {
+    const n = curves.length, from = (i: number): Pt => (i ? curves[i - 1][2] : start), flat = (i: number) => { const p = from(i), [a, b, e] = curves[i]; return near(a[0], p[0]) && near(a[1], p[1]) && near(b[0], e[0]) && near(b[1], e[1]); }, long = (i: number) => { const p = from(i), e = curves[i][2]; return Math.hypot(e[0] - p[0], e[1] - p[1]); };
+    const bend = curves.map(([a, b, e], i) => { const p = from(i), w = Math.abs(e[0] - p[0]), h = Math.abs(e[1] - p[1]); if (!closed || w < 1.15 || !near(w, h)) return 0; const k = .5523 * w, flatA = near(a[1], p[1]) && near(Math.abs(a[0] - p[0]), k) && near(b[0], e[0]) && near(Math.abs(b[1] - e[1]), k), steepA = near(a[0], p[0]) && near(Math.abs(a[1] - p[1]), k) && near(b[1], e[1]) && near(Math.abs(b[0] - e[0]), k); return flatA || steepA ? w : 0; });
+    const grow = curves.map((_, i) => { const q = bend[i]; if (!q) return 0; const a = (i + n - 1) % n, b = (i + 1) % n; if (!flat(a) || !flat(b)) return 0; const level = (j: number) => { const p = from(j), e = curves[j][2]; return near(p[0], e[0]) || near(p[1], e[1]); }; if (!level(a) || !level(b)) return 0; const spare = (j: number, other: number) => (bend[other] ? long(j) * q / (q + bend[other]) : long(j) * .8); return Math.min(q * .32, spare(a, (a + n - 1) % n), spare(b, (b + 1) % n)); });
+    if (!grow.some((v) => v > .05)) { out += emit(start, curves) + (closed ? 'Z' : ''); continue; } any = true;
+    const list: [Pt, Pt, Pt][] = []; let first: Pt | undefined;
+    curves.forEach(([a, b, e], i) => {
+      const p = from(i), g = grow[i];
+      if (g) { const q = bend[i], E = q + g, t = (4 - 2.3431 * q / E) / 3, way = (v: number) => (near(v, 0) ? 0 : Math.sign(v)), u: Pt = [way(a[0] - p[0]), way(a[1] - p[1])], v: Pt = [way(e[0] - b[0]), way(e[1] - b[1])], P: Pt = [p[0] - u[0] * g, p[1] - u[1] * g], Q: Pt = [e[0] + v[0] * g, e[1] + v[1] * g]; if (!i) first = P; list.push([[P[0] + u[0] * E * t, P[1] + u[1] * E * t], [Q[0] - v[0] * E * t, Q[1] - v[1] * E * t], Q]); return; }
+      if (flat(i)) { const next = grow[(i + 1) % n], prev = grow[(i + n - 1) % n], l = long(i) || 1, dx = (e[0] - p[0]) / l, dy = (e[1] - p[1]) / l, A: Pt = [p[0] + dx * prev, p[1] + dy * prev], B: Pt = [e[0] - dx * next, e[1] - dy * next]; if (!i) first = A; if (l - prev - next > .01) list.push([A, B, B]); return; }
+      list.push([a, b, e]);
+    });
+    out += emit(first ?? start, list) + 'Z';
+  }
+  return any ? tidy(out) : d;
+}
 export const splitSubs = (d: string) => { const abs = d.split(/(?=M)/).filter(Boolean); return abs; };
 /** Strip redundant zeros so authored data ships compact. */
 export const tidy = (d: string) => d.replace(/(\.\d*?)0+(?=\D|$)/g, '$1').replace(/\.(?=\D|$)/g, '').replace(/(^|[^\d.])0+(?=\.\d)/g, '$1');
@@ -141,3 +163,6 @@ export function halves(d: string): [string, string] {
   }
   return [a, b];
 }
+export type Bounds = [number, number, number, number];
+/** Left, top, right and bottom of a path. */
+export const bounds = (d: string): Bounds => { const p = flatten(d).flatMap((x) => x.pts), xs = p.map((v) => v[0]), ys = p.map((v) => v[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };

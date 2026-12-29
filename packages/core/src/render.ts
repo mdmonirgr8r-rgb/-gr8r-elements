@@ -1,7 +1,9 @@
 import type { Glyph, Shape } from './types';
 import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
-import { distance, flatten, halves, inside, splitSubs, tidy } from './path';
+import { bounds, distance, flatten, halves, inside, splitSubs, tidy, type Bounds } from './path';
+import { GAP, half, layered, opened, room, solids, weight, type Fitted } from './parts';
+import { grow, outlineOf, region } from './solid';
 import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
 export const STYLES = ['glass', 'layered', 'color', 'pixel', 'halftone', 'duotone', 'line', 'outline', 'outline-duo', 'fill', 'fill-duo', 'soft', '3d'] as const;
@@ -15,7 +17,7 @@ export const STYLE_INFO: Record<StyleId, { name: string; note: string; group: 'R
   pixel: { name: 'Pixel', note: 'Redrawn on a 16, 24 or 32 cell grid', group: 'Texture', stroke: 1.5, sound: 'pixel-tick' },
   halftone: { name: 'Halftone', note: 'Editorial dot screen with a light direction', group: 'Texture', stroke: 1.25, sound: 'soft-hover' },
   line: { name: 'Line', note: '1.5 unit stroke, round caps and joins', group: 'Line', stroke: 1.5, sound: 'line-tick' },
-  outline: { name: 'Outline', note: '2 unit stroke, square caps and mitred joins', group: 'Line', stroke: 2, sound: 'line-tick' },
+  outline: { name: 'Outline', note: '2 unit stroke, round caps and joins', group: 'Line', stroke: 2, sound: 'line-tick' },
   'outline-duo': { name: 'Outline Duo', note: 'Two stroke colors split by part', group: 'Line', stroke: 1.5, sound: 'line-tick' },
   fill: { name: 'Fill', note: 'Solid silhouette with details cut through', group: 'Solid', stroke: 1.5, sound: 'soft-hover' },
   'fill-duo': { name: 'Fill Duo', note: 'Solid shapes at two strengths', group: 'Solid', stroke: 1.5, sound: 'soft-hover' },
@@ -53,8 +55,6 @@ const tones = (d: string): [quiet: string, strong: string] => {
   }
   split.set(d, t); return t;
 };
-type Bounds = [number, number, number, number];
-const bounds = (d: string): Bounds => { const p = flatten(d).flatMap((x) => x.pts), xs = p.map((v) => v[0]), ys = p.map((v) => v[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 const paired = new WeakMap<Shape, Shape>();
 /** Matching parts that stand apart, such as two headphone cups, are one kind of thing and share one treatment. */
 const pair = (q: Shape): Shape => {
@@ -74,27 +74,31 @@ const object = (id: string) => id.split('-').map((w) => w[0].toUpperCase() + w.s
 export const layerName = (id: string, role: string, badge = false) => `${object(id)}-${badge && role === 'Accent' ? 'Status' : badge && role === 'Marks' ? 'Status-Fill' : role === 'Main-Shape' ? 'Body' : role}`;
 /** The role behind a layer name, so edits saved under either name keep working. */
 const roleOf = (id: string, name: string) => { const p = `${object(id)}-`; if (!name.startsWith(p)) return name; const r = name.slice(p.length); return r === 'Body' ? 'Main-Shape' : r === 'Status' ? 'Accent' : r === 'Status-Fill' ? 'Marks' : r; };
-const bare = new WeakMap<Shape, Shape>();
-/** The drawing underneath a status, exactly as it looks without one. */
-const hostOf = (q: Shape): Shape => { let t = bare.get(q); if (!t) bare.set(q, t = { b: q.b, s: q.s, d: q.d, f: q.f, o: q.ho, g: q.hg, x: q.x }); return t; };
+/** How much heavier than a plain stroke a status is drawn, so it holds up next to a solid body. */
+const STATUS_WEIGHT: Partial<Record<StyleId, number>> = { layered: 1.45, '3d': 1.4, glass: 1.45, soft: 1.35, color: 1.3, fill: 1.35, 'fill-duo': 1.35, halftone: 1.2 };
+const boxes = new WeakMap<Shape, Shape>();
+/** The same clear space as a closed path, for the style that works in cells. */
+const boxed = (q: Shape, status: boolean): Shape => { let t = boxes.get(q); if (!t) boxes.set(q, t = { ...q, k: outlineOf(room(q, status, .75 + GAP)) }); return t; };
 /** Build the named layers of an icon in one style, plus the defs they rely on. */
-export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'base'>, given: RenderOptions = {}): { layers: Layer[]; defs: string; c1: string; c2: string } {
+export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'base'>, given: RenderOptions = {}): { layers: Layer[]; defs: string; c1: string; c2: string; from: Map<string, string> } {
   const o = given.layers ? { ...given, layers: Object.fromEntries(Object.entries(given.layers).map(([k, v]) => [roleOf(glyph.id, k), v])) } : given;
-  const style = o.style ?? 'line', q = pair(clean(glyph.shape)), uid = o.uid ?? 'lm', info = STYLE_INFO[style];
+  const style = o.style ?? 'line', q = 'from' in glyph.shape ? glyph.shape : pair(clean(glyph.shape)), uid = o.uid ?? 'lm', info = STYLE_INFO[style];
   if (q.k && style !== 'pixel') {
-    const host = buildLayers({ ...glyph, shape: hostOf(q) }, { ...given, style, uid, layers: o.layers }), col = safeColor(o.color, isRich(style) && HEX.test(host.c1) ? host.c1 : 'currentColor'), sig = HEX.test(o.layers?.Accent?.color ?? '') ? o.layers!.Accent.color! : col;
-    const defs = `${host.defs}<mask id="${uid}-room" maskUnits="userSpaceOnUse" ${FULL}><rect ${FULL} fill="#fff"/><path d="${q.k}" fill="#000"/></mask>${host.layers.some((l) => /Shadow$/.test(l.name)) ? `<mask id="${uid}-clear" maskUnits="userSpaceOnUse" ${FULL}><rect ${FULL} fill="#fff"/><path d="${q.k}" fill="#000" stroke="#000" stroke-width="3.600"/></mask>` : ''}`, w = o.stroke ?? info.stroke;
-    const paint = (c: string, k = 1) => (q.o ? `<path d="${q.o}" fill="none" stroke="${c}" stroke-width="${f(w * (q.g ? Math.min(k, .95) : k))}" stroke-linecap="${o.cap ?? (style === 'outline' ? 'butt' : 'round')}" stroke-linejoin="${o.join ?? (style === 'outline' ? 'miter' : 'round')}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${c}" fill-rule="evenodd" data-ink=""/>` : '');
+    // What stands in front is drawn once, and the drawing behind it is opened up around that contour. The cut is part of the paths, so there is no mask to lose.
+    const w = o.stroke ?? info.stroke, k = STATUS_WEIGHT[style] ?? 1, solid = style === 'fill' || style === 'fill-duo', flat = info.group === 'Line' || style === 'duotone' || style === 'halftone';
+    const shape = opened(q, { half: w * k / 2, rim: flat ? 0 : solid ? w / 2 : .45, line: style === 'halftone' ? w * .8 : w, free: solid ? w * (q.b ? 1.3 : 1.9) : style === 'glass' ? w * 1.45 : isRich(style) ? w * 1.4 : w, cap: o.cap ?? 'round', solid, holes: style === 'fill', status: !!glyph.base });
+    const host = buildLayers({ ...glyph, shape }, { ...given, style, uid, layers: o.layers }), col = safeColor(o.color, isRich(style) && HEX.test(host.c1) ? host.c1 : 'currentColor'), sig = HEX.test(o.layers?.Accent?.color ?? '') ? o.layers!.Accent.color! : col, { defs } = host;
+    const paint = (c: string, k = 1) => (q.o ? `<path d="${q.o}" fill="none" stroke="${c}" stroke-width="${f(w * (q.g ? Math.min(k, .95) : k))}" stroke-linecap="${o.cap ?? 'round'}" stroke-linejoin="${o.join ?? 'round'}" pathLength="1"/>` : '') + (q.g ? `<path d="${q.g}" fill="${c}" fill-rule="evenodd" data-ink=""/>` : '');
     const at = (x: number, y: number, m: string, extra = '') => `<g transform="translate(${f(x)} ${f(y)})"${extra}>${m}</g>`, tone1 = isRich(style) ? dark(sig, .18) : sig, low = dark(sig, .5);
     // A status is small, so it stays one solid colour. Only the material changes with the style.
     const status = style === 'layered' ? at(.35, .55, paint(low, 1.45)) + paint(tone1, 1.45) : style === '3d' ? [4, 3, 2, 1].map((i) => at(i * .14, i * .2, paint(low, 1.4))).join('') + paint(sig, 1.4) : style === 'glass' ? at(0, .5, paint(low, 1.45), ' opacity=".25"') + paint(tone1, 1.45) + (q.o ? at(-.15, -.3, `<path d="${q.o}" fill="none" stroke="#fff" stroke-width=".4" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`) : '') : style === 'soft' ? paint(tone1, 1.35) : style === 'color' ? paint(tone1, 1.3) : style === 'fill' || style === 'fill-duo' ? paint(sig, 1.35) : style === 'halftone' ? paint(sig, 1.2) : paint(sig);
-    return { layers: [...host.layers.map((l) => ({ ...l, name: l.name.replace(/-Status(-Fill)?$/, (_, x) => (x ? '-Marks' : '-Accent')), /* A shadow keeps further away, or a smudge of it shows beside the status. */ markup: `<g mask="url(#${uid}-${/Shadow$/.test(l.name) ? 'clear' : 'room'})">${l.markup}</g>` })), { name: layerName(glyph.id, 'Accent', true), part: 'detail', markup: `<g data-status="">${status}</g>` }], defs, c1: host.c1, c2: host.c2 };
+    return { layers: [...host.layers.map((l) => ({ ...l, name: l.name.replace(/-Status(-Fill)?$/, (_, x) => (x ? '-Marks' : '-Accent')), })), { name: layerName(glyph.id, 'Accent', true), part: 'detail', markup: `<g data-status="">${status}</g>` }], defs, c1: host.c1, c2: host.c2, from: host.from };
   }
   const auto = autoColors(glyph.id, glyph.category, glyph.base), rich = isRich(style);
   let c1 = safeColor(o.color, rich ? auto[0] : 'currentColor'), c2 = safeColor(o.color2, rich ? (o.color && HEX.test(c1) ? light(c1, .5) : auto[1]) : c1);
   if (rich && !HEX.test(c1)) c1 = auto[0];
   if (rich && !HEX.test(c2)) c2 = auto[1];
-  const sw = o.stroke ?? info.stroke, cap = o.cap ?? (style === 'outline' ? 'butt' : 'round'), join = o.join ?? (style === 'outline' ? 'miter' : 'round');
+  const sw = o.stroke ?? info.stroke, cap = o.cap ?? 'round', join = o.join ?? 'round';
   const tone = o.tone ?? .3, layers: Layer[] = []; let defs = '';
   const ink = (name: string, d: string) => (HEX.test(o.layers?.[name]?.color ?? '') ? o.layers![name].color! : d);
   const S = (d: string, col: string, w = sw, x = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-linecap="${cap}" stroke-linejoin="${join}" pathLength="1"${x}/>`;
@@ -111,74 +115,58 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
   const clip = (id: string, d: string, rest = '') => { defs += `<clipPath id="${uid}-${id}"><path d="${d}" clip-rule="evenodd"/>${rest}</clipPath>`; return ` clip-path="url(#${uid}-${id})"`; };
   const blur = (id: string, sd: number) => { defs += `<filter id="${uid}-${id}" filterUnits="userSpaceOnUse" ${FULL}><feGaussianBlur stdDeviation="${sd}"/></filter>`; return ` filter="url(#${uid}-${id})"`; };
   const G = (inner: string, attrs: string) => (attrs ? `<g${attrs}>${inner}</g>` : inner);
-  const cutK = q.k ? P(q.k, '#000') : '';
   const grad = o.gradient && HEX.test(o.gradient.from) && HEX.test(o.gradient.to) ? lin('user', o.gradient.from, o.gradient.to, o.gradient.angle) : null;
   const main = grad ?? c1;
   const solidOpen = !q.b; // stroke-only glyphs need extra weight in solid styles
-  // Masks are created on first use so unused defs never ship.
-  const once = (on: unknown, id: string, black: () => string) => { let v: string | null = null; return () => (on ? (v ??= mask(id, black())) : ''); };
-  const cutB = once(q.x || q.k, 'cut-main', () => cutK + (q.x && q.s ? P(q.s, '#000') : ''));
-  const cutTop = once(q.k, 'cut-top', () => cutK);
-
+  const fit: Fitted = 'from' in q ? (q as Fitted) : layered(q), lb = fit.lb ?? q.b, ls = fit.ls ?? q.s, from = new Map(fit.from);
   if (style === 'line' || style === 'outline' || style === 'outline-duo') {
     const second = style === 'outline-duo' ? (safeColor(o.color2, HEX.test(c1) ? light(c1, .5) : c1)) : main;
     const dim = style === 'outline-duo' && second === c1 ? ' opacity=".42"' : '';
     if (style === 'outline-duo' && !q.s && !q.d && !q.f) {
-      if (q.o && q.b) { add('Main-Shape', 'body', G(S(q.b, ink('Main-Shape', main)), cutB())); add('Accent', 'detail', S(q.o, ink('Accent', second), sw, dim)); }
+      if (q.o && q.b) { add('Main-Shape', 'body', S(lb!, ink('Main-Shape', main))); add('Accent', 'detail', S(q.o, ink('Accent', second), sw, dim)); }
       else {
-        const [near, far] = tones(q.o ?? q.b!);
-        add('Secondary-Shape', 'secondary', G(S(near, ink('Secondary-Shape', second), sw, dim), cutB())); add('Main-Shape', 'body', G(S(far, ink('Main-Shape', main)), cutB()));
+        const [near, far] = tones(q.o ?? lb!);
+        add('Secondary-Shape', 'secondary', S(near, ink('Secondary-Shape', second), sw, dim)); add('Main-Shape', 'body', S(far, ink('Main-Shape', main)));
       }
     } else {
-      add('Main-Shape', 'body', q.b && G(S(q.b, ink('Main-Shape', main)), cutB()), !q.b && q.o && S(q.o, ink('Main-Shape', main)));
-      add('Secondary-Shape', 'secondary', q.s && G(S(q.s, ink('Secondary-Shape', second), sw, dim), cutTop()));
-      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', second), sw, dim) : '') + (q.f ? P(q.f, ink('Details', second), dim) : ''), cutTop()));
+      add('Main-Shape', 'body', q.b && S(lb!, ink('Main-Shape', main)), !q.b && q.o && S(q.o, ink('Main-Shape', main)));
+      add('Secondary-Shape', 'secondary', q.s && G(S(ls!, ink('Secondary-Shape', second), sw, dim), ''));
+      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', second), sw, dim) : '') + (q.f ? P(q.f, ink('Details', second), dim) : ''), ''));
       if (q.b) add('Accent', 'detail', q.o && S(q.o, ink('Accent', main)));
     }
-    add('Marks', 'detail', q.g && (style === 'outline' ? P(q.g, ink('Marks', main)) : P(q.g, ink('Marks', main))));
+    add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
   } else if (style === 'fill' || style === 'fill-duo') {
     const duo = style === 'fill-duo', two = safeColor(o.color2, c1), low = duo && two === c1 ? ` opacity="${f(tone + .05)}"` : '';
-    const holes = (q.d ? S(q.d, '#000', sw).replace(' pathLength="1"', '') : '') + (q.f ? P(q.f, '#000') : '');
     if (solidOpen) {
       const parts = duo ? tones(q.o!) : [];
-      if (duo) { add('Secondary-Shape', 'secondary', S(parts[0], ink('Secondary-Shape', two), sw * 1.9, low)); add('Main-Shape', 'body', S(parts.slice(1).join(''), ink('Main-Shape', main), sw * 1.9)); }
-      else add('Main-Shape', 'body', S(q.o!, ink('Main-Shape', main), sw * 1.9));
-    } else if (duo) {
-      const cut = q.k || q.s ? mask('knock', cutK + (q.s ? F(q.s, '#000', sw + 1.2) : '')) : '';
-      if (!q.s && !q.d && !q.f && !q.o) {
-        defs += `<clipPath id="${uid}-half"><rect x="12" y="-6" width="18" height="36"/></clipPath>`;
-        add('Secondary-Shape', 'secondary', G(F(q.b!, ink('Secondary-Shape', two)), cut + low));
-        add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', main)), ` clip-path="url(#${uid}-half)"`));
-      } else {
-        const flip = !!q.s;
-        add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', two)), cut + low));
-        add('Secondary-Shape', 'secondary', q.s && G(F(q.s, ink('Secondary-Shape', main)), holes ? mask('holes', cutK + holes) : cutTop()));
-        if (!flip || q.d || q.f) add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', main), sw * 1.15) : '') + (q.f ? P(q.f, ink('Details', main)) : ''), q.s ? mask('cut-d', cutK + F(q.s, '#000')) : cutTop()));
-        add('Accent', 'detail', q.o && S(q.o, ink('Accent', main), sw * 1.3));
-      }
+      if (duo) { add('Secondary-Shape', 'secondary', S(parts[0], ink('Secondary-Shape', two), weight(q, sw), low)); add('Main-Shape', 'body', S(parts.slice(1).join(''), ink('Main-Shape', main), weight(q, sw))); }
+      else add('Main-Shape', 'body', S(q.o!, ink('Main-Shape', main), weight(q, sw)));
     } else {
-      const sCut = q.s ? F(q.s, '#000', sw + 1.6) : '';
-      const mb = cutK || holes || sCut ? mask('knock', cutK + holes + sCut) : '';
-      add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', main)), mb));
-      add('Secondary-Shape', 'secondary', q.s && G(F(q.s, ink('Secondary-Shape', main), sw * .6), cutK || holes ? mask('knock-top', cutK + holes) : ''));
-      add('Accent', 'detail', q.o && S(q.o, ink('Accent', main), sw * 1.3));
+      const flat = duo && !q.s && !q.d && !q.f && !q.o && !glyph.base, a = solids(q as Fitted, sw, duo ? GAP * .72 : GAP, duo ? (q.s ? 'top' : 'none') : 'all'); a.from.forEach((v, k) => from.set(k, v));
+      if (flat) { add('Secondary-Shape', 'secondary', P(a.b, ink('Secondary-Shape', two), low)); add('Main-Shape', 'body', P(half(a.b, 12), ink('Main-Shape', main))); }
+      else {
+        add('Main-Shape', 'body', P(a.b, ink('Main-Shape', duo ? two : main), low));
+        add('Secondary-Shape', 'secondary', a.s && P(a.s, ink('Secondary-Shape', main)));
+        if (duo) add('Details', 'detail', q.s ? a.d && P(a.d, ink('Details', main)) : (q.d || q.f) && (q.d ? S(q.d, ink('Details', main), sw * 1.15) : '') + (q.f ? P(q.f, ink('Details', main)) : ''));
+        add('Accent', 'detail', a.o && S(a.o, ink('Accent', main), weight(q, sw)));
+      }
     }
     add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
   } else if (style === 'duotone') {
     const two = safeColor(o.color2, c1), op = ` opacity="${f(tone * .8)}"`;
-    if (q.b || q.s) add('Tint', 'body', G(P((q.b ?? '') , ink('Tint', two)) + (q.s ? P(q.s, ink('Tint', two)) : ''), cutTop() + op));
+    if (q.b || q.s) add('Tint', 'body', G(P((q.b ?? '') , ink('Tint', two)) + (q.s ? P(q.s, ink('Tint', two)) : ''), op));
     else {
       // Strokes carry the two tones themselves: shaft and head, ring and hand. Nothing is drawn around them.
       const parts = tones(q.o!);
       add('Tint', 'secondary', S(parts[0], ink('Tint', two), sw * 1.4, ` opacity="${f(tone + .1)}"`)); add('Main-Shape', 'body', S(parts.slice(1).join(''), ink('Main-Shape', main), sw * 1.4));
     }
-    add('Main-Shape', 'body', q.b && G(S(q.b, ink('Main-Shape', main)), cutB()));
-    add('Secondary-Shape', 'secondary', q.s && G(S(q.s, ink('Secondary-Shape', main)), cutTop()));
-    add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', main)) : '') + (q.f ? P(q.f, ink('Details', main)) : ''), cutTop()));
+    add('Main-Shape', 'body', q.b && S(lb!, ink('Main-Shape', main)));
+    add('Secondary-Shape', 'secondary', q.s && G(S(ls!, ink('Secondary-Shape', main)), ''));
+    add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', main)) : '') + (q.f ? P(q.f, ink('Details', main)) : ''), ''));
     if (q.b) add('Accent', 'detail', q.o && S(q.o, ink('Accent', main)));
     add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));
   } else if (style === 'pixel') {
-    const n = o.pixels ?? 24, cells = pixelGrid(q, n), two = safeColor(o.color2, c1), low = two === c1;
+    const n = o.pixels ?? 24, cells = pixelGrid(q.k ? boxed(q, !!glyph.base) : q, n), two = safeColor(o.color2, c1), low = two === c1;
     const body = gridPath(cells, n, [2]), sec = gridPath(cells, n, [3]);
     const crisp = ' shape-rendering="crispEdges"';
     add('Body-Pixels', 'body', body && P(body, ink('Body-Pixels', two), crisp + (low ? ' opacity=".22"' : '')));
@@ -189,8 +177,8 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     const gap = q.b && (q.d || q.f) ? mask('screen-gap', (q.d ? S(q.d, '#000', sw * 2.6) : '') + (q.f ? F(q.f, '#000', 1.2) : '')) : '';
     add('Main-Dots', 'body', dots.b && G(P(dots.b, ink('Main-Dots', main), clip('dots', q.b!)), gap));
     add('Secondary-Dots', 'secondary', dots.s && G(P(dots.s, ink('Secondary-Dots', two), clip('dots-2', q.s!)), gap));
-    add('Contour', 'body', q.b && G(S(q.b, ink('Contour', main), sw * .8), cutB()), q.s && G(S(q.s, ink('Contour', main), sw * .8), cutTop()));
-    add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', main), sw * 1.2) : '') + (q.f ? P(q.f, ink('Details', main)) : ''), cutTop()), q.o && S(q.o, ink('Accent', main), q.b ? sw * 1.2 : sw * 1.6));
+    add('Contour', 'body', q.b && S(lb!, ink('Contour', main), sw * .8), q.s && S(ls!, ink('Contour', main), sw * .8));
+    add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', main), sw * 1.2) : '') + (q.f ? P(q.f, ink('Details', main)) : ''), ''), q.o && S(q.o, ink('Accent', main), q.b ? sw * 1.2 : sw * 1.6));
     if (!q.b) {
       // The screen is punched out of the stroke, so the pattern never leaves the silhouette.
       layers.pop(); defs += `<pattern id="${uid}-screen" width="1.25" height="1.25" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H1.250V1.250H0ZM.225 .625a.4 .4 0 1 0 .8 0a.4 .4 0 1 0-.8 0Z" fill="${ink('Main-Shape', main)}" fill-rule="evenodd"/></pattern>`;
@@ -207,13 +195,11 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Marks', 'detail', q.g && P(q.g, acc));
     } else {
       add('Accent', 'detail', q.o && S(q.o, acc, sw * 1.25), q.g && P(q.g, acc));
-      const sh = clip('shade', q.b!);
-      add('Main-Shape', 'body', G(F(q.b!, a, 1), cutTop()));
-      add('Shade', 'body', G(`<g${sh}><path d="M13.500-6H30V30H13.500Z" fill="${dark(c1, .5)}" opacity=".16" data-ink=""/></g>`, cutTop()));
-      add('Secondary-Shape', 'secondary', q.s && G(F(q.s, b, 1), cutTop()));
+      add('Main-Shape', 'body', G(F(q.b!, a, 1), ''));
+      { const right = half(outlineOf(grow(region(q.b), .5)), 13.5); add('Shade', 'body', right && P(right, dark(c1, .5), ' opacity=".16"')); }
+      add('Secondary-Shape', 'secondary', q.s && G(F(q.s, b, 1), ''));
       const onS = q.s ? dark(c1, .55) : det;
-      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, q.x ? ink('Details', onS) : det) : '') + (q.f ? P(q.f, q.x ? ink('Details', onS) : det) : ''), cutTop()));
-      if (q.k) { const l = layers.shift()!; layers.push(l); }
+      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, q.x ? ink('Details', onS) : det) : '') + (q.f ? P(q.f, q.x ? ink('Details', onS) : det) : ''), ''));
     }
   } else if (style === 'layered') {
     const body = grad ?? lin('main', light(c1, .28), dark(c1, .12)), sec = lin('sec', light(c2, .45), c2), plate = dark(c1, .32);
@@ -225,16 +211,15 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Highlight', 'secondary', `<g transform="translate(-.35 -.5)">${S(q.o!, ink('Highlight', '#ffffff'), sw * .4, ' opacity=".6"')}</g>`);
       add('Marks', 'detail', q.g && P(q.g, ink('Marks', body)));
     } else {
-      add('Shadow', 'body', G(`<g transform="translate(0 1.800)" opacity=".3"${sh}>${F(q.b!, ink('Shadow', plate), 0)}</g>`, cutTop()));
+      add('Shadow', 'body', G(`<g transform="translate(0 1.800)" opacity=".3"${sh}>${F(fit.sh ?? q.b!, ink('Shadow', plate), 0)}</g>`, ''));
       add('Accent', 'detail', q.o && S(q.o, ink('Accent', plate), sw * 1.35), q.g && P(q.g, ink('Accent', plate)));
-      add('Plate', 'body', G(`<g transform="translate(.6 1)">${F(q.b!, ink('Plate', plate), .8)}</g>`, cutTop()));
-      add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', body), .8), cutTop()));
+      add('Plate', 'body', G(`<g transform="translate(.6 1)">${F(q.b!, ink('Plate', plate), .8)}</g>`, ''));
+      add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', body), .8), ''));
       const c = clip('hl', q.b!);
-      add('Highlight', 'body', G(`<g${c}><g transform="translate(0 .55)">${S(q.b!, ink('Highlight', '#ffffff'), 1.1, ' opacity=".5"')}</g></g>`, cutTop()));
-      add('Secondary-Shape', 'secondary', q.s && G(`<g transform="translate(.4 .8)">${F(q.s, plate, .6, ' opacity=".45"')}</g>${F(q.s, ink('Secondary-Shape', sec), .6)}`, cutTop()));
+      add('Highlight', 'body', G(`<g${c}><g transform="translate(0 .55)">${S(q.b!, ink('Highlight', '#ffffff'), 1.1, ' opacity=".5"')}</g></g>`, ''));
+      add('Secondary-Shape', 'secondary', q.s && G(`<g transform="translate(.4 .8)">${F(q.s, plate, .6, ' opacity=".45"')}</g>${F(q.s, ink('Secondary-Shape', sec), .6)}`, ''));
       const dc = q.x ? dark(c1, .45) : '#ffffff';
-      add('Details', 'detail', (q.d || q.f) && G((q.d ? (q.x ? '' : `<g transform="translate(0 .55)">${S(q.d, plate, sw, ' opacity=".5"')}</g>`) + S(q.d, ink('Details', dc)) : '') + (q.f ? P(q.f, ink('Details', dc)) : ''), cutTop()));
-      if (q.k) { const i = layers.findIndex((l) => l.name === 'Accent'); if (i >= 0) layers.push(layers.splice(i, 1)[0]); }
+      add('Details', 'detail', (q.d || q.f) && G((q.d ? (q.x ? '' : `<g transform="translate(0 .55)">${S(q.d, plate, sw, ' opacity=".5"')}</g>`) + S(q.d, ink('Details', dc)) : '') + (q.f ? P(q.f, ink('Details', dc)) : ''), ''));
     }
   } else if (style === 'glass') {
     // Glass is a material. Every layer below sits on, in or directly under a part of the drawing.
@@ -248,10 +233,10 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Main-Shape', 'body', S(q.o!, ink('Main-Shape', tube), W), q.g && bead(q.g));
       add('Internal-Reflection', 'body', `<g transform="translate(-.35 -.55)">${S(q.o!, ink('Internal-Reflection', lit), W * .15)}</g>`);
     } else {
-      const nested = !!q.s && !q.x && contains(q), hasS = !!q.s && !nested, m = cutTop();
+      const nested = !!q.s && !q.x && contains(q), hasS = !!q.s && !nested, m = '';
       const loose = () => add('Accent', 'detail', q.o && rod(q.o, sw * 1.45), q.g && bead(q.g));
       add('Controlled-Shadow', 'body', G(`<g transform="translate(0 .55)" opacity=".22">${F(q.b!, ink('Controlled-Shadow', deep), .8)}</g>`, m));
-      if (!q.k) loose();
+      loose();
       const c = clip('body', q.b!);
       add('Main-Shape', 'body', G(P(q.b!, '#ffffff', ' opacity=".55"') + F(q.b!, ink('Main-Shape', pane), .8), m));
       // One reflection, cut by the silhouette, and a deeper lower edge where thick glass gathers colour.
@@ -269,7 +254,6 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       const paint = (d: string | undefined, draw: (d: string, col: string, w?: number, x?: string) => string) => { if (!d) return ''; if (q.x && q.s) return draw(d, ink('Details', deep)); const l = splitSubs(d), a = l.filter((x) => !onPale(x)).join(''), b = l.filter(onPale).join(''); return (a && `<g transform="translate(0 .45)" opacity=".4">${draw(a, deep)}</g>` + draw(a, ink('Details', '#ffffff'))) + (b && draw(b, ink('Details', deep))); };
       const marks = paint(q.d, S) + paint(q.f, (d, col) => P(d, col));
       add('Details', 'detail', marks && G(q.x ? marks : `<g${clip('marks', q.b!, q.s ? `<path d="${q.s}"/>` : '')}>${marks}</g>`, m));
-      if (q.k) loose();
     }
   } else if (style === 'soft') {
     const base = light(c1, .22), body = grad ?? lin('main', light(c1, .5), base, 60), deep = dark(c1, .42), sec = lin('sec', light(c2, .78), light(c2, .42), 60);
@@ -280,14 +264,13 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Inner-Glow', 'secondary', `<g transform="translate(-.3 -.45)">${S(q.o!, ink('Inner-Glow', '#ffffff'), sw * .5, ' opacity=".5"')}</g>`);
       add('Marks', 'detail', q.g && P(q.g, ink('Marks', body)));
     } else {
-      add('Shadow', 'body', G(`<g transform="translate(0 1)" opacity=".26"${sh}>${F(q.b!, ink('Shadow', c1), 0)}</g>`, cutTop()));
+      add('Shadow', 'body', G(`<g transform="translate(0 1)" opacity=".26"${sh}>${F(fit.sh ?? q.b!, ink('Shadow', c1), 0)}</g>`, ''));
       add('Accent', 'detail', q.o && S(q.o, ink('Accent', light(c1, .1)), sw * 1.3), q.g && P(q.g, ink('Accent', light(c1, .1))));
-      add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', body), .8), cutTop()));
+      add('Main-Shape', 'body', G(F(q.b!, ink('Main-Shape', body), .8), ''));
       const c = clip('in', q.b!);
-      add('Inner-Glow', 'body', G(`<g${c}><g${inn}><g transform="translate(-.7 -1)">${S(q.b!, dark(c1, .15), 1.5, ' opacity=".5"')}</g><g transform="translate(.8 1)">${S(q.b!, ink('Inner-Glow', '#ffffff'), 1.5, ' opacity=".8"')}</g></g></g>`, cutTop()));
-      add('Secondary-Shape', 'secondary', q.s && G(`<g transform="translate(0 .7)" opacity=".4"${blur('sdrop', .6)}>${F(q.s, c1, 0)}</g>${F(q.s, ink('Secondary-Shape', sec), .5)}`, cutTop()));
-      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', deep)) : '') + (q.f ? P(q.f, ink('Details', deep)) : ''), cutTop()));
-      if (q.k) { const i = layers.findIndex((l) => l.name === 'Accent'); if (i >= 0) layers.push(layers.splice(i, 1)[0]); }
+      add('Inner-Glow', 'body', G(`<g${c}><g${inn}><g transform="translate(-.7 -1)">${S(q.b!, dark(c1, .15), 1.5, ' opacity=".5"')}</g><g transform="translate(.8 1)">${S(q.b!, ink('Inner-Glow', '#ffffff'), 1.5, ' opacity=".8"')}</g></g></g>`, ''));
+      add('Secondary-Shape', 'secondary', q.s && G(`<g transform="translate(0 .7)" opacity=".4"${blur('sdrop', .6)}>${F(q.s, c1, 0)}</g>${F(q.s, ink('Secondary-Shape', sec), .5)}`, ''));
+      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', deep)) : '') + (q.f ? P(q.f, ink('Details', deep)) : ''), ''));
     }
   } else if (style === '3d') {
     const face = grad ?? lin('face', light(c1, .34), c1, 45), side = dark(c1, .42), sec = lin('sec', light(c2, .4), c2, 45), side2 = dark(c2, .38);
@@ -300,8 +283,8 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Face', 'body', shift(S(q.o!, ink('Face', face), sw * 1.8) + (q.g ? P(q.g, face) : '')));
       add('Edge-Light', 'secondary', shift(`<g transform="translate(-.45 -.45)">${S(q.o!, ink('Edge-Light', '#ffffff'), sw * .35, ' opacity=".65"')}</g>`));
     } else {
-      const m = cutTop(); const accent = q.o || q.g ? shift(ex(() => (q.o ? S(q.o, side, sw * 1.35) : '') + (q.g ? P(q.g, side) : ''), .1, .15) + (q.o ? S(q.o, ink('Accent', face), sw * 1.35) : '') + (q.g ? P(q.g, face) : '')) : '';
-      if (!q.k) add('Accent', 'detail', accent);
+      const m = ''; const accent = q.o || q.g ? shift(ex(() => (q.o ? S(q.o, side, sw * 1.35) : '') + (q.g ? P(q.g, side) : ''), .1, .15) + (q.o ? S(q.o, ink('Accent', face), sw * 1.35) : '') + (q.g ? P(q.g, face) : '')) : '';
+      add('Accent', 'detail', accent);
       add('Extrusion', 'body', shift(ex(() => G(F(q.b!, ink('Extrusion', side), .8), m))));
       add('Face', 'body', shift(G(F(q.b!, ink('Face', face), .8), m)));
       const c = clip('edge', q.b!);
@@ -309,20 +292,19 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
       add('Secondary-Shape', 'secondary', q.s && shift(`<g transform="translate(-.2 -.3)">${G(Array.from({ length: 4 }, (_, i) => `<g transform="translate(${f((4 - i) * .14)} ${f((4 - i) * .21)})">${F(q.s!, side2, .6)}</g>`).join('') + F(q.s, ink('Secondary-Shape', sec), .6), m)}</g>`));
       const dc = q.x ? dark(c2, .6) : '#ffffff';
       add('Details', 'detail', (q.d || q.f) && shift(`<g transform="translate(${q.s ? '-.2 -.3' : '0 0'})">${G((q.d ? `<g transform="translate(.25 .4)">${S(q.d, side, sw, ' opacity=".45"')}</g>` + S(q.d, ink('Details', dc)) : '') + (q.f ? P(q.f, ink('Details', dc)) : ''), m)}</g>`));
-      if (q.k) add('Accent', 'detail', accent);
     }
   }
   for (const l of layers) l.name = layerName(glyph.id, l.name, !!glyph.base);
-  return { layers, defs, c1, c2 };
+  return { layers, defs, c1, c2, from };
 }
 export const partsOf = (layers: Layer[]) => new Set<Part>(layers.map((l) => l.part));
 
 /** Wraps the drawn pieces a motion aims at, so each can move alone. Returns the names of the pieces found. */
-function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<string>, glass: boolean): Layer[] {
+function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<string>, glass: boolean, from: Map<string, string>): Layer[] {
   const want = new Set(mo.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))); if (!want.size) return layers;
-  const map = new Map<string, string>(), own = new Map<string, string>(), status = q.k; if (status) for (const k of ['o', 'g'] as const) if (q[k]) splitSubs(q[k]!).forEach((x, i) => own.set(x, `${k}${i}`)); for (const k of ['g', 'f', 'o', 'd', 's', 'b'] as const) if (q[k] && !(status && (k === 'o' || k === 'g')) && !(glass && q.b && (k === 'b' || k === 's'))) splitSubs(q[k]!).forEach((x, i) => map.set(x, `${k}${i}`));
+  const map = new Map<string, string>(), own = new Map<string, string>(), status = q.k; if (status) for (const k of ['o', 'g'] as const) if (q[k]) splitSubs(q[k]!).forEach((x, i) => own.set(x, `${k}${i}`)); for (const k of ['g', 'f', 'o', 'd', 's', 'b'] as const) if (q[k] && !(status && (k === 'o' || k === 'g')) && !(glass && q.b && (k === 'b' || k === 's'))) splitSubs(q[k]!).forEach((x, i) => map.set(x, `${k}${i}`)); from.forEach((v, x) => splitSubs(x).forEach((y) => map.set(y, v)));
   // A glass body and its reflections share one silhouette, so they only ever move together.
-  return layers.map((l) => (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: ((map) => l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; return l2.map((x, i) => { const n = names[i]!, p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }))(/data-status/.test(l.markup) ? own : map) }));
+  return layers.map((l) => (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: ((map) => l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; /* A ring and its holes stay one path. */ const runs: [string, string][] = []; l2.forEach((x, i) => { const n = names[i]!, last = runs[runs.length - 1]; if (last && last[0] === n) last[1] += x; else runs.push([n, x]); }); return runs.map(([n, x]) => { const p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }))(/data-status/.test(l.markup) ? own : map) }));
 }
 const dashed = (mk: string, v: number) => mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - v)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(v)}" stroke-opacity="${f(v)}"`);
 /** Render a complete SVG document string. */
@@ -331,7 +313,7 @@ export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shap
   let { layers, defs } = built;
   if (o.order?.length) { const rank = o.order.map((n) => roleOf(glyph.id, n)); layers = [...layers].sort((a, b) => { const i = rank.indexOf(roleOf(glyph.id, a.name)), j = rank.indexOf(roleOf(glyph.id, b.name)); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }); }
   const edit = (n: string) => o.layers?.[n] ?? o.layers?.[roleOf(glyph.id, n)];
-  const has = new Set<string>(partsOf(layers)), mo = o.motion ?? null; if (mo) layers = isolate(layers, clean(glyph.shape), mo, uid, has, o.style === 'glass');
+  const has = new Set<string>(partsOf(layers)), mo = o.motion ?? null; if (mo) layers = isolate(layers, clean(glyph.shape), mo, uid, has, o.style === 'glass', built.from);
   const live = mo ? resolveTracks(mo, has) : [], pose: Pose | null = mo && o.time !== undefined ? poseAt(mo, has, o.time) : null;
   const css = mo && !pose ? motionCss(mo, has, uid, { trigger: o.trigger }) : '';
   const drawn = pose?.all?.draw;

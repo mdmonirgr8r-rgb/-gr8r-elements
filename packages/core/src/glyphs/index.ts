@@ -1,6 +1,6 @@
 import type { Authored, Glyph, Shape } from '../types';
-import { c, place, shift } from '../geom';
-import { splitSubs } from '../path';
+import { place, shift } from '../geom';
+import { bounds, ease, splitSubs } from '../path';
 import { A } from './a';
 import { B } from './b';
 import { C } from './c';
@@ -15,16 +15,16 @@ import { HOST_CLASS } from './hosts';
 import { MARKS, type Mark } from './marks';
 
 const VERSION = '1.0.0';
-/** Badges sit in a 6-unit box centred on 18,18. Hosts are cut back so the badge keeps clear space. */
-const BADGE: Record<string, { o?: string; g?: string; tags: string; verb: string; anim: string; sound: string }> = {
-  plus: { o: 'M18 14.700v6.600M14.700 18h6.600', tags: 'add new create', verb: 'with an add badge', anim: 'twist:o', sound: 'add' },
-  minus: { o: 'M14.700 18h6.600', tags: 'remove subtract', verb: 'with a remove badge', anim: 'slide:o:1', sound: 'remove' },
-  check: { o: 'M14.500 18.200l2.500 2.500 4.500-5', tags: 'done verified approved success', verb: 'with a confirmed badge', anim: 'draw:o', sound: 'success' },
-  x: { o: 'M15.500 15.500l5 5M20.500 15.500l-5 5', tags: 'cancel delete error failed', verb: 'with a failed badge', anim: 'shake:o', sound: 'error' },
-  alert: { o: 'M18 14.200v3.800', g: c(18, 20.700, 1), tags: 'warning attention important', verb: 'with a warning badge', anim: 'flash:o', sound: 'warning' },
-  up: { o: 'M18 21.500V14.700M15 17.500l3-3 3 3', tags: 'upload send increase', verb: 'with an upload badge', anim: 'go-u:o', sound: 'upload' },
-  down: { o: 'M18 14.500v6.800M15 18.500l3 3 3-3', tags: 'download receive save', verb: 'with a download badge', anim: 'go-d:o', sound: 'download' },
-  lock: { o: 'M16.300 17.500v-1.300a1.700 1.700 0 0 1 3.400 0v1.300', g: 'M15.500 17.300h5a.8.8 0 0 1 .8.8v2.600a.8.800 0 0 1-.8.800h-5a.8.8 0 0 1-.8-.800v-2.600a.8.8 0 0 1 .8-.8Z', tags: 'secure private protected', verb: 'with a lock badge', anim: 'pulse:g', sound: 'lock' },
+/** Wording, motion and sound of the first statuses. Their drawing comes from the shared symbols, like every other status. */
+const BADGE: Record<string, { tags: string; verb: string; anim: string; sound: string }> = {
+  plus: { tags: 'add new create', verb: 'with an add badge', anim: 'twist:o', sound: 'add' },
+  minus: { tags: 'remove subtract', verb: 'with a remove badge', anim: 'slide:o:1', sound: 'remove' },
+  check: { tags: 'done verified approved success', verb: 'with a confirmed badge', anim: 'draw:o', sound: 'success' },
+  x: { tags: 'cancel delete error failed', verb: 'with a failed badge', anim: 'shake:o', sound: 'error' },
+  alert: { tags: 'warning attention important', verb: 'with a warning badge', anim: 'flash:o', sound: 'warning' },
+  up: { tags: 'upload send increase', verb: 'with an upload badge', anim: 'go-u:o', sound: 'upload' },
+  down: { tags: 'download receive save', verb: 'with a download badge', anim: 'go-d:o', sound: 'download' },
+  lock: { tags: 'secure private protected', verb: 'with a lock badge', anim: 'pulse:g', sound: 'lock' },
 };
 const HOSTS: Record<string, string> = {
   folder: 'plus minus check x alert up down lock', file: 'plus minus check x alert up down lock',
@@ -42,6 +42,7 @@ const title = (id: string) => SPELL[id] ?? id.split('-').map((w) => (/^(ai|qr|vr
 
 /** Optical centring found by the QA pass: drawings whose ink sat more than 1.3 units off the middle. */
 const NUDGE: Record<string, [number, number]> = { 'barrier-gate': [0, -1.5], 'area-chart': [0, -1.5], 'u-turn': [2, 0], rainbow: [0, -1.5], faucet: [1.25, -1.5], 'desk-lamp': [-1.5, 0], conveyor: [0, -1.5], caliper: [0, 1.75], pulley: [1.5, 0], 'concierge-bell': [0, -1.5], 'spray-bottle': [-1.5, 0] };
+const smooth = (q: Shape): Shape => ({ ...q, ...(q.b && { b: ease(q.b) }), ...(q.s && { s: ease(q.s) }) });
 const centre = (id: string, q: Shape): Shape => { const m = NUDGE[id]; return m ? { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((k) => q[k]).map((k) => [k, shift(q[k]!, ...m)])) } : q; };
 
 /** Statuses that make sense for each kind of thing. Hosts are listed in hosts.ts, which `npm run hosts` measures. */
@@ -54,24 +55,35 @@ const STATUS: Record<string, string> = {
 };
 /** Room for a status: a round bite that runs out to the corner, so no crumbs of the base are left beside it. */
 const ROOM = 'M12.920 19.500A5.300 5.300 0 0 1 19.500 12.920V12.400H30V30H12.400V19.500Z';
+/** Centre and scale of a status. It fills the corner, out to the edge of the canvas. */
+const SPOT = [17.9, 17.9, .86] as const;
 const SAY: Record<string, string> = { plus: 'add', minus: 'remove', check: 'confirmed', x: 'failed or cancelled', alert: 'needs attention', lock: 'locked', up: 'upload', down: 'download', refresh: 'sync or renew', search: 'search', edit: 'edit', link: 'link', share: 'share', star: 'favorite', heart: 'liked', clock: 'scheduled or recent', question: 'help', info: 'details', gear: 'settings', user: 'personal or assigned', dollar: 'price or cost', play: 'start', pause: 'paused', code: 'developer', right: 'export', left: 'import', bolt: 'fast or charging', wifi: 'connected', percent: 'discount', key: 'access' };
 /** Where a symbol's pieces sit once they are added to a drawing that already has marks of its own. */
 const aim = (m: Mark, d: string, f: string, d0: number, f0: number) => { const n = m.d ? splitSubs(m.d).length : 0, k = m.f ? splitSubs(m.f).length : 0; return `${m.move}:${[n && `${d}${d0}-${d0 + n - 1}`, k && `${f}${f0}-${f0 + k - 1}`].filter(Boolean).join('+')}`; };
 /** Artwork is put together when it is first needed, so ten thousand icons load as quickly as a few hundred. */
 const lazy = (g: Omit<Glyph, 'shape'>, make: () => Shape): Glyph => { let q: Shape | undefined; return Object.defineProperty(g, 'shape', { enumerable: true, configurable: true, get: () => (q ??= make()) }) as Glyph; };
+/**
+ * Drawings that would lose what makes them recognisable when a status takes the lower right corner: a stand, a stem, a second wheel.
+ * They step back a little instead. Scale, then where the left and top edge of the drawing go.
+ */
+const FIT: Record<string, [number, number, number]> = Object.fromEntries(`umbrella .84 2.500 2.500|wine .92 2.800 2.800|lamp .86 2.500 2.800|microphone .88 2.600 2.500|studio-mic .88 2.600 2.500|sofa .8 2.500 4.500|medal .88 2.800 2.800|landmark .84 2.500 2.800|bank .86 2.500 2.800|truck .8 2.500 5|ambulance .8 2.500 5|trophy .86 2.500 2.800|hammer .92 3 3|hot-air-balloon .88 3 2.300|music .84 2.600 3|template .84 2.600 3|id-badge .92 3 2.500|map-pin .92 3 2.500|bicycle .82 2.500 4.500|tractor .86 2.500 3.500|excavator .86 2.500 3.500|pagoda .86 2.500 2.300|video .86 2.500 5|atm .9 2.500 2.800|sim-card .92 3 2.500|passport .92 3 2.500|lightbulb .92 3 2.500|smart-bulb .86 2.500 2.500|robot .86 2.500 2.500|chatbot .9 2.500 2.500|ring .9 3.500 2.300|gamepad .86 2.500 5|film-roll .8 2.500 3.500|gift .92 2.600 2.500|monitor .86 2.500 3|speaker .94 3 2.500|smoke-detector .86 2.500 3|soccer-ball .92 2.600 2.600|basketball .92 2.600 2.600|circuit-board .92 2.600 2.600|camera .9 2.600 3.500|target .92 2.600 2.600|burger .9 2.500 3|video-doorbell .92 4 2.500|binder .92 2.600 2.600|gift-card .92 2.500 4.500|plane-ticket .9 2.500 4.500|radio .92 2.500 3|vr-headset .88 2.500 5.500|key .9 2.600 3|cookie .92 2.600 2.600|money-bag .92 2.800 2.500|robot-vacuum .92 2.500 2.500|turntable .92 2.600 3|amplifier .92 2.600 3|hard-drive .92 3 2.500|washing-machine .92 3 2.500|watch .9 3 2.500|frying-pan .92 2.500 3|donut .92 2.600 2.600|train .9 3 2.500|tram .9 3 2.500|bus .9 2.600 3|car .88 2.500 4|taxi .88 2.500 2.500|camper-van .88 2.500 4.500|submarine .88 2.500 3|cargo-ship .88 2.500 3|bulldozer .88 2.500 3.500|robot-arm .9 2.500 3|barcode-scanner .9 2.500 3|blueprint .9 2.500 4|photo-album .9 2.500 4|polaroid .92 3 2.500|scroll .9 2.500 2.800|component .9 2.500 2.500|candle .92 4 2.500|suitcase .92 3 2.500|bed .88 2.500 3.500`.split('|').map((x) => { const [id, ...n] = x.split(' '); return [id, n.map(Number)]; })) as never;
+const behind = (id: string, q: Shape): Shape => {
+  const fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
+  return { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((n) => q[n]).map((n) => [n, place(q[n]!, x, y, k)])) };
+};
 const said = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/^(that|with|about|shows|made)$/.test(w));
 const marks = new Map(MARKS.map((m) => [m.id, m]));
 function compose(out: Glyph[], byId: Map<string, Glyph>) {
   const add = (g: Glyph) => { if (byId.has(g.id)) return; byId.set(g.id, g); out.push(g); };
   for (const g of out) byId.set(g.id, g);
   for (const fr of FRAMES) { const [x, y, k] = fr.at, d0 = fr.shape[fr.free ? 'o' : 'd'] ? splitSubs(fr.shape[fr.free ? 'o' : 'd']!).length : 0, f0 = fr.shape[fr.free ? 'g' : 'f'] ? splitSubs(fr.shape[fr.free ? 'g' : 'f']!).length : 0, own = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const m of MARKS) {
-    if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const q = fr.shape, D = fr.free ? 'o' : 'd', F = fr.free ? 'g' : 'f';
+    if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const q = smooth(fr.shape), D = fr.free ? 'o' : 'd', F = fr.free ? 'g' : 'f';
     const shape = (): Shape => ({ ...q, [D]: [q[D], m.d && place(m.d, x, y, k)].filter(Boolean).join('') || undefined, [F]: [q[F], m.f && place(m.f, x, y, k)].filter(Boolean).join('') || undefined }), tags = [...new Set([...m.tags.split(' '), ...m.topic.toLowerCase().split(' ').filter((w) => w.length > 2), ...own])];
     add(lazy({ id: `${fr.id}-${m.id}`, name: `${fr.name} ${title(m.id)}`, category: fr.category, tags, keywords: [...new Set([m.id, ...tags, ...m.place.toLowerCase().split(' '), ...kin, ...said(fr.say(m))])], description: `${fr.say(m)}.`, anim: aim(m, D, F, d0, f0), sound: m.sound, version: '2.0.0', kind: 'pair', frame: fr.id }, shape));
   } }
   for (const [kind, ids] of Object.entries(HOST_CLASS)) for (const id of ids.split(' ')) { const h = byId.get(id); if (!h) throw new Error(`Unknown host ${id}`); for (const key of (STATUS[kind] ?? '').split(' ').filter(Boolean)) {
     if (CLASH.has(`${id}-${key}`)) continue; const m = marks.get(key)!, tags = [...h.tags.slice(0, 3), ...m.tags.split(' ')];
-    const shape = (): Shape => ({ ...h.shape, k: ROOM, ho: h.shape.o, hg: h.shape.g, o: m.d && place(m.d, 18, 18, .74), g: m.f && place(m.f, 18, 18, .74) });
+    const shape = (): Shape => { const t = behind(id, h.shape); return ({ ...t, k: ROOM, ho: t.o, hg: t.g, o: m.d && place(m.d, ...SPOT), g: m.f && place(m.f, ...SPOT) }); };
     add(lazy({ id: `${id}-${key}`, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), key, ...tags, ...SAY[key].split(' ')])], description: `${h.name}: ${SAY[key]}.`, anim: aim(m, 'o', 'g', 0, 0), sound: m.sound, version: '2.0.0', base: id, kind: 'badge' }, shape));
   } }
 }
@@ -89,7 +101,7 @@ function build(): Glyph[] {
       out.push({
         id, name: title(id), category, tags, keywords: [...new Set([...id.split('-'), ...tags, ...category.toLowerCase().split(/[^a-z]+/).filter(Boolean)])],
         description: `${title(id)} icon for ${category.toLowerCase()} interfaces. Works for ${tags.slice(0, 3).join(', ')}.`,
-        shape: centre(id, shape), anim, sound, version: VERSION, kind: 'glyph',
+        shape: smooth(centre(id, shape)), anim, sound, version: VERSION, kind: 'glyph',
       });
     }
   const byId = new Map(out.map((g) => [g.id, g]));
@@ -100,11 +112,10 @@ function build(): Glyph[] {
       const b = BADGE[key];
       const id = `${hostId}-${key}`;
       if (byId.has(id)) continue;
-      const shape: Shape = { ...h.shape, k: ROOM };
+      const t = behind(hostId, h.shape), shape: Shape = { ...t, k: ROOM };
       // The base keeps its own free strokes, so it looks the same with and without a status.
-      shape.ho = h.shape.o; shape.hg = h.shape.g;
-      shape.o = b.o;
-      shape.g = b.g;
+      shape.ho = t.o; shape.hg = t.g;
+      const m = marks.get(key)!; shape.o = m.d && place(m.d, ...SPOT); shape.g = m.f && place(m.f, ...SPOT);
       const tags = [...h.tags.slice(0, 3), ...b.tags.split(' ')];
       out.push({ id, name: `${h.name} ${title(key)}`, category: h.category, tags, keywords: [...new Set([...id.split('-'), ...tags])], description: `${h.name} icon ${b.verb}.`, shape, anim: b.anim, sound: b.sound, version: '1.1.0', base: hostId, kind: 'badge' });
     }
