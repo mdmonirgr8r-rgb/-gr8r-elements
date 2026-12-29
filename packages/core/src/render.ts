@@ -76,7 +76,7 @@ export const layerName = (id: string, role: string, badge = false) => `${object(
 /** The role behind a layer name, so edits saved under either name keep working. */
 const roleOf = (id: string, name: string) => { const p = `${object(id)}-`; if (!name.startsWith(p)) return name; const r = name.slice(p.length); return r === 'Body' ? 'Main-Shape' : r === 'Status' ? 'Accent' : r === 'Status-Fill' ? 'Marks' : r; };
 /** How much heavier than a plain stroke a status is drawn, so it holds up next to a solid body. */
-const STATUS_WEIGHT: Partial<Record<StyleId, number>> = { layered: 1.45, '3d': 1.4, glass: 1.45, soft: 1.35, color: 1.3, fill: 1.35, 'fill-duo': 1.35, halftone: 1.2 };
+const STATUS_WEIGHT: Partial<Record<StyleId, number>> = { layered: 1.45, '3d': 1.4, glass: 1.45, soft: 1.35, color: 1.3, fill: 1.15, 'fill-duo': 1.15, halftone: 1.2 };
 const boxes = new WeakMap<Shape, Shape>();
 /** The same clear space as a closed path, for the style that works in cells. */
 const boxed = (q: Shape, status: boolean): Shape => { let t = boxes.get(q); if (!t) boxes.set(q, t = { ...q, k: outlineOf(room(q, status, .75 + GAP)) }); return t; };

@@ -8,10 +8,14 @@ import type { Shape } from './types';
 export interface Fitted extends Shape { /** Outlines as strokes, open where something passes in front. */ lb?: string; ls?: string; /** Area that throws a shadow. */ sh?: string; /** Clear space to take out of the finished solid. */ cut?: Region; /** Which drawn piece a new path came from. */ from: Map<string, string> }
 /** Clear space between two solid parts, and between a drawing and its status. The same everywhere, in units of the 24 grid. */
 export const GAP = 1.25;
+/** Between solids the space is as wide as a stroke, so ground and figure carry the same line. */
+export const CLEAR = 1.45;
+/** The least solid left standing between an opening and a detail cut out next to it. */
+const WALL = 1;
 const memo = new WeakMap<Shape, Map<string, unknown>>();
 const once = <T>(q: Shape, key: string, make: () => T): T => { let m = memo.get(q); if (!m) memo.set(q, m = new Map()); if (!m.has(key)) { if (m.size > 24) m.clear(); m.set(key, make()); } return m.get(key) as T; };
 /** The clear space follows the status all the way round. Only the corner behind it is emptied, so no crumbs are left there. */
-const nook = (a: Region): Region => corner(settle(a, .12));
+const nook = (a: Region): Region => corner(settle(a, .5));
 const rooms = new Map<string, Region>();
 /** Space kept clear around whatever stands in front: a smooth contour at an even distance, not a box. */
 export function room(q: Shape, status: boolean, by: number): Region {
@@ -31,24 +35,24 @@ const cleared = (a: Region, r: Region, round: number): Region => {
   return l.reduce((s, p) => s + size(p), 0) < size(a) * .22 ? [] : l.flat();
 };
 /** Takes away the narrow strips an opening leaves between itself and the edge of the drawing. */
-const sturdy = (cut: Region, r: Region, wide = .7): Region => { const by = grow(r, .12, ROUGH), plain = rough(cut), thin = pieces(minus(plain, soften(plain, wide, ROUGH))).filter((p) => size(p) > .6 && size(both(p, by)) > .02); return thin.length ? minus(cut, grow(join(...thin), .02)) : cut; };
+const sturdy = (cut: Region, r: Region, wide = .5): Region => { const by = grow(r, .12, ROUGH), plain = rough(cut), thin = pieces(minus(plain, soften(plain, wide, ROUGH))).filter((p) => size(p) > .6 && size(both(p, by)) > .02); return thin.length ? minus(cut, grow(join(...thin), .02)) : cut; };
 const area = (d: string | undefined, r: Region, round: number): string | undefined => { if (!d) return undefined; const a = region(d), c = cleared(a, r, round); return c === a ? d : outlineOf(c) || undefined; };
 
 export interface Fit { /** Half the width of the status strokes. */ half: number; /** Half the width of the outline a style adds around closed shapes. */ rim: number; /** Width of strokes on closed shapes, and of free ones. */ line: number; free: number; cap: 'round' | 'butt' | 'square'; /** Closed shapes become one solid here, so the opening is cut from the result. */ solid?: boolean; /** Details are cut out here, so they need a wall next to the opening. */ holes?: boolean; status: boolean }
 /** The drawing behind a status, opened up around it. */
 export const opened = (q: Shape, w: Fit): Fitted => once(q, `open ${JSON.stringify(w)}`, () => {
-  const reach = w.half + GAP, end = (width: number) => (w.cap === 'butt' ? 0 : width / 2), R = (by: number) => room(q, w.status, reach + by), r = keeps(q, w.status), part = (d?: string) => (w.solid ? d : area(d, R(w.rim), w.rim ? .1 : .3)), b = r.b ? part(q.b) : undefined, s = r.s ? part(q.s) : undefined;
+  const reach = w.half + (w.solid ? CLEAR : GAP), end = (width: number) => (w.cap === 'butt' ? 0 : width / 2), R = (by: number) => room(q, w.status, reach + by), r = keeps(q, w.status), part = (d?: string) => (w.solid ? d : area(d, R(w.rim), w.rim ? .1 : .3)), b = r.b ? part(q.b) : undefined, s = r.s ? part(q.s) : undefined;
   // An outline or a detail goes when the piece it belongs to has gone.
   const seen = join(region(b), region(s)), all = join(region(q.b), region(q.s)), belongs = (src: string | undefined) => { const l = splitSubs(src ?? ''); return (x: { from: number }) => size(both(grow(region(l[x.from]), .3), seen)) > .05; }, rests = (d: string) => { const i = inked(d, .2), n = size(i); return size(both(i, all)) < n * .5 || size(both(i, w.solid ? minus(seen, R(0)) : seen)) > n * .5; };
   const lb = b && strokes(q.b, q.x && s ? join(R(end(w.line)), region(q.s)) : R(end(w.line)), 3).filter(belongs(q.b)), ls = s && strokes(q.s, R(end(w.line)), 3).filter(belongs(q.s));
-  const d = r.d.flatMap((x) => (w.holes && (r.cross.has(x) || uncut(x, R(end(w.line) + .6))) ? [{ d: x }] : trim(x, R(end(w.line) + (w.holes ? 1 : 0)), 1.5))).filter((x) => rests(x.d));
+  const d = r.d.flatMap((x) => (w.holes && (r.cross.has(x) || uncut(x, R(end(w.line) + WALL))) ? [{ d: x }] : trim(x, R(end(w.line) + (w.holes ? WALL : 0)), 1.5))).filter((x) => rests(x.d));
   return { b, s, lb: lb ? text(lb) : undefined, ls: ls ? text(ls) : undefined, d: text(d), o: text(r.o.flatMap((x) => trim(x, R(end(w.free)), 1.8))), f: r.f, g: r.g, x: s ? q.x : undefined, sh: b && area(q.b, R(1.8), .35), cut: w.solid ? R(0) : undefined, from: new Map() };
 });
 /** Which parts of a drawing survive next to a status. Decided once, so every style shows the same parts: a piece stays whole, is trimmed cleanly, or goes. */
 const keeps = (q: Shape, status: boolean) => once(q, 'keeps', () => {
   const edge = (q.b ?? '') + (q.s ?? ''), cross = new Set(q.d && edge ? splitSubs(q.d).filter((x) => divides(x, edge)) : []), plain = (x: string) => cross.has(x) || size(hull(inked(x, .2))) < size(inked(x, .2)) * 1.6;
   const r = room(q, status, 1 + GAP), wide = room(q, status, 1.75 + GAP), left = (d?: string) => (d ? size(minus(region(d), r)) / (size(region(d)) || 1) : 0), some = (d: string | undefined, least: number) => (d ? splitSubs(d).filter((x) => { const t = trim(x, wide, 1.5); return !!t.length && (t[0].d === x || share(t, x) >= (least < .5 && !plain(x) ? .85 : least)); }) : []);
-  return { b: left(q.b) > .3, s: left(q.s) > ((q.x || size(both(region(q.b), region(q.s))) > size(region(q.s)) * .6) && size(region(q.s)) < size(region(q.b)) * .8 ? .85 : .5), d: some(q.d, .36), cross, o: some(q.ho, .6), f: marks(q.f, room(q, status, 1.7 + GAP)), g: marks(q.hg, wide) };
+  return { b: left(q.b) > .3, s: left(q.s) > ((q.x || size(both(region(q.b), region(q.s))) > size(region(q.s)) * .6) && size(region(q.s)) < size(region(q.b)) * .8 ? .85 : .5), d: some(q.d, .36), cross, o: some(q.ho, .6), f: marks(q.f, room(q, status, .9 + CLEAR + WALL)), g: marks(q.hg, wide) };
 });
 /** Outlines that pass behind another part stop at its edge. */
 export const layered = (q: Shape): Fitted => once(q, 'layered', () => {

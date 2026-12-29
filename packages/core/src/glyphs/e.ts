@@ -45,7 +45,7 @@ export const E: Record<string, Authored[]> = {
     ['battery-pack', 'lithium cells power module', { b: r(3, 7, 18, 13.500, 2.200), o: 'M7 7V4.500M17 7V4.500', d: 'M12 7v13.500M6.300 13.800h2.700M15 13.800h2.700M16.350 12.450v2.700' }, 'seq:d1-3', 'charge'],
   ],
   'Audio Equipment': [
-    ['turntable', 'dj record player deck vinyl', { b: r(2.500, 4, 19, 16, 2.500), s: c(10, 12, 5.300), f: c(10, 12, 1.300), d: 'M18.500 7.500v5.500L15.500 16' }, 'swing:d', 'vinyl'],
+    ['turntable', 'dj record player deck vinyl', { b: r(2.500, 4, 19, 16, 2.500), s: c(9.500, 12, 4.900), f: c(9.500, 12, 1.250), d: 'M18.700 7.500v4.800l-.700 1.500' }, 'swing:d', 'vinyl'],
     ['guitar', 'acoustic strings instrument music', { b: 'M12.5 9.5C13.934 10.166 14.5 11 15 12C15.5 13 16.92 13.482 16.5 15.5C15.881 18.478 13.5 21 10 21.5C6.5 22 2.951 18.994 3.5 15C3.775 12.996 5.508 12.214 6.7 11.5C8.009 10.715 8 9 9.7 8.2Z', s: c(10, 14.500, 1.900), o: 'M12.500 11 19 4.500M17.500 3l3.500 3.500' }, 'strum', 'guitar'],
     ['piano-keys', 'keyboard instrument music midi', { b: r(2.500, 5, 19, 14.500, 2), f: r(6.150, 4.250, 2.200, 8.250, .500) + r(10.900, 4.250, 2.200, 8.250, .500) + r(15.650, 4.250, 2.200, 8.250, .500), d: 'M7.250 12.500v7M12 12.500v7M16.750 12.500v7' }, 'keys:f', 'piano'],
     ['drum', 'snare percussion beat sticks', { b: 'M3.500 11v6.500c0 2 3.800 3.500 8.500 3.500s8.500-1.500 8.500-3.500V11Z', s: e(12, 11, 8.500, 3.200), o: 'M8 7.500 4 3M16 7.500 20 3', d: 'M8 14l1.500 6.700M16 14l-1.500 6.700' }, 'chop:o', 'drum'],
@@ -54,7 +54,7 @@ export const E: Record<string, Authored[]> = {
     ['audio-jack', 'aux cable plug headphone', { b: r(8.500, 10.500, 7, 8, 1.800), s: 'M10 10.500V5l2-2.700L14 5v5.500Z', d: 'M10 7.200h4', o: 'M12 18.500v3' }, 'plug', 'jack'],
     ['trumpet', 'brass horn fanfare instrument', { b: 'M16 9.800 21.500 6v11L16 13.200Z', o: 'M2.500 10v3M2.500 11.500H16M7 11.500V15a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.500M8.500 11.500v-4M11 11.500v-4M13.500 11.500v-4' }, 'keys:o3-5', 'fanfare'],
     ['metronome', 'tempo rhythm beat practice', { b: 'M9 3h6l4 18H5Z', d: 'M12 17 17 7.500M6 16.500h12M12 6v2', }, 'metronome:d0', 'tick'],
-    ['boombox', 'portable stereo retro party', { b: r(2.500, 8, 19, 12.500, 2.200), s: c(7.700, 14.900, 2.200) + c(16.300, 14.900, 2.200), d: 'M11.300 11.200h1.400', o: 'M6 8V5a1.500 1.500 0 0 1 1.500-1.500h9A1.500 1.500 0 0 1 18 5v3' }, 'pulse:s', 'amp'],
+    ['boombox', 'portable stereo retro party', { b: r(2.500, 8, 19, 12.500, 2.200), s: c(7.500, 14.800, 2) + c(16.500, 14.800, 2), d: 'M11.300 11.200h1.400', o: 'M6 8V5a1.500 1.500 0 0 1 1.500-1.500h9A1.500 1.500 0 0 1 18 5v3' }, 'pulse:s', 'amp'],
     ['tuning-fork', 'pitch resonance note reference', { o: 'M8 2.500V9a4 4 0 0 0 8 0V2.500M12 13v8.500M4.500 4v5M19.500 4v5' }, 'flash:o2-3', 'tuning'],
     ['audio-fader', 'mixer console level channel', { b: r(3, 3, 18, 18, 2.800), d: 'M7.500 6.500v11M12 6.500v11M16.500 6.500v11', f: r(5.700, 12.500, 3.600, 2.500, .800) + r(10.200, 8, 3.600, 2.500, .800) + r(14.700, 11, 3.600, 2.500, .800) }, 'fade:f', 'dial'],
   ],
@@ -172,7 +172,7 @@ export const E: Record<string, Authored[]> = {
   ],
   'Professional Services': [
     ['gavel', 'court judge law auction', { b: 'M9 8.500 13.500 4l6 6-4.500 4.500Z', o: 'M12 11.500 3.500 20M12 2.500l1.500 1.500M19.500 10l1.500 1.500M12.500 21h8.500M7.500 7l1.500 1.500M15 14.500l1.500 1.500' }, 'gavel', 'gavel'],
-    ['notary-seal', 'stamp certify legal document', { b: 'M4 3.500h16v12h-4.500a5 5 0 0 0-9 0H4Z', s: seal(9, 3.600, 11, 17), d: 'M7.500 7h9M7.500 10.500h5' }, 'stamp:s', 'stamp'],
+    ['notary-seal', 'stamp certify legal document', { x: 1, b: r(4, 3, 16, 14, 2), s: seal(9, 3.500, 12, 17.300), d: 'M8 7.300h8' }, 'stamp:s', 'stamp'],
     ['chef-hat', 'cook restaurant kitchen catering', { b: 'M7 15.500a4.500 4.500 0 0 1-.5-8.900 5.500 5.500 0 0 1 11 0A4.500 4.500 0 0 1 17 15.500V21H7Z', d: 'M7 17.500h10M10 12v2.500M14 12v2.500' }, 'hop', 'sizzle'],
     ['concierge-bell', 'service reception hotel desk', { b: 'M4 17a8 8 0 0 1 16 0Z', o: 'M12 9V6.500M10 6.500h4M2.500 20.500h19', d: 'M7.500 15a4.500 4.500 0 0 1 2.500-3' }, 'press:o0-1', 'desk-bell'],
     ['barber-pole', 'haircut salon shop grooming', { b: r(8, 6.500, 8, 11, .500), s: r(6.500, 3, 11, 3.500, 1.200) + r(6.500, 17.500, 11, 3.500, 1.200), d: 'M8 11.500 16 8M8 16l8-4.500' }, 'barber:d', 'scissors'],

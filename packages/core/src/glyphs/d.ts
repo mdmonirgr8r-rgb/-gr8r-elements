@@ -3,7 +3,7 @@ import { c, e, gear, heart, ng, r, rays, seal, spark, st } from '../geom';
 /** Second drawing pass: brings every group that had 11 to 15 originals up to 20. */
 export const D: Record<string, Authored[]> = {
   Communication: [
-    ['mailbox', 'post letter delivery receive', { b: 'M7 6.5h10A4.5 4.5 0 0 1 21.5 11v6h-19v-6A4.5 4.5 0 0 1 7 6.5Z', d: 'M7 6.500A4.500 4.500 0 0 1 11.500 11v6M5.500 11.500h3', o: 'M12 17v4.500M15.500 6.500V3h3' }, 'chop:o1', 'mail'],
+    ['mailbox', 'post letter delivery receive', { b: 'M7 6.5h10A4.5 4.5 0 0 1 21.5 11v6h-19v-6A4.5 4.5 0 0 1 7 6.5Z', d: 'M8.300 6.500C10.300 7.300 11.500 9 11.500 11.200V17M5.500 11.500h3', o: 'M12 17v4.500M15.500 6.500V3h3' }, 'chop:o1', 'mail'],
     ['postage-stamp', 'mail letter send philately', { b: 'M4 3.500h2a1.500 1.500 0 0 0 3 0h1.500a1.500 1.500 0 0 0 3 0H15a1.500 1.500 0 0 0 3 0h2v3a1.500 1.500 0 0 0 0 3v5a1.500 1.500 0 0 0 0 3v3h-2a1.500 1.500 0 0 0-3 0h-1.500a1.500 1.500 0 0 0-3 0H9a1.500 1.500 0 0 0-3 0H4v-3a1.500 1.500 0 0 0 0-3v-5a1.500 1.500 0 0 0 0-3Z', d: 'M8 15.500l2.800-4 2 2.500 1.200-1.500 2 3', f: c(14.5, 9, 1.1) }, 'stamp', 'stamp'],
     ['walkie-talkie', 'radio handheld push to talk', { b: r(6.500, 8, 11, 13.500, 2.500), s: r(9, 10.700, 6, 3.500, 1), d: 'M10 17.800h4', o: 'M9 8V2.500M14.500 8V6' }, 'flash:d', 'radio'],
     ['headset', 'support call center agent help', { b: r(3, 12, 4, 6.5, 1.8) + r(17, 12, 4, 6.5, 1.8), o: 'M5 12a7 7 0 0 1 14 0M19 18.500a3.500 3.500 0 0 1-3.500 2.500H13' }, 'flash:o1', 'mic-on'],
@@ -16,7 +16,7 @@ export const D: Record<string, Authored[]> = {
     ['scroll', 'parchment decree history terms', { b: 'M5.500 7h13v10h-13Z', s: r(3, 3, 18, 4, 2) + r(3, 17, 18, 4, 2), d: 'M9 10.500h6M9 13.700h3.500' }, 'unroll', 'paper'],
     ['shredder', 'destroy secure delete paper', { b: r(2.5, 9.5, 19, 5, 1.8), s: 'M6.500 9.500V4A1.500 1.500 0 0 1 8 2.500h8A1.500 1.500 0 0 1 17.500 4v5.500Z', o: 'M6.500 17.500V21M10.200 17.500v3M13.800 17.500V21M17.500 17.500v3', f: c(18, 12, .9) }, 'sink:s', 'shred'],
     ['binder', 'ring folder records archive', { b: r(3, 3, 7.500, 18, 1.800), s: r(13.500, 3, 7.500, 18, 1.800), d: 'M5.700 7.300h2.100M5.700 10.500h2.100M16.200 7.300h2.100M16.200 10.500h2.100', f: c(6.750, 16.700, 1.200) + c(17.250, 16.700, 1.200) }, 'hop:s', 'binder'],
-    ['stapler', 'office attach fasten paper', { b: 'M3 13.500 15.500 5.800a4 4 0 0 1 6 3.500v4.200Z', s: r(3, 17, 18.5, 3.5, 1.5), o: 'M18.500 13.500V17', d: 'M8.500 13 18 8' }, 'chop:b', 'staple'],
+    ['stapler', 'office attach fasten paper', { b: 'M3 13.500 15.500 5.800a4 4 0 0 1 6 3.500v4.200Z', s: r(3, 17, 18.5, 3.5, 1.5), o: 'M18.500 13.500V17', d: 'M10.500 11.600 17.500 8' }, 'chop:b', 'staple'],
     ['file-chart', 'report document statistics analysis', { b: 'M5 5.300a2.800 2.800 0 0 1 2.800-2.800H12.800a2 2 0 0 1 1.414.586l4.700 4.700A2 2 0 0 1 19.500 9.200v9.500a2.800 2.800 0 0 1-2.800 2.800H7.800A2.800 2.800 0 0 1 5 18.700Z', d: 'M13 2.500V6.500A2.500 2.500 0 0 0 15.500 9H19.500M8.700 17.500V15M12.200 17.500v-5M15.700 17.500V14' }, 'rise:d1-3', 'chart'],
   ],
   Business: [
@@ -81,7 +81,7 @@ export const D: Record<string, Authored[]> = {
     ['police-badge', 'law officer sheriff authority', { b: 'M12 2.500c2 1.500 4.300 2 6.500 1.300L20.500 7c-.8 1.500-.8 3 0 4.500.5 4.500-3.500 8.300-8.500 10-5-1.700-9-5.500-8.500-10 .8-1.500.8-3 0-4.500l2-3.200C7.700 4.500 10 4 12 2.500Z', f: st(5, 4.2, 1.8, 12, 12) }, 'shine', 'shield'],
     ['iris-scan', 'eye biometric recognition identity', { b: c(12, 12, 4.8), s: c(12, 12, 1.8), o: 'M3 7.500V5.500A2.500 2.500 0 0 1 5.500 3h2M16.500 3h2A2.500 2.500 0 0 1 21 5.500v2M21 16.500v2a2.500 2.500 0 0 1-2.500 2.500h-2M7.500 21h-2A2.500 2.500 0 0 1 3 18.500v-2' }, 'pulse:s', 'scan'],
     ['motion-sensor', 'detector alarm movement pir', { b: 'M7 3h10v3.500a5 5 0 0 1-10 0Z', d: 'M7 6.500h10', o: 'M9 15a4.500 4.500 0 0 0 6 0M6.500 18a8.500 8.500 0 0 0 11 0M12 13v0' }, 'seq:o0-1', 'sonar'],
-    ['barrier-gate', 'parking checkpoint access control', { b: r(3, 9.5, 4.5, 11.5, 1.2), s: r(7.5, 10.5, 14, 4, 1), d: 'M11.500 10.500l-2 4M15.500 10.500l-2 4M19.500 10.500l-2 4', g: c(5.2, 6.5, 1.5) }, 'gate:s+d', 'servo'],
+    ['barrier-gate', 'parking checkpoint access control', { b: r(3, 9.5, 4.5, 11.5, 1.2), s: r(7.5, 10.5, 14, 4, 1), d: 'M14 10.500l-2 4M18.300 10.500l-2 4', g: c(5.2, 6.5, 1.5) }, 'gate:s+d', 'servo'],
   ],
   Healthcare: [
     ['lungs', 'breathing respiratory organ', { b: 'M9.5 9.5C7 7 3 13 2.8 17.5C2.7 20 3.989 20.952 6 20.5C7.99 20.053 10 19.5 10 17V11ZM14.5 9.5C17 7 21 13 21.2 17.5C21.3 20 20.011 20.952 18 20.5C16.01 20.053 14 19.5 14 17V11Z', o: 'M12 3v6l-2.500 2M12 9l2.500 2' }, 'breathe:b', 'breath'],
@@ -95,7 +95,7 @@ export const D: Record<string, Authored[]> = {
   ],
   Education: [
     ['school', 'campus building classroom learn', { b: 'M7.500 9.500 12 6l4.500 3.500V21h-9Z', s: 'M7.500 12.500H2.500V21h5ZM16.500 12.500h5V21h-5Z', o: 'M12 6V2.500h3.500', d: 'M10.500 21v-3.500h3V21', f: c(12, 12.3, 1.4) }, 'sway:o', 'school-bell'],
-    ['exam-paper', 'test grade score homework', { b: 'M5 3h14v15.500L16 21.500H5Z', d: 'M8 11l2-5 2 5M8.700 9.300h2.600M14.500 7.500v3M13 9h3M8 14.500h7M8 17.500h4' }, 'draw:d', 'pen'],
+    ['exam-paper', 'test grade score homework', { b: 'M5 3h14v15.500L16 21.500H5Z', d: 'M7.400 11l2-5 2 5M8.100 9.300h2.600M15 6.300v3M13.500 7.800h3M8 14.600h7M8 17.800h4' }, 'draw:d', 'pen'],
     ['drafting-compass', 'geometry circle drawing math', { b: c(12, 5.5, 2.3), o: 'M12 3.200V2M11 7.600 5.500 20.500M13 7.600 18.500 20.500M4 14.500c4.500 3.300 11.500 3.300 16 0' }, 'swing:o1-2', 'pen'],
     ['protractor', 'angle degrees measure geometry', { b: 'M2.500 17.500a9.500 9.500 0 0 1 19 0Z', s: 'M7.500 17.500a4.500 4.500 0 0 1 9 0Z', d: 'M12 8v2M5.300 10.800l1.400 1.400M18.700 10.800l-1.400 1.400' }, 'seq:d', 'wood'],
     ['eraser', 'rubber correct undo mistake', { b: 'M3.300 13.700 12.700 4.300a2 2 0 0 1 2.800 0l5.200 5.200a2 2 0 0 1 0 2.800L14 19H8.500l-5.200-5.200Z', d: 'M8 9l7.500 7.500', o: 'M12 20.500h9' }, 'rub', 'rub'],
@@ -105,7 +105,7 @@ export const D: Record<string, Authored[]> = {
   ],
   Media: [
     ['vinyl-record', 'lp music retro disc album', { b: c(12, 12, 9.3), s: c(12, 12, 3.5), d: 'M6 12a6 6 0 0 1 6-6M18 12a6 6 0 0 1-6 6', f: c(12, 12, 1) }, 'turn', 'vinyl'],
-    ['cassette', 'tape retro mixtape audio', { b: r(2.500, 5, 19, 14, 2.500), s: c(8, 11, 2.200) + c(16, 11, 2.200), d: 'M7 19l1.300-2.700h7.400L17 19' }, 'turn:s', 'tape'],
+    ['cassette', 'tape retro mixtape audio', { b: r(2.500, 5, 19, 14, 2.500), s: c(7.600, 10.600, 2) + c(16.400, 10.600, 2), d: 'M7 19l1.300-2.500h7.400L17 19' }, 'turn:s', 'tape'],
     ['aperture', 'lens photography exposure iris', { b: c(12, 12, 9.3), d: 'M14.300 8 8.500 3.400M9.700 8H21M7.400 12l5.700-9.200M9.700 16l5.800 4.600M14.300 16H3M16.600 12l-5.700 9.200' }, 'twist:d', 'shutter'],
     ['playlist', 'queue songs tracks library', { b: 'M14.500 12.500 21 16l-6.500 3.800Z', o: 'M3.500 6h16M3.500 11h7.500M3.500 16h7.500' }, 'seq:o', 'note'],
     ['shuffle', 'random mix order playback', { o: 'M3 7h3a5 5 0 0 1 4.200 2.300l3.600 5.400A5 5 0 0 0 18 17h3M3 17h3a5 5 0 0 0 4-2M14 9a5 5 0 0 1 4-2h3M18.500 4 21.500 7l-3 3M18.500 14l3 3-3 3' }, 'draw', 'cards'],
@@ -124,7 +124,7 @@ export const D: Record<string, Authored[]> = {
     ['treemap', 'hierarchy proportion blocks share', { b: r(3, 3, 8, 18, 2) + r(14, 3, 7, 7.500, 2) + r(14, 13.500, 7, 7.500, 2) }, 'seq:b', 'plot'],
     ['heatmap', 'matrix intensity grid density', { b: r(3, 3, 4.200, 4.200, 1.200) + r(9.900, 3, 4.200, 4.200, 1.200) + r(16.800, 9.900, 4.200, 4.200, 1.200) + r(3, 16.800, 4.200, 4.200, 1.200), s: r(9.900, 9.900, 4.200, 4.200, 1.200) + r(16.800, 3, 4.200, 4.200, 1.200) + r(9.900, 16.800, 4.200, 4.200, 1.200), g: c(5.100, 12, 1.200) + c(18.900, 18.900, 1.200) }, 'seq:s', 'plot'],
     ['waterfall-chart', 'bridge finance change steps', { b: r(2.600, 12, 2.700, 9, 1) + r(8, 7, 2.700, 6, 1) + r(13.400, 3, 2.700, 6, 1) + r(18.800, 6, 2.700, 15, 1) }, 'rise:b', 'chart'],
-    ['venn-diagram', 'overlap sets intersection logic', { b: c(12, 8.500, 5.8), s: c(8, 15.3, 5.8), d: '', o: 'M12.300 11.300a5.800 5.800 0 1 1-.5 8.300' }, 'drift:s', 'bubble'],
+    ['venn-diagram', 'overlap sets intersection logic', { o: c(12, 8.300, 5.300) + c(7.800, 15.500, 5.300) + c(16.200, 15.500, 5.300) }, 'draw', 'bubble'],
     ['pyramid-chart', 'levels hierarchy maslow tiers', { b: 'M12 2.500 21.500 21h-19Z', d: 'M8.800 9h6.400M5.700 15h12.600' }, 'seq:d', 'chart'],
     ['box-plot', 'distribution quartile statistics median', { b: r(4, 8, 5.500, 7.500, 1) + r(14.500, 6, 5.500, 9, 1), d: 'M4 12h5.500M14.500 9.500H20', o: 'M6.700 3.500V8M6.700 15.500v5M5 3.500h3.500M5 20.500h3.500M17.200 2.500V6M17.200 15v4M15.500 2.500H19M15.500 19H19' }, 'rise:b', 'chart'],
   ],
@@ -147,7 +147,7 @@ export const D: Record<string, Authored[]> = {
     ['barometer', 'pressure forecast gauge instrument', { b: c(12, 12, 9.300), d: 'M12 12.500 15.500 8M7 12h1M16 12h1M12 6.500v1M8.500 8.500l.700.700M9 17h6', f: c(12, 12.500, 1.300) }, 'needle:d0', 'tick'],
   ],
   Nature: [
-    ['feather', 'light quill bird write', { b: 'M6.5 17.5V12.5L13.5 5C15.358 3.01 18.556 3.094 20.5 5C21.325 5.802 21.764 6.919 21.707 8.068C21.649 9.216 21.1 10.285 20.2 11C20.2 11 13 17.5 13 17.5Z', d: 'M16.500 8 6.500 17.500M10 14h6.500', o: 'M6.500 17.500 3 21' }, 'fall', 'feather'],
+    ['feather', 'light quill bird write', { b: 'M6.5 17.5V12.5L13.5 5C15.358 3.01 18.556 3.094 20.5 5C21.325 5.802 21.764 6.919 21.707 8.068C21.649 9.216 21.1 10.285 20.2 11C20.2 11 13 17.5 13 17.5Z', d: 'M16.500 8 8.500 15.600M10 14.100h6.500', o: 'M6.500 17.500 3 21' }, 'fall', 'feather'],
     ['volcano', 'eruption lava mountain geology', { b: 'M9 10h6l6.500 11h-19Z', d: 'M7.800 12.500c1.700 0 1.700 3 3 3s1.200-2 2.500-2 1.500 1.700 2.900 1', o: 'M12 7V3M8.500 7 7 4M15.500 7 17 4' }, 'seq:o', 'rumble'],
     ['acorn', 'oak nut autumn seed', { b: 'M5.500 11h13c0 5-3 8.500-6.500 10.500C8.500 19.500 5.500 16 5.500 11Z', s: 'M4 9.5C4 6.813 6.813 5 9.5 5H14.5C17.187 5 20 6.813 20 9.5V11H4Z', o: 'M12 5c0-1.200.5-2 1.500-2.500' }, 'fall', 'wood'],
     ['bee', 'honey insect pollinate buzz', { b: 'M12 9a4.700 4.700 0 0 1 4.700 4.700c0 3.500-2.200 6.200-4.700 7.800-2.500-1.600-4.700-4.300-4.700-7.800A4.700 4.700 0 0 1 12 9Z', s: 'M10 9.500C8 5.500 3 5 3 8.500S7 13 10 9.500ZM14 9.500c2-4 7-4.500 7-1S17 13 14 9.500Z', d: 'M7.300 15h9.400', o: 'M10.500 6 9.700 3.300M13.500 6l.800-2.700' }, 'flutter:s', 'buzz'],
@@ -159,7 +159,7 @@ export const D: Record<string, Authored[]> = {
     ['donut', 'sweet bakery glazed dessert', { b: c(12, 12, 9.300), s: c(12, 12, 3), d: 'M7.300 7.300l.800.800M15.800 6.300l-.500 1M18.300 12.300l-1.100.300M15.300 17.500l-.500-1M6.700 15l1-.500' }, 'roll', 'bite'],
     ['popcorn', 'cinema snack movie theater', { b: 'M5 10h14l-2 11.500H7Z', s: 'M5 10a3 3 0 0 1 1.500-5 3.500 3.500 0 0 1 5.500-1.800A3.500 3.500 0 0 1 17.500 5 3 3 0 0 1 19 10Z', d: 'M9.500 10l.5 11.500M14.500 10l-.5 11.500' }, 'hop:s', 'popcorn'],
     ['cheese', 'dairy swiss slice cheddar', { b: 'M2.5 12.5L15 4.5C16.955 4.619 18.771 5.552 20.006 7.073C21.242 8.593 21.5 10.541 21.5 12.5V19C21.5 19.552 21.052 20 20.5 20H3.5C2.948 20 2.5 19.552 2.5 19Z', d: 'M2.500 12.500h19', f: c(8, 16, 1.500) + c(15.500, 16.500, 1.200) + c(14.500, 9, 1) }, 'jiggle', 'bite'],
-    ['teapot', 'tea brew kettle hot drink', { b: 'M6 10.500a5 5 0 0 1 5-4.500h2a5 5 0 0 1 5 4.500c.500 5-1 9.500-6 9.500s-6.500-4.500-6-9.500Z', o: 'M6.300 14 3 9.500M17.700 9.500H19a2.500 2.500 0 0 1 0 6h-1.500M12 6V3.500', d: 'M7 10h10' }, 'pour', 'pour'],
+    ['teapot', 'tea brew kettle hot drink', { b: 'M6 10.500a5 5 0 0 1 5-4.500h2a5 5 0 0 1 5 4.500c.500 5-1 9.500-6 9.500s-6.500-4.500-6-9.500Z', o: 'M6.300 14 3 9.500M18 11.800h.900a2.400 2.400 0 0 1 0 4.800h-1.600M12 6V3.500', d: 'M6.100 9.500h11.800' }, 'pour', 'pour'],
     ['sushi', 'japanese roll fish rice', { b: 'M3 8.500v7c0 2.500 4 4.500 9 4.500s9-2 9-4.500v-7Z', s: e(12, 8.500, 9, 4.500), f: e(12, 8.500, 3, 1.500) }, 'hop', 'chopsticks'],
     ['bread', 'loaf bakery toast baguette', { b: 'M6 5H18C19.683 5 21.099 6.276 21.452 7.921C21.804 9.566 21.002 11.242 19.5 12V18C19.5 19.105 18.605 20 17.5 20H6.5C5.395 20 4.5 19.105 4.5 18V12C2.998 11.242 2.196 9.566 2.548 7.921C2.901 6.276 4.317 5 6 5Z', d: 'M9 9.500l1.500 2M12.500 9.500l1.500 2' }, 'hop', 'crunch'],
   ],
@@ -212,13 +212,13 @@ export const D: Record<string, Authored[]> = {
     ['golden-ratio', 'spiral proportion layout fibonacci', { b: r(2.500, 5.500, 19, 13, 1.500), d: 'M15.500 5.500v13M15.500 12h6M6 18.500a9.500 9.500 0 0 1 9.500-9.500' }, 'draw:d', 'sweep-tone'],
   ],
   Productivity: [
-    ['pomodoro', 'tomato timer focus break', { b: 'M12 8.300C16.800 6.500 21.300 9 21.300 13.800 21.300 18.300 17.200 21.300 12 21.300S2.700 18.300 2.700 13.800C2.700 9 7.200 6.500 12 8.300Z', s: 'M12 5.900C10.600 3.700 8.600 3.200 6.300 3.700 7.200 6 9.300 7 12 5.900ZM12 5.900C13.400 3.700 15.400 3.200 17.700 3.700 16.800 6 14.700 7 12 5.900Z', d: 'M12 11.800V15l2.400 1.400' }, 'needle:d', 'tick'],
+    ['pomodoro', 'tomato timer focus break', { b: 'M12 9.300C16.700 7.700 21.200 9.900 21.200 14.500 21.200 18.700 17.100 21.500 12 21.500S2.800 18.700 2.800 14.500C2.800 9.900 7.300 7.700 12 9.300Z', s: 'M12 6.200C10.900 6.200 8.200 5.900 7 3 9.500 2.600 11.200 3.200 12 4.600 12.800 3.200 14.500 2.600 17 3 15.800 5.900 13.100 6.200 12 6.200Z', d: 'M12 12.500V15.700l2.400 1.400' }, 'needle:d', 'tick'],
     ['mind-map', 'brainstorm ideas branches plan', { b: r(8.500, 9, 7, 6, 2.500), o: 'M8.500 10.500 6 6.500M8.500 13.500 6 17.500M15.500 10.500 18 6.500M15.500 13.500l2.500 4', g: c(4.800, 5, 2) + c(4.800, 19, 2) + c(19.200, 5, 2) + c(19.200, 19, 2) }, 'seq:g', 'idea'],
     ['summit-flag', 'goal achievement mountain milestone', { b: 'M12 9.500 21.500 21h-19Z', d: 'M8.800 13.400 11 15.500l1.500-1.500 1.500 1.500 1.700-1.600', o: 'M12 9.500V2.500L17 4.500 12 6.500' }, 'sway:o', 'flag'],
     ['sticky-notes', 'reminder memo board post', { x: 1, b: r(3, 3, 13, 13, 2), s: 'M10 8.500h9a2 2 0 0 1 2 2V17l-4 4h-7a2 2 0 0 1-2-2v-8.500a2 2 0 0 1 2-2Z', d: 'M21 17h-2.500a1.500 1.500 0 0 0-1.500 1.500V21M11.500 12.500h6' }, 'peel:s', 'peel'],
     ['agenda', 'schedule meeting plan contents', { b: r(3.500, 4, 17, 17, 2.800), d: 'M11.500 9.500h5.500M11.500 13.300h4M11.500 17h5.500', o: 'M8 2.500v3M12 2.500v3M16 2.500v3', f: c(7.700, 9.500, 1.100) + c(7.700, 13.300, 1.100) + c(7.700, 17, 1.100) }, 'seq:f', 'page'],
     ['desk-lamp', 'light work study night', { b: 'M12.500 3.500 19.500 9l-6.500 4.500a4.500 4.500 0 0 1-.500-10Z', o: 'M12.500 8 6 11.500l3 8M5 20.500h9M17.500 14.500l1 2M20.500 12.500l1.500 1' }, 'flash:o2-3', 'switch-on'],
-    ['habit-tracker', 'streak routine daily progress', { b: c(5.200, 5.200, 2.200) + c(12, 5.200, 2.200) + c(18.800, 5.200, 2.200) + c(5.200, 12.700, 2.200), o: 'M9.900 12.900l1.500 1.500 2.800-3.100M16.800 12.900l1.500 1.500 2.800-3.100M4 19.700h16' }, 'draw:o', 'success'],
+    ['habit-tracker', 'streak routine daily progress', { b: c(5, 5.200, 1.900) + c(12, 5.200, 1.900) + c(19, 5.200, 1.900) + c(5, 12.500, 1.900), o: 'M9.900 12.900l1.500 1.500 2.800-3.100M16.800 12.900l1.500 1.500 2.800-3.100M4 19.700h16' }, 'draw:o', 'success'],
   ],
   Accessibility: [
     ['hearing-aid', 'deaf amplify sound assistive', { b: 'M8 3.5C10.761 3.5 13 5.739 13 8.5C13 12.5 10.2 13.505 10 17.5C9.912 19.255 8.528 20.678 6.804 21.022C5.081 21.367 3.335 20.547 2.5 19C4.5 18 5 15.5 4.5 12.5C4 9.5 3 8.5 3 8.5C3 5.739 5.239 3.5 8 3.5Z', o: 'M16 5.500a4.500 4.500 0 0 1 0 6M18.700 3a8.500 8.500 0 0 1 0 11', f: c(8, 8.500, 1.500) }, 'seq:o', 'hearing'],
@@ -236,7 +236,7 @@ export const D: Record<string, Authored[]> = {
     ['bunsen-burner', 'flame heat experiment gas', { b: r(9.500, 11, 5, 8, .800), s: 'M12 2.500c2.300 2 3.300 3.500 3.300 5a3.300 3.300 0 0 1-6.600 0c0-1.500 1-3 3.300-5Z', o: 'M6 20.500h12M14.500 16h5', d: 'M9.500 14h5' }, 'flicker:s', 'burner'],
     ['galaxy', 'space universe spiral stars', { b: c(12, 12, 2.300), o: 'M17.300 12c0 4-3.600 6.200-7.600 5.500C5.500 16.800 2.500 14 2.500 10M6.700 12c0-4 3.600-6.200 7.600-5.500 4.200.700 7.200 3.500 7.200 7.500', g: c(5, 5, 1) + c(19, 19, 1) }, 'spin-r:o', 'space'],
     ['prism', 'light refraction spectrum optics', { b: 'M12 4 20 18.500H4Z', o: 'M1.500 13 7 11.500M15.300 9.700 22 7.500M16.700 12.300H22M18.200 15l3.800 2' }, 'seq:o', 'glass'],
-    ['periodic-element', 'chemistry table symbol atomic', { b: r(3.500, 3.500, 17, 17, 2.500), d: 'M8 16.500v-6M12 16.500v-6M8 13.500h4M15 12.500a1.500 1.500 0 0 0 0 4 1.500 1.500 0 0 0 1.500-1.300M6.500 6.800h2' }, 'flip', 'atom'],
+    ['periodic-element', 'chemistry table symbol atomic', { b: r(3.500, 3.500, 17, 17, 2.500), d: 'M9 17.300v-6.600M15 17.300v-6.600M9 14h6M6.800 7h2' }, 'flip', 'atom'],
   ],
   Gaming: [
     ['arcade-machine', 'retro cabinet coin video game', { b: 'M6 2.500h12v10l2 3v6H4v-6l2-3Z', s: r(8.500, 5, 7, 5, 1), d: 'M6 12.500h12', f: c(9, 15.700, 1.100) + c(13, 15.700, .900) + c(15.800, 15.700, .900) }, 'flash:s', 'arcade'],

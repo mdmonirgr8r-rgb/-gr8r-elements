@@ -107,12 +107,12 @@ const hit = (p: Path64, x: number, y: number) => { let on = false; for (let i = 
 export const pieces = (a: Region): Region[] => { const outer = a.filter((p) => areaOf(p) > 0).sort((x, y) => areaOf(x) - areaOf(y)), l = outer.map((p) => [p]); for (const h of a) if (areaOf(h) < 0) { const i = outer.findIndex((p) => hit(p, h[0].x, h[0].y)); if (i >= 0) l[i].push(h); } return l.reverse(); };
 /** The tightest outward-curving shape around an area, so a contour drawn from it never dips in and out. */
 export const hull = (a: Region): Region => { const p = a.flat().sort((u, v) => u.x - v.x || u.y - v.y), turn = (l: Path64, v: Path64[number]) => { while (l.length > 1) { const u = l[l.length - 2], w = l[l.length - 1]; if ((w.x - u.x) * (v.y - u.y) - (w.y - u.y) * (v.x - u.x) > 0) break; l.pop(); } l.push(v); return l; }; if (p.length < 3) return a; const lo = p.reduce(turn, [] as Path64), hi = p.reduceRight(turn, [] as Path64); return [[...lo.slice(0, -1), ...hi.slice(0, -1)]]; };
-/** Everything to the right of, and below, an area. A status sits in that corner, so nothing of the base is left past it. */
+/** Everything to the right of, and below, an area. A status sits in that corner, so nothing of the base is left past it. The side that faces the base keeps the contour of the status. */
 export const corner = (a: Region): Region => {
   const all: Region = [];
   for (const p of solidOnly(a)) {
     let top = p[0], left = p[0]; for (const v of p) { if (v.y < top.y || (v.y === top.y && v.x < top.x)) top = v; if (v.x < left.x || (v.x === left.x && v.y < left.y)) left = v; }
-    const far = 34 * U; all.push(p, [top, { x: far, y: top.y }, { x: far, y: far }, { x: left.x, y: far }, left]);
+    const far = 34 * U; all.push(p, [top, { x: far, y: top.y }, { x: far, y: far }, { x: left.x, y: far }, left, { x: top.x, y: left.y }]);
   }
   return op(ClipType.Union, all, [], FillRule.NonZero);
 };
@@ -197,9 +197,10 @@ export function slots(d: string, edge: string, width: number, rim: number): Regi
   const H = width / 2 * U, wall = region(edge), body = grow(region(edge), rim), out: Region = [], within = (x: number, y: number) => body.reduce((n, w) => n + (hit(w, x, y) ? 1 : 0), 0) % 2 === 1;
   for (const [p, q] of ends(d)) {
     if (!close(wall, p, q)) continue; const to = unit([p.x - q.x, p.y - q.y]), at = (k: number, m: number) => ({ x: Math.round(p.x + to[0] * k * U - to[1] * m * H), y: Math.round(p.y + to[1] * k * U + to[0] * m * H) }), inside = (k: number, m: number) => { const v = at(k, m); return within(v.x, v.y); };
-    let by = 0; while (by < 2.4 && inside(by, 0)) by += .04;
+    // The outline around two fingers closes the notch between them. There the cut may run on for longer, as long as it meets no other part.
+    const most = Array.from({ length: 24 }, (_, k) => at(.3 + k * .1, 0)).some((v) => on(wall, v.x, v.y)) ? 2.4 : 8; let by = 0; while (by < most && inside(by, 0)) by += .04;
     // Between two fingers both sides are still solid here, and the slot is already open. On a slanted edge one side needs a little more.
-    if (!(inside(by, -.98) && inside(by, .98))) while (by < 3 && (inside(by, -.98) || inside(by, .98))) by += .04;
+    if (!(inside(by, -.98) && inside(by, .98))) { let far = by; while (far < most + .6 && (inside(far, -.98) || inside(far, .98))) far += .04; if (far < most + .6) by = far; }
     out.push(...turned([at(-.05, -1), at(by + .05, -1), at(by + .05, 1), at(-.05, 1)]));
   }
   return join(inked(d, width), out);

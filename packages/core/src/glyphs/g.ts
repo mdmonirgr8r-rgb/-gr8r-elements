@@ -7,7 +7,7 @@ export const G: Record<string, Authored[]> = {
     ['zoom-out', 'magnify smaller reduce minus', { b: c(10.500, 10.500, 7.500), o: 'M16 16l5.500 5.500', d: 'M7.500 10.500h6' }, 'shine:d', 'fall'],
     ['shrink', 'exit fullscreen minimize collapse', { o: 'M20.500 3.500 14 10M14 5v5h5M3.500 20.500 10 14M10 19v-5H5' }, 'grow', 'fall'],
     ['move', 'drag arrows reposition pan', { o: 'M12 2.500v19M2.500 12h19M9 5.500l3-3 3 3M9 18.500l3 3 3-3M5.500 9l-3 3 3 3M18.500 9l3 3-3 3' }, 'jiggle', 'swipe'],
-    ['drag-handle', 'grip reorder sort dots', { b: c(9, 5.500, 1.800) + c(15, 5.500, 1.800) + c(9, 12, 1.800) + c(15, 12, 1.800) + c(9, 18.500, 1.800) + c(15, 18.500, 1.800) }, 'seq:b', 'tap'],
+    ['drag-handle', 'grip reorder sort dots', { b: c(8.600, 5.200, 1.750) + c(15.400, 5.200, 1.750) + c(8.600, 12, 1.750) + c(15.400, 12, 1.750) + c(8.600, 18.800, 1.750) + c(15.400, 18.800, 1.750) }, 'seq:b', 'tap'],
     ['panel-right', 'sidebar layout inspector drawer', { b: r(3, 4, 18, 16, 2.800), d: 'M15 4v16M17.500 8h1M17.500 11h1' }, 'slide:d0:1', 'drawer'],
     ['panel-bottom', 'console layout drawer footer', { b: r(3, 4, 18, 16, 2.800), d: 'M3 14.500h18M6.500 17.300h5' }, 'slide:d1:1', 'drawer'],
     ['columns', 'layout split three board', { b: r(3, 4, 18, 16, 2.800), d: 'M9 4v16M15 4v16' }, 'part:d0:d1', 'snap'],
