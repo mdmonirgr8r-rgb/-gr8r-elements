@@ -15,13 +15,13 @@ Counted from the source by `npm run audit`, after `npm run batches` validated ev
 | Code exports validated | 156,765 |
 | Categories | 77 |
 | Icons with a motion | 10,451 |
-| Movements in use | 128 |
-| Distinct keyframe sets | 3,066 |
+| Movements in use | 125 |
+| Distinct keyframe sets | 3,106 |
 | Icons that keep moving while Motion is on | 9,869 |
 | Icons with a sound | 10,451 |
 | Synthesized sounds in use | 309 |
 | Icons with separate sounds for two states | 31 |
-| Layer names in use | 18,762 |
+| Layer names in use | 18,717 |
 | Errors | 0 |
 
 ## How assets are classed

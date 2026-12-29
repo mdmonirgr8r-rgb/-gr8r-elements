@@ -1,5 +1,5 @@
 import type { Authored, Glyph, Shape } from '../types';
-import { place, shift } from '../geom';
+import { c, place, r, shift } from '../geom';
 import { bounds, ease, splitSubs } from '../path';
 import { A } from './a';
 import { B } from './b';
@@ -73,7 +73,16 @@ const FIT: Record<string, [number, number, number]> = Object.fromEntries(`umbrel
 /** Small parts that a status would leave as half a hook, and that the drawing reads well without. */
 const LEAVE: Record<string, 's' | 'd'> = { wallet: 's', 'printer-3d': 'd' };
 /** What a drawing shows moves out of the corner the status takes. */
-const ASIDE: Record<string, Partial<Shape>> = { 'file-image': { d: 'M13.200 3V6.300A2.500 2.500 0 0 0 15.700 8.800H19M7.700 14.200L8.900 12.500a.8 .8 0 0 1 1.300 0L11.400 14.200', f: 'M7.700 8.800a1.200 1.200 0 1 1 2.400 0a1.200 1.200 0 1 1 -2.400 0Z' } };
+const ASIDE: Record<string, Partial<Shape>> = {
+  'file-image': { d: 'M13.200 3V6.300A2.500 2.500 0 0 0 15.700 8.800H19M7.700 14.200L8.900 12.500a.8 .8 0 0 1 1.300 0L11.400 14.200', f: c(8.900, 8.800, 1.200) },
+  mail: { d: 'M3.500 7.300l6.900 4.100a3 3 0 0 0 3.200 0l6.900-4.100' },
+  barn: { d: 'M10.500 8.500h3M6.800 21v-5.300a1.200 1.200 0 0 1 1.200-1.200h2.800' },
+  door: { f: c(9.300, 12.300, 1.200) }, boombox: { s: c(7.700, 14.900, 2.200) }, warehouse: { s: r(5.500, 16.300, 4.700, 4.700, .800) + r(5.500, 11.600, 4.700, 4.700, .800) },
+  coin: { d: 'M12.400 7.900c-.300-.800-1.150-1.200-2.200-1.200-1.250 0-2.200.600-2.200 1.700 0 2.500 4.550 1.100 4.550 3.600 0 1.100-1 1.700-2.350 1.700-1.200 0-2-.500-2.350-1.300M10.200 5.500v1.200M10.200 13.700v1.200' },
+  thermostat: { d: 'M6.110 14.750A6.500 6.500 0 1 1 18.110 9.780M12.300 11.100l1.900-2.200', f: c(11.200, 12.300, 1.500) },
+  skyscraper: { d: 'M9.500 11h1.500M13 11h1.500M9.500 14.500h1.500M13 14.500h1.500' },
+  certificate: { s: 'M5.800 18.500v3.300l2.200-1.300 2.200 1.300v-3.300' + c(8, 15.500, 3.200), d: 'M6.500 8.500h9' },
+};
 const behind = (id: string, whole: Shape): Shape => {
   const q: Shape = LEAVE[id] ? { ...whole, [LEAVE[id]]: undefined } : ASIDE[id] ? { ...whole, ...ASIDE[id] } : whole, fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
   return { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((n) => q[n]).map((n) => [n, place(q[n]!, x, y, k)])) };

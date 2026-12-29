@@ -48,7 +48,7 @@ export const opened = (q: Shape, w: Fit): Fitted => once(q, `open ${JSON.stringi
 const keeps = (q: Shape, status: boolean) => once(q, 'keeps', () => {
   const edge = (q.b ?? '') + (q.s ?? ''), cross = new Set(q.d && edge ? splitSubs(q.d).filter((x) => divides(x, edge)) : []), plain = (x: string) => cross.has(x) || size(hull(inked(x, .2))) < size(inked(x, .2)) * 1.6;
   const r = room(q, status, 1 + GAP), wide = room(q, status, 1.75 + GAP), left = (d?: string) => (d ? size(minus(region(d), r)) / (size(region(d)) || 1) : 0), some = (d: string | undefined, least: number) => (d ? splitSubs(d).filter((x) => { const t = trim(x, wide, 1.5); return !!t.length && (t[0].d === x || share(t, x) >= (least < .5 && !plain(x) ? .85 : least)); }) : []);
-  return { b: left(q.b) > .3, s: left(q.s) > (q.x || size(both(region(q.b), region(q.s))) > size(region(q.s)) * .6 ? .85 : .5), d: some(q.d, .45), cross, o: some(q.ho, .6), f: marks(q.f, room(q, status, 1.7 + GAP)), g: marks(q.hg, wide) };
+  return { b: left(q.b) > .3, s: left(q.s) > ((q.x || size(both(region(q.b), region(q.s))) > size(region(q.s)) * .6) && size(region(q.s)) < size(region(q.b)) * .8 ? .85 : .5), d: some(q.d, .36), cross, o: some(q.ho, .6), f: marks(q.f, room(q, status, 1.7 + GAP)), g: marks(q.hg, wide) };
 });
 /** Outlines that pass behind another part stop at its edge. */
 export const layered = (q: Shape): Fitted => once(q, 'layered', () => {
