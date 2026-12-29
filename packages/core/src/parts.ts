@@ -63,6 +63,11 @@ export const heft = (o: string, most: number, least: number, close = .5): number
 export const weight = (q: Shape, sw: number): number => once(q, `weight ${sw}`, () => (q.o ? (q.b ? heft(q.o, sw * 1.3, sw * 1.05) : heft(q.o, sw * 1.9, sw * 1.2)) : sw));
 /** A status is drawn small, so its strokes give way before its openings do. */
 export const light = (q: Shape, w: number): number => (q.o ? once(q, `status ${w}`, () => heft(q.o!, w, Math.min(w, 1.3), .12)) : w);
+/** Width for what lies inside an outline. Heavy strokes keep the silhouette; the parts within step down until the spaces between them are open again. */
+export const within = (q: Fitted, sw: number): number => (sw < 1.6 || !(q.b && (q.s || q.d)) ? sw : once(q, `within ${sw}`, () => {
+  const edge = inked(q.lb ?? q.b, sw), marks = region(q.f), slits = (w: number) => { const a = join(edge, inked(q.ls ?? q.s, w), inked(q.d, w), marks); return size(settle(a, .45)) - size(a); }, least = Math.min(sw, 1.4);
+  let w = sw; while (w > least + .01 && slits(w) > .5) w = Math.max(least, w - .2); return Math.round(w * 100) / 100;
+}));
 export interface Solid { /** One path for each separate piece. */ b: string; s: string; d: string; /** Free strokes, drawn back where they would run into a body. */ o?: string; from: Map<string, string> }
 const near = (a: Region, b: Region): number => { if (size(both(a, b)) > .02) return 0; let lo = 0, hi = 4; if (size(both(grow(a, hi), b)) < .001) return hi; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (size(both(grow(a, m), b)) > .0005) hi = m; else lo = m; } return hi; };
 const extent = (a: Region) => { const e = [1e9, 1e9, -1e9, -1e9]; for (const p of a) for (const v of p) { e[0] = Math.min(e[0], v.x); e[1] = Math.min(e[1], v.y); e[2] = Math.max(e[2], v.x); e[3] = Math.max(e[3], v.y); } return e.map((v) => v / 10000); };
@@ -114,5 +119,5 @@ export const solids = (q: Fitted, sw: number, gap: number, cutout: 'all' | 'top'
 export const half = (d: string, x: number): string => {
   const l = splitSubs(d).length > 1 ? pieces(region(d)) : [], mid = l.map((p) => { const e = extent(p); return [(e[0] + e[2]) / 2, (e[1] + e[3]) / 2]; }), span = (k: number) => Math.max(...mid.map((m) => m[k])) - Math.min(...mid.map((m) => m[k]));
   if (l.length > 1 && Math.max(span(0), span(1)) > 3) { const k = span(0) > 3 ? 0 : 1, at = (Math.max(...mid.map((m) => m[k])) + Math.min(...mid.map((m) => m[k]))) / 2, dark = l.filter((_, i) => mid[i][k] > at + .5); if (dark.length) return dark.map(outlineOf).join(''); }
-  return outlineOf(both(region(d), box(x, -6, 40, 40)));
+  const right = pieces(both(region(d), box(x, -6, 40, 40))), all = right.reduce((n, p) => n + size(p), 0); return right.filter((p) => size(p) > all * .12).map(outlineOf).join('');
 };

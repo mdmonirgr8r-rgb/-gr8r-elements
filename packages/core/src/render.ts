@@ -2,7 +2,7 @@ import type { Glyph, Shape } from './types';
 import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
 import { bounds, distance, flatten, halves, inside, splitSubs, tidy, type Bounds } from './path';
-import { GAP, half, layered, light as slim, opened, room, solids, weight, type Fitted } from './parts';
+import { GAP, half, layered, light as slim, opened, room, solids, weight, within, type Fitted } from './parts';
 import { grow, outlineOf, region } from './solid';
 import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
@@ -129,9 +129,10 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
         add('Secondary-Shape', 'secondary', S(near, ink('Secondary-Shape', second), sw, dim)); add('Main-Shape', 'body', S(far, ink('Main-Shape', main)));
       }
     } else {
+      const thin = within(fit, sw);
       add('Main-Shape', 'body', q.b && S(lb!, ink('Main-Shape', main)), !q.b && q.o && S(q.o, ink('Main-Shape', main)));
-      add('Secondary-Shape', 'secondary', q.s && G(S(ls!, ink('Secondary-Shape', second), sw, dim), ''));
-      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', second), sw, dim) : '') + (q.f ? P(q.f, ink('Details', second), dim) : ''), ''));
+      add('Secondary-Shape', 'secondary', q.s && G(S(ls!, ink('Secondary-Shape', second), thin, dim), ''));
+      add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', second), thin, dim) : '') + (q.f ? P(q.f, ink('Details', second), dim) : ''), ''));
       if (q.b) add('Accent', 'detail', q.o && S(q.o, ink('Accent', main)));
     }
     add('Marks', 'detail', q.g && P(q.g, ink('Marks', main)));

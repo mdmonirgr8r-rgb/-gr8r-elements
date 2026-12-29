@@ -102,7 +102,7 @@ export const C: Record<string, Authored[]> = {
     ['workflow', 'process automation steps', { b: r(3, 3, 7.500, 7.500, 2), s: r(13.500, 13.500, 7.500, 7.500, 2), o: 'M6.750 10.500v4a2.750 2.750 0 0 0 2.750 2.750h4' }, 'draw'],
     ['puzzle', 'extension plugin integration piece', { b: 'M4 8.500A1.500 1.500 0 0 1 5.500 7H9a2.700 2.700 0 1 1 5 0h1.500A1.500 1.500 0 0 1 17 8.500V11a2.700 2.700 0 1 1 0 5v3a1.500 1.500 0 0 1-1.500 1.500h-10A1.500 1.500 0 0 1 4 19v-3a2.700 2.700 0 1 0 0-5Z' }, 'tilt'],
     ['template', 'layout page structure', { b: r(3, 3.500, 18, 6, 1.800), s: r(3, 12.500, 8.500, 8, 1.800) + r(14.500, 12.500, 6.500, 8, 1.800) }, 'pop'],
-    ['desk', 'workspace office table', { b: r(2.500, 11.500, 19, 3, 1) + r(5.500, 3, 9, 5.500, 1.200), s: r(13, 14.500, 6.500, 6.500, 1), d: 'M15.700 17.700h1.200', o: 'M10 8.500v3M5 14.500V21' }, 'drop'],
+    ['desk', 'workspace office table', { b: r(2.500, 11.500, 19, 3, 1) + r(5.500, 3, 9, 5.500, 1.200), s: r(13, 14.500, 6.500, 6.500, 1), d: 'M15.700 18.300h1.100', o: 'M10 8.500v3M5 14.500V21' }, 'drop'],
   ],
   Accessibility: [
     ['accessibility', 'inclusive person a11y universal', { b: c(12, 12, 9.300), d: 'M7.500 10.200l4.500.8 4.500-.8M12 11v3l-2 4M12 14l2 4', f: c(12, 7.200, 1.400) }, 'pulse'],
