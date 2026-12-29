@@ -2,6 +2,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, GLYPH_MAP, GLYPHS, searchByShape, searchGlyphs, STYLES, type Glyph, type StyleId } from '@gr8rstudio/core';
 import { look, lookOptions, visited } from '@/lib/client/app';
+import { warm } from '@/lib/client/art';
 import { useMedia } from '@/lib/client/hooks';
 import { selection, toggleSelect } from '@/lib/client/selection';
 import { sound } from '@/lib/audio/manager';
@@ -10,6 +11,7 @@ import { IconGrid } from './icon-grid';
 import { QuickPanel } from './quick-panel';
 import { SelectionBar } from './selection-bar';
 import { Toolbar } from './toolbar';
+warm();
 const count = (c: string) => GLYPHS.filter((g) => !c || g.category === c).length, COUNTS = new Map(['', ...CATEGORIES].map((c) => [c, count(c)]));
 export function IconBrowser({ initial }: { initial: { q: string; category: string; style: string; icon: string } }) {
   const [q, setQ] = useState(initial.q), [cat, setCat] = useState(CATEGORIES.includes(initial.category as never) ? initial.category : ''), [shape, setShape] = useState<[number, number][][] | null>(null), [open, setOpen] = useState<Glyph | null>(GLYPH_MAP.get(initial.icon) ?? null);
