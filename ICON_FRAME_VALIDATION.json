@@ -1,0 +1,25 @@
+{
+ "note": "Every motion drawn as frames in every style and compared with the still picture.",
+ "icons": 10451,
+ "styles": [
+  "glass",
+  "layered",
+  "color",
+  "pixel",
+  "halftone",
+  "duotone",
+  "line",
+  "outline",
+  "outline-duo",
+  "fill",
+  "fill-duo",
+  "soft",
+  "3d"
+ ],
+ "played": 135863,
+ "movesAsOnePiece": {
+  "fill-duo": 1
+ },
+ "failed": 0,
+ "problems": []
+}

@@ -55,7 +55,7 @@ This starts the app and opens `/qa`, a review page for every icon. Each one show
 
 ## Deployment
 
-Nothing deploys from this repository yet. `vercel.json` turns off automatic deployments, and the Vercel build runs `npm run release:check` first, which fails until a person has approved every sound. GitHub runs the checks in `.github/workflows/ci.yml` on each push and publishes nothing. The steps to go live are in `DEPLOYMENT_REPORT.md`.
+Pushing deploys nothing. `vercel.json` turns off automatic deployments, so a preview is started by hand from the branch `preview`. The Vercel build runs `npm run release:check` first: it lets a preview through and stops a production build until a person has approved every sound and Production has a database. After a deployment, `npx tsx scripts/check-live.ts https://the-address` opens the site in a browser and tests styles, motion, sound, search, copy, download, phone and tablet. GitHub runs the checks in `.github/workflows/ci.yml` on each push to `main`. The steps to go live are in `DEPLOYMENT_REPORT.md`.
 
 ## Go live
 

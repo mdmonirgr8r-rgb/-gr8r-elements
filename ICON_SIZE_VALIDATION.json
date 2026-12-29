@@ -1,0 +1,22 @@
+{
+ "note": "Every icon in every style at 24, 48 and 500 px, on white and on #141414.",
+ "icons": 10451,
+ "styles": [
+  "glass",
+  "layered",
+  "color",
+  "pixel",
+  "halftone",
+  "duotone",
+  "line",
+  "outline",
+  "outline-duo",
+  "fill",
+  "fill-duo",
+  "soft",
+  "3d"
+ ],
+ "rendered": 135863,
+ "failed": 0,
+ "problems": []
+}

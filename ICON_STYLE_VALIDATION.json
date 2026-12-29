@@ -1,0 +1,22 @@
+{
+ "note": "Every icon rendered in every style at 32 px and compared with its own drawing.",
+ "styles": [
+  "glass",
+  "layered",
+  "color",
+  "pixel",
+  "halftone",
+  "duotone",
+  "line",
+  "outline",
+  "outline-duo",
+  "fill",
+  "fill-duo",
+  "soft",
+  "3d"
+ ],
+ "icons": 10451,
+ "rendered": 135863,
+ "failed": 0,
+ "problems": []
+}
