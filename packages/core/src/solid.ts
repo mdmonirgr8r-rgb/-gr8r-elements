@@ -22,22 +22,73 @@ const lines = (d: string): Line[] => toCubics(d).map((s) => {
 });
 const op = (kind: ClipType, a: Region, b: Region = [], rule = FillRule.NonZero): Region => { const c = new Clipper64(), out: Paths64 = []; c.addPaths(a, PathType.Subject); if (b.length) c.addPaths(b, PathType.Clip); c.execute(kind, rule, out); return out; };
 export const join = (...a: Region[]): Region => op(ClipType.Union, a.flat());
-export const minus = (a: Region, b: Region): Region => (a.length && b.length ? op(ClipType.Difference, a, b) : a);
-export const both = (a: Region, b: Region): Region => (a.length && b.length ? op(ClipType.Intersection, a, b) : []);
-export const region = (d?: string): Region => (d ? op(ClipType.Union, lines(d).map((l) => l.pts).filter((p) => p.length > 2), [], FillRule.EvenOdd) : []);
-export const grow = (a: Region, by: number): Region => { if (!a.length || !by) return a; const o = new ClipperOffset(2, FLAT * U), out: Paths64 = []; o.addPaths(a, E, EndType.Polygon); o.execute(by * U, out); return out; };
+const frames = new WeakMap<Region, number[]>();
+const frame = (a: Region): number[] => { let e = frames.get(a); if (!e) { e = [1e12, 1e12, -1e12, -1e12]; for (const p of a) for (const v of p) { if (v.x < e[0]) e[0] = v.x; if (v.y < e[1]) e[1] = v.y; if (v.x > e[2]) e[2] = v.x; if (v.y > e[3]) e[3] = v.y; } frames.set(a, e); } return e; };
+const meet = (a: Region, b: Region) => { if (!a.length || !b.length) return false; const p = frame(a), q = frame(b); return p[0] <= q[2] && q[0] <= p[2] && p[1] <= q[3] && q[1] <= p[3]; };
+export const minus = (a: Region, b: Region): Region => (meet(a, b) ? op(ClipType.Difference, a, b) : a);
+export const both = (a: Region, b: Region): Region => (meet(a, b) ? op(ClipType.Intersection, a, b) : []);
+/** The shortest way from the edge of one area to the edge of another, or `most` when they are further apart. */
+export const apart = (a: Region, b: Region, most: number): number => {
+  const A = frame(a), B = frame(b), far = most * U; if (Math.max(A[0] - B[2], B[0] - A[2], A[1] - B[3], B[1] - A[3]) >= far) return most; let best = far * far;
+  const scan = (from: Region, to: Region, e: number[]) => { for (const p of from) for (const v of p) {
+    const gx = Math.max(e[0] - v.x, 0, v.x - e[2]), gy = Math.max(e[1] - v.y, 0, v.y - e[3]); if (gx * gx + gy * gy >= best) continue;
+    for (const r of to) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const x = r[j].x, y = r[j].y, dx = r[i].x - x, dy = r[i].y - y, l = dx * dx + dy * dy, t = l ? Math.min(1, Math.max(0, ((v.x - x) * dx + (v.y - y) * dy) / l)) : 0, ex = v.x - x - t * dx, ey = v.y - y - t * dy, d = ex * ex + ey * ey; if (d < best) best = d; }
+  } };
+  scan(a, b, B); scan(b, a, A); return Math.sqrt(best) / U;
+};
+/** Every offset leaves two points where there was one. Points that lie on the line between their neighbours go again, so work stays proportional to the drawing. */
+const thin = (a: Paths64, flat = FLAT): Paths64 => a.map((p) => {
+  const n = p.length, tol = flat * U; if (n < 8) return p; const out = [p[0]]; let from = p[0], lo = -9, hi = 9, base = 0;
+  for (let i = 1; i <= n; i++) {
+    const v = p[i % n], dx = v.x - from.x, dy = v.y - from.y, far = Math.hypot(dx, dy); if (!far) continue;
+    if (lo === -9) { base = Math.atan2(dy, dx); const w = far > tol ? Math.asin(tol / far) : 1.5; lo = -w; hi = w; continue; }
+    let t = Math.atan2(dy, dx) - base; if (t > Math.PI) t -= 2 * Math.PI; else if (t < -Math.PI) t += 2 * Math.PI;
+    if (t >= lo && t <= hi) { const w = far > tol ? Math.asin(tol / far) : 1.5; lo = Math.max(lo, t - w); hi = Math.min(hi, t + w); continue; }
+    from = p[i - 1]; out.push(from); lo = -9; hi = 9; i--;
+  }
+  return out.length > 2 ? out : p;
+});
+export const recent = <T>(limit: number) => { const m = new Map<string, T>(); return (key: string, make: () => T): T => { let v = m.get(key); if (v === undefined) { v = make(); if (m.size >= limit) m.clear(); m.set(key, v); } return v; }; };
+const areas = recent<Region>(400), inks = recent<Region>(400);
+export const region = (d?: string): Region => (d ? areas(d, () => op(ClipType.Union, lines(d).map((l) => l.pts).filter((p) => p.length > 2), [], FillRule.EvenOdd)) : []);
+/** One ring moved sideways. Gentle bends move as a single point; only a bend tighter than the distance folds back over itself, and the union below takes that fold away. */
+const moved = (p: Path64, by: number, flat: number): Path64 => {
+  const n = p.length, nx = new Float64Array(n), ny = new Float64Array(n), long = new Float64Array(n), out: Path64 = [], step = 2 * Math.acos(Math.max(.2, 1 - flat * U / Math.abs(by)));
+  for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1; nx[i] = dy / l; ny[i] = -dx / l; long[i] = l; }
+  const put = (x: number, y: number) => { const v = { x: Math.round(x), y: Math.round(y) }, l = out[out.length - 1]; if (!l || l.x !== v.x || l.y !== v.y) out.push(v); };
+  for (let i = 0; i < n; i++) {
+    const h = i ? i - 1 : n - 1, v = p[i], sin = nx[h] * ny[i] - ny[h] * nx[i], cos = nx[h] * nx[i] + ny[h] * ny[i], turn = cos < -.99999 ? Math.PI * Math.sign(by) : Math.atan2(sin, cos), one = () => { const k = by / (1 + cos); put(v.x + (nx[h] + nx[i]) * k, v.y + (ny[h] + ny[i]) * k); };
+    if (turn * by < 0) { if (cos > -.9 && Math.abs(by * Math.tan(turn / 2)) < Math.min(long[h], long[i]) * .5) one(); else { put(v.x + nx[h] * by, v.y + ny[h] * by); out.push({ x: v.x, y: v.y }); put(v.x + nx[i] * by, v.y + ny[i] * by); } continue; }
+    const m = Math.ceil(Math.abs(turn) / step - .001); if (m <= 1 && Math.abs(turn) < 1) { one(); continue; }
+    for (let k = 0; k <= m; k++) { const t = turn * k / m, c = Math.cos(t), s = Math.sin(t); put(v.x + (nx[h] * c - ny[h] * s) * by, v.y + (nx[h] * s + ny[h] * c) * by); }
+  }
+  return out;
+};
+export const grow = (a: Region, by: number, flat = FLAT): Region => (!a.length || !by ? a : thin(op(ClipType.Union, a.map((p) => moved(p, by * U, flat)), [], FillRule.Positive), flat));
+/** The same area with far fewer points, for work that only measures. */
+export const ROUGH = .003;
+export const rough = (a: Region): Region => thin(a, ROUGH);
 /** The area a round stroke covers. */
 export const inked = (d: string | undefined, width: number, cap: 'round' | 'butt' = 'round'): Region => {
-  if (!d) return []; const o = new ClipperOffset(2, FLAT * U), out: Paths64 = [];
-  for (const l of lines(d)) o.addPath(l.pts, E, l.dot ? EndType.Round : l.closed ? EndType.Joined : cap === 'butt' ? EndType.Butt : EndType.Round);
-  o.execute(width / 2 * U, out); return out;
+  if (!d) return []; return inks(`${width}|${cap}|${d}`, () => { const by = width / 2 * U, out: Region = [];
+    for (const l of lines(d)) {
+      const p = l.pts, n = p.length; if (!l.closed && !l.dot && cap === 'butt') { const o = new ClipperOffset(2, FLAT * U), a: Paths64 = []; o.addPath(p, E, EndType.Butt); o.execute(by, a); out.push(...a); continue; }
+      if (l.dot) { const m = Math.ceil(Math.PI / Math.acos(1 - FLAT * U / by)); out.push(Array.from({ length: m }, (_, i) => ({ x: Math.round(p[0].x + by * Math.cos(2 * Math.PI * i / m)), y: Math.round(p[0].y + by * Math.sin(2 * Math.PI * i / m)) }))); continue; }
+      // A closed line is painted on both sides; an open one is followed out and back again.
+      const ring = l.closed && n > 2 ? (p[0].x === p[n - 1].x && p[0].y === p[n - 1].y ? p.slice(0, -1) : p) : null;
+      if (ring) out.push(moved(ring, by, FLAT), moved([...ring].reverse(), by, FLAT)); else out.push(moved([...p, ...p.slice(1, -1).reverse()], by, FLAT));
+    }
+    return thin(op(ClipType.Union, out, [], FillRule.Positive));
+  });
 };
 /** Rounds every outward corner and drops slivers thinner than twice the radius. */
-export const soften = (a: Region, by: number): Region => grow(grow(a, -by), by);
+export const soften = (a: Region, by: number, flat = FLAT): Region => grow(grow(a, -by, flat), by, flat);
 /** Rounds every inward corner and closes gaps narrower than twice the radius. */
 export const settle = (a: Region, by: number): Region => grow(grow(a, by), -by);
 const areaOf = (p: Path64) => { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j].x * p[i].y - p[i].x * p[j].y; return s / 2 / U / U; };
 export const size = (a: Region) => a.reduce((s, p) => s + areaOf(p), 0);
+/** How much area lies in gaps and corners too narrow for a circle of this radius. */
+export const cramped = (a: Region, by: number): number => { const r = rough(a); return size(grow(grow(r, by, ROUGH), -by, ROUGH)) - size(r); };
 export const box = (x: number, y: number, w: number, h: number): Region => [[pt(x, y), pt(x + w, y), pt(x + w, y + h), pt(x, y + h)]];
 export const solidOnly = (a: Region): Region => a.filter((p) => areaOf(p) > 0);
 const hit = (p: Path64, x: number, y: number) => { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i].y > y !== p[j].y > y && x < (p[j].x - p[i].x) * (y - p[i].y) / (p[j].y - p[i].y) + p[i].x) on = !on; return on; };
@@ -61,21 +112,24 @@ type V = [number, number];
 const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1]], add = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k], dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1], len = (a: V) => Math.hypot(a[0], a[1]), unit = (a: V): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
 const angle = (a: V, b: V) => Math.atan2(a[0] * b[1] - a[1] * b[0], dot(a, b));
 const spin = (a: V, by: number): V => [a[0] * Math.cos(by) - a[1] * Math.sin(by), a[0] * Math.sin(by) + a[1] * Math.cos(by)];
-const at = (c: V[], t: number): V => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; return [a * c[0][0] + b * c[1][0] + d * c[2][0] + e * c[3][0], a * c[0][1] + b * c[1][1] + d * c[2][1] + e * c[3][1]]; };
 /** Least squares cubic through a run of points with fixed end directions (Schneider). */
 function fit(p: V[], t0: V, t1: V, out: V[][], deep = 0): void {
   const n = p.length - 1, first = p[0], last = p[n], span = len(sub(last, first));
   if (n === 1) { out.push([first, add(first, t0, span / 3), add(last, t1, span / 3), last]); return; }
-  let u = [0]; for (let i = 1; i <= n; i++) u.push(u[i - 1] + len(sub(p[i], p[i - 1]))); const total = u[n]; u = u.map((v) => v / total);
-  let best: V[] = [], worst = 1e9, split = n >> 1;
+  const u = new Float64Array(n + 1); for (let i = 1; i <= n; i++) u[i] = u[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); const total = u[n]; for (let i = 1; i <= n; i++) u[i] /= total;
+  let best: V[] = [], worst = 1e9, split = n >> 1; const tt = dot(t0, t1);
   for (let turn = 0; turn < 5; turn++) {
     let c00 = 0, c01 = 0, c11 = 0, x0 = 0, x1 = 0;
-    for (let i = 0; i <= n; i++) { const t = u[i], s = 1 - t, b1 = 3 * s * s * t, b2 = 3 * s * t * t, A = add([0, 0], t0, b1), B = add([0, 0], t1, b2), k = sub(p[i], add(add([0, 0], first, s * s * s + b1), last, b2 + t * t * t)); c00 += dot(A, A); c01 += dot(A, B); c11 += dot(B, B); x0 += dot(A, k); x1 += dot(B, k); }
+    for (let i = 0; i <= n; i++) { const t = u[i], s = 1 - t, b1 = 3 * s * s * t, b2 = 3 * s * t * t, b0 = s * s * s + b1, b3 = b2 + t * t * t, kx = p[i][0] - first[0] * b0 - last[0] * b3, ky = p[i][1] - first[1] * b0 - last[1] * b3; c00 += b1 * b1; c01 += b1 * b2 * tt; c11 += b2 * b2; x0 += b1 * (t0[0] * kx + t0[1] * ky); x1 += b2 * (t1[0] * kx + t1[1] * ky); }
     const det = c00 * c11 - c01 * c01; let a0 = det ? (x0 * c11 - x1 * c01) / det : 0, a1 = det ? (c00 * x1 - c01 * x0) / det : 0; if (a0 < span * .01 || a1 < span * .01 || a0 > total * 2 || a1 > total * 2) a0 = a1 = span / 3;
-    const c: V[] = [first, add(first, t0, a0), add(last, t1, a1), last]; let e = 0, where = n >> 1;
-    for (let i = 1; i < n; i++) { const d = len(sub(at(c, u[i]), p[i])); if (d > e) { e = d; where = i; } }
+    const c: V[] = [first, add(first, t0, a0), add(last, t1, a1), last], [[ax, ay], [bx, by], [cx, cy], [dx, dy]] = c; let e = 0, where = n >> 1;
+    for (let i = 1; i < n; i++) { const t = u[i], s = 1 - t, A = s * s * s, B = 3 * s * s * t, C = 3 * s * t * t, D = t * t * t, x = A * ax + B * bx + C * cx + D * dx - p[i][0], y = A * ay + B * by + C * cy + D * dy - p[i][1], d = Math.sqrt(x * x + y * y); if (d > e) { e = d; where = i; } }
     if (e < worst) { worst = e; best = c; split = where; } if (e < TRUE * U * .6) break;
-    u = u.map((t, i) => { if (!i || i === n) return t; const s = 1 - t, q = sub(at(c, t), p[i]), d1: V = [0, 1].map((k) => 3 * (s * s * (c[1][k] - c[0][k]) + 2 * s * t * (c[2][k] - c[1][k]) + t * t * (c[3][k] - c[2][k]))) as V, d2: V = [0, 1].map((k) => 6 * (s * (c[2][k] - 2 * c[1][k] + c[0][k]) + t * (c[3][k] - 2 * c[2][k] + c[1][k]))) as V, m = dot(d1, d1) + dot(q, d2); return m ? Math.min(1, Math.max(0, t - dot(q, d1) / m)) : t; });
+    for (let i = 1; i < n; i++) {
+      const t = u[i], s = 1 - t, A = s * s * s, B = 3 * s * s * t, C = 3 * s * t * t, D = t * t * t, qx = A * ax + B * bx + C * cx + D * dx - p[i][0], qy = A * ay + B * by + C * cy + D * dy - p[i][1];
+      const vx = 3 * (s * s * (bx - ax) + 2 * s * t * (cx - bx) + t * t * (dx - cx)), vy = 3 * (s * s * (by - ay) + 2 * s * t * (cy - by) + t * t * (dy - cy)), wx = 6 * (s * (cx - 2 * bx + ax) + t * (dx - 2 * cx + bx)), wy = 6 * (s * (cy - 2 * by + ay) + t * (dy - 2 * cy + by)), m = vx * vx + vy * vy + qx * wx + qy * wy;
+      if (m) u[i] = Math.min(1, Math.max(0, t - (qx * vx + qy * vy) / m));
+    }
   }
   if (worst < TRUE * U || deep > 6 || n < 4) { out.push(best); return; }
   split = Math.min(n - 1, Math.max(1, split)); const m = tangent(p, split); fit(p.slice(0, split + 1), t0, [-m[0], -m[1]], out, deep + 1); fit(p.slice(split), m, t1, out, deep + 1);

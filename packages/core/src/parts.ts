@@ -1,5 +1,5 @@
 import { splitSubs, tidy } from './path';
-import { both, box, corner, grow, hull, inked, join, minus, outlineOf, pieces, region, settle, size, slots, soften, solidOnly, tips, trim, divides, type Region } from './solid';
+import { apart, both, box, corner, cramped, grow, hull, inked, join, minus, outlineOf, pieces, recent, region, rough, ROUGH, settle, size, slots, soften, solidOnly, tips, trim, divides, type Region } from './solid';
 import type { Shape } from './types';
 /**
  * Fits the parts of an icon together. A drawing is authored as whole shapes that overlap; here the overlaps are resolved
@@ -31,7 +31,7 @@ const cleared = (a: Region, r: Region, round: number): Region => {
   return l.reduce((s, p) => s + size(p), 0) < size(a) * .22 ? [] : l.flat();
 };
 /** Takes away the narrow strips an opening leaves between itself and the edge of the drawing. */
-const sturdy = (cut: Region, r: Region, wide = .7): Region => { const by = grow(r, .12), thin = pieces(minus(cut, soften(cut, wide))).filter((p) => size(p) > .6 && size(both(p, by)) > .02); return thin.length ? minus(cut, grow(join(...thin), .02)) : cut; };
+const sturdy = (cut: Region, r: Region, wide = .7): Region => { const by = grow(r, .12, ROUGH), plain = rough(cut), thin = pieces(minus(plain, soften(plain, wide, ROUGH))).filter((p) => size(p) > .6 && size(both(p, by)) > .02); return thin.length ? minus(cut, grow(join(...thin), .02)) : cut; };
 const area = (d: string | undefined, r: Region, round: number): string | undefined => { if (!d) return undefined; const a = region(d), c = cleared(a, r, round); return c === a ? d : outlineOf(c) || undefined; };
 
 export interface Fit { /** Half the width of the status strokes. */ half: number; /** Half the width of the outline a style adds around closed shapes. */ rim: number; /** Width of strokes on closed shapes, and of free ones. */ line: number; free: number; cap: 'round' | 'butt' | 'square'; /** Closed shapes become one solid here, so the opening is cut from the result. */ solid?: boolean; /** Details are cut out here, so they need a wall next to the opening. */ holes?: boolean; status: boolean }
@@ -56,20 +56,21 @@ export const layered = (q: Shape): Fitted => once(q, 'layered', () => {
 });
 
 /** The heaviest a free stroke can be drawn in a solid style before the space inside the drawing starts to close up. */
-export const heft = (o: string, most: number, least: number, close = .5): number => {
-  const slits = (w: number) => { const a = inked(o, w); return size(settle(a, .5)) - size(a); }; const base = slits(.8);
+const weights = recent<number>(2000);
+export const heft = (o: string, most: number, least: number, close = .5): number => weights(`${most}|${least}|${close}|${o}`, () => {
+  const slits = (w: number) => cramped(inked(o, w), .5); const base = slits(.8);
   let w = most; while (w > least + .01 && slits(w) - base > close) w -= .15; return Math.max(least, Math.round(w * 100) / 100);
-};
+});
 export const weight = (q: Shape, sw: number): number => once(q, `weight ${sw}`, () => (q.o ? (q.b ? heft(q.o, sw * 1.3, sw * 1.05) : heft(q.o, sw * 1.9, sw * 1.2)) : sw));
 /** A status is drawn small, so its strokes give way before its openings do. */
 export const light = (q: Shape, w: number): number => (q.o ? once(q, `status ${w}`, () => heft(q.o!, w, Math.min(w, 1.3), .12)) : w);
 /** Width for what lies inside an outline. Heavy strokes keep the silhouette; the parts within step down until the spaces between them are open again. */
 export const within = (q: Fitted, sw: number): number => (sw < 1.6 || !(q.b && (q.s || q.d)) ? sw : once(q, `within ${sw}`, () => {
-  const edge = inked(q.lb ?? q.b, sw), marks = region(q.f), slits = (w: number) => { const a = join(edge, inked(q.ls ?? q.s, w), inked(q.d, w), marks); return size(settle(a, .45)) - size(a); }, least = Math.min(sw, 1.4);
+  const edge = inked(q.lb ?? q.b, sw), marks = region(q.f), slits = (w: number) => cramped(join(edge, inked(q.ls ?? q.s, w), inked(q.d, w), marks), .45), least = Math.min(sw, 1.4);
   let w = sw; while (w > least + .01 && slits(w) > .5) w = Math.max(least, w - .2); return Math.round(w * 100) / 100;
 }));
 export interface Solid { /** One path for each separate piece. */ b: string; s: string; d: string; /** Free strokes, drawn back where they would run into a body. */ o?: string; from: Map<string, string> }
-const near = (a: Region, b: Region): number => { if (size(both(a, b)) > .02) return 0; let lo = 0, hi = 4; if (size(both(grow(a, hi), b)) < .001) return hi; for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (size(both(grow(a, m), b)) > .0005) hi = m; else lo = m; } return hi; };
+const near = (a: Region, b: Region): number => (size(both(a, b)) > .02 ? 0 : apart(a, b, 4));
 const extent = (a: Region) => { const e = [1e9, 1e9, -1e9, -1e9]; for (const p of a) for (const v of p) { e[0] = Math.min(e[0], v.x); e[1] = Math.min(e[1], v.y); e[2] = Math.max(e[2], v.x); e[3] = Math.max(e[3], v.y); } return e.map((v) => v / 10000); };
 /** One piece of a solid drawing: as authored, and grown into its outline. */
 interface Piece { raw: Region; now: Region; box: number[] }
