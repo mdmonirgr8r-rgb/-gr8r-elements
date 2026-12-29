@@ -1,0 +1,7 @@
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'; import { Resvg } from '@resvg/resvg-js';
+/** npx tsx twins.ts dir part parts : pairs of icons that look almost the same in both styles. */
+const [, , dir, part, parts] = process.argv, N = 28, ids = readdirSync(`${dir}/svg`).filter((f) => f.endsWith('-line.svg')).map((f) => f.slice(0, -9)).sort();
+const shot = (f: string) => { const p = new Resvg(readFileSync(f, 'utf8').replace(/currentColor/g, '#000'), { fitTo: { mode: 'width', value: N }, font: { loadSystemFonts: false } }).render().pixels, a = new Uint8Array(N * N); for (let i = 0; i < a.length; i++) a[i] = p[i * 4 + 3]; return a; };
+const ink = new Float64Array(ids.length), v = ids.map((id, i) => { const a = new Uint8Array(N * N * 2); a.set(shot(`${dir}/svg/${id}-fill.svg`)); a.set(shot(`${dir}/svg/${id}-line.svg`), N * N); let t = 0; for (const x of a) t += x; ink[i] = t; return a; });
+const found: [string, string, number][] = []; for (let i = +part; i < ids.length; i += +parts) for (let j = i + 1; j < ids.length; j++) { const most = .035 * Math.max(ink[i], ink[j]); if (Math.abs(ink[i] - ink[j]) > most) continue; const a = v[i], b = v[j]; let d = 0; for (let k = 0; k < a.length && d <= most; k++) d += Math.abs(a[k] - b[k]); if (d <= most) found.push([ids[i], ids[j], +(d / Math.max(ink[i], ink[j])).toFixed(4)]); }
+writeFileSync(`${dir}/twins-${part}.json`, JSON.stringify(found)); console.log(`twins ${part}: ${found.length}`);
