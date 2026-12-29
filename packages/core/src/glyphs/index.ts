@@ -13,6 +13,7 @@ import { G } from './g';
 import { FRAMES } from './frames';
 import { HOST_CLASS } from './hosts';
 import { INNER, MARKS, type Mark } from './marks';
+import { SNUG } from './snug';
 
 const VERSION = '1.0.0';
 /** Wording, motion and sound of the first statuses. Their drawing comes from the shared symbols, like every other status. */
@@ -71,17 +72,21 @@ const lazy = (g: Omit<Glyph, 'shape'>, make: () => Shape): Glyph => { let q: Sha
 const FIT: Record<string, [number, number, number]> = Object.fromEntries(`umbrella .84 2.500 2.500|wine .92 2.800 2.800|lamp .86 2.500 2.800|microphone .88 2.600 2.500|studio-mic .88 2.600 2.500|sofa .8 2.500 4.500|medal .88 2.800 2.800|landmark .84 2.500 2.800|bank .86 2.500 2.800|truck .8 2.500 5|ambulance .8 2.500 5|trophy .86 2.500 2.800|hammer .92 3 3|hot-air-balloon .88 3 2.300|music .84 2.600 3|template .84 2.600 3|id-badge .92 3 2.500|map-pin .92 3 2.500|bicycle .82 2.500 4.500|tractor .86 2.500 3.500|excavator .86 2.500 3.500|pagoda .86 2.500 2.300|video .86 2.500 5|atm .9 2.500 2.800|sim-card .92 3 2.500|passport .92 3 2.500|lightbulb .92 3 2.500|smart-bulb .86 2.500 2.500|robot .86 2.500 2.500|chatbot .9 2.500 2.500|ring .9 3.500 2.300|gamepad .86 2.500 5|film-roll .8 2.500 3.500|gift .92 2.600 2.500|monitor .86 2.500 3|speaker .94 3 2.500|smoke-detector .86 2.500 3|soccer-ball .92 2.600 2.600|basketball .92 2.600 2.600|circuit-board .92 2.600 2.600|camera .9 2.600 3.500|target .92 2.600 2.600|burger .9 2.500 3|video-doorbell .92 4 2.500|binder .92 2.600 2.600|gift-card .92 2.500 4.500|plane-ticket .9 2.500 4.500|radio .92 2.500 3|vr-headset .88 2.500 5.500|key .9 2.600 3|cookie .92 2.600 2.600|money-bag .92 2.800 2.500|robot-vacuum .92 2.500 2.500|turntable .92 2.600 3|amplifier .92 2.600 3|hard-drive .92 3 2.500|washing-machine .92 3 2.500|watch .9 3 2.500|frying-pan .92 2.500 3|donut .92 2.600 2.600|train .9 3 2.500|tram .9 3 2.500|bus .9 2.600 3|car .88 2.500 4|taxi .88 2.500 2.500|camper-van .88 2.500 4.500|submarine .88 2.500 3|cargo-ship .88 2.500 3|bulldozer .88 2.500 3.500|robot-arm .9 2.500 3|barcode-scanner .9 2.500 3|blueprint .9 2.500 4|photo-album .9 2.500 4|polaroid .92 3 2.500|scroll .9 2.500 2.800|component .9 2.500 2.500|candle .92 4 2.500|suitcase .92 3 2.500|bed .88 2.500 3.500`.split('|').map((x) => { const [id, ...n] = x.split(' '); return [id, n.map(Number)]; })) as never;
 /** Small parts that a status would leave as half a hook, and that the drawing reads well without. */
 const LEAVE: Record<string, 's' | 'd'> = { wallet: 's', 'printer-3d': 'd' };
+/** What a drawing shows moves out of the corner the status takes. */
+const ASIDE: Record<string, Partial<Shape>> = { 'file-image': { d: 'M13.200 3V6.300A2.500 2.500 0 0 0 15.700 8.800H19M7.700 14.200L8.900 12.500a.8 .8 0 0 1 1.300 0L11.400 14.200', f: 'M7.700 8.800a1.200 1.200 0 1 1 2.400 0a1.200 1.200 0 1 1 -2.400 0Z' } };
 const behind = (id: string, whole: Shape): Shape => {
-  const q: Shape = LEAVE[id] ? { ...whole, [LEAVE[id]]: undefined } : whole, fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
+  const q: Shape = LEAVE[id] ? { ...whole, [LEAVE[id]]: undefined } : ASIDE[id] ? { ...whole, ...ASIDE[id] } : whole, fit = FIT[id]; if (!fit) return q; const [k, left, top] = fit, l = [q.b, q.s, q.o, q.g].filter(Boolean).flatMap((d) => splitSubs(d!).map(bounds)), x = left - Math.min(...l.map((b) => b[0])) * k, y = top - Math.min(...l.map((b) => b[1])) * k;
   return { ...q, ...Object.fromEntries((['b', 's', 'd', 'o', 'f', 'g'] as const).filter((n) => q[n]).map((n) => [n, place(q[n]!, x, y, k)])) };
 };
 const said = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !/^(that|with|about|shows|made)$/.test(w));
 const marks = new Map(MARKS.map((m) => [m.id, m]));
+/** Symbols that need a little more room in a frame than the rest. */
+const snug = new Map(SNUG.split('|').filter(Boolean).flatMap((l) => { const [frame, rest] = l.split(': '), w = rest.split(' '); return w.flatMap((x, i): [string, number][] => (i % 2 ? [] : [[`${frame}-${x}`, +w[i + 1]]])); }));
 function compose(out: Glyph[], byId: Map<string, Glyph>) {
   const add = (g: Glyph) => { if (byId.has(g.id)) return; byId.set(g.id, g); out.push(g); };
   for (const g of out) byId.set(g.id, g);
-  for (const fr of FRAMES) { const [x, y, k] = fr.at, d0 = fr.shape[fr.free ? 'o' : 'd'] ? splitSubs(fr.shape[fr.free ? 'o' : 'd']!).length : 0, f0 = fr.shape[fr.free ? 'g' : 'f'] ? splitSubs(fr.shape[fr.free ? 'g' : 'f']!).length : 0, own = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const mark of MARKS) { const m = INNER[mark.id] ? { ...mark, d: undefined, move: INNER[mark.id][0], f: INNER[mark.id][1] } : mark;
-    if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const q = smooth(fr.shape), D = fr.free ? 'o' : 'd', F = fr.free ? 'g' : 'f';
+  for (const fr of FRAMES) { const [x, y, most] = fr.at, d0 = fr.shape[fr.free ? 'o' : 'd'] ? splitSubs(fr.shape[fr.free ? 'o' : 'd']!).length : 0, f0 = fr.shape[fr.free ? 'g' : 'f'] ? splitSubs(fr.shape[fr.free ? 'g' : 'f']!).length : 0, own = fr.name.toLowerCase().split(' '), kin = fr.category.toLowerCase().split(/[^a-z]+/).filter(Boolean), not = new Set((fr.not ?? '').split(' ')); for (const mark of MARKS) { const m = INNER[mark.id] ? { ...mark, d: undefined, move: INNER[mark.id][0], f: INNER[mark.id][1] } : mark;
+    if (!fr.g.includes(m.g) || not.has(m.id) || CLASH.has(`${fr.id}-${m.id}`)) continue; const k = snug.get(`${fr.id}-${m.id}`) ?? most, q = smooth(fr.shape), D = fr.free ? 'o' : 'd', F = fr.free ? 'g' : 'f';
     const shape = (): Shape => ({ ...q, [D]: [q[D], m.d && place(m.d, x, y, k)].filter(Boolean).join('') || undefined, [F]: [q[F], m.f && place(m.f, x, y, k)].filter(Boolean).join('') || undefined }), tags = [...new Set([...m.tags.split(' '), ...m.topic.toLowerCase().split(' ').filter((w) => w.length > 2), ...own])];
     add(lazy({ id: `${fr.id}-${m.id}`, name: `${fr.name} ${title(m.id)}`, category: fr.category, tags, keywords: [...new Set([m.id, ...tags, ...m.place.toLowerCase().split(' '), ...kin, ...said(fr.say(m))])], description: `${fr.say(m)}.`, anim: aim(m, D, F, d0, f0), sound: m.sound, version: '2.0.0', kind: 'pair', frame: fr.id }, shape));
   } }

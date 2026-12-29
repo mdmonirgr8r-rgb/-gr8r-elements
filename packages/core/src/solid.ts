@@ -1,11 +1,11 @@
-import { Clipper64, ClipperOffset, ClipType, EndType, FillRule, JoinType, PathType, simplifyPaths, type Path64, type Paths64 } from 'clipper2-ts';
+import { Clipper64, ClipType, FillRule, PathType, type Path64, type Paths64 } from 'clipper2-ts';
 import { splitSubs, toCubics, type Pt } from './path';
 /**
  * Real geometry for icon parts: offsets, unions and cuts on the drawing itself instead of masks laid over it.
  * Work happens on fine polygons (a ten-thousandth of a unit) and is turned back into lines and cubic curves, so what
  * reaches the file is one clean path that every design tool can edit.
  */
-const U = 10000, FLAT = .0005, TRUE = .006, E = JoinType.Round;
+const U = 10000, FLAT = .0005, TRUE = .006;
 /** A filled area. Outer rings run one way, holes the other. */
 export type Region = Paths64;
 const pt = (x: number, y: number) => ({ x: Math.round(x * U), y: Math.round(y * U) });
@@ -48,6 +48,17 @@ const thin = (a: Paths64, flat = FLAT): Paths64 => a.map((p) => {
   }
   return out.length > 2 ? out : p;
 });
+/** Takes out points that say nothing: those within a hair of the line between their neighbours, the least telling first. */
+const plain = (p: Path64, ring: boolean): Path64 => {
+  const n = p.length, most = (.0006 * U) ** 2; if (n < 4) return p; const next = p.map((_, i) => (i + 1) % n), prev = p.map((_, i) => (i + n - 1) % n), gone = new Uint8Array(n);
+  const off = (i: number) => { if (!ring && (!i || i === n - 1)) return Infinity; const a = p[prev[i]], b = p[next[i]], v = p[i], dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, c = (v.x - a.x) * dy - (v.y - a.y) * dx; return l ? c * c / l : 0; };
+  const d = p.map((_, i) => off(i)); let left = n;
+  for (let i = 0, still = 0; still < n && left > 3; i = (i + 1) % n) {
+    if (gone[i] || d[i] > most) { still++; continue; } let k = i; while (d[next[k]] < d[k] && next[k] !== i) k = next[k];
+    const a = prev[k], b = next[k]; gone[k] = 1; left--; next[a] = b; prev[b] = a; d[a] = off(a); d[b] = off(b); still = 0;
+  }
+  return p.filter((_, i) => !gone[i]);
+};
 export const recent = <T>(limit: number) => { const m = new Map<string, T>(); return (key: string, make: () => T): T => { let v = m.get(key); if (v === undefined) { v = make(); if (m.size >= limit) m.clear(); m.set(key, v); } return v; }; };
 const areas = recent<Region>(400), inks = recent<Region>(400);
 export const region = (d?: string): Region => (d ? areas(d, () => op(ClipType.Union, lines(d).map((l) => l.pts).filter((p) => p.length > 2), [], FillRule.EvenOdd)) : []);
@@ -69,10 +80,10 @@ export const grow = (a: Region, by: number, flat = FLAT): Region => (!a.length |
 export const ROUGH = .003;
 export const rough = (a: Region): Region => thin(a, ROUGH);
 /** The area a round stroke covers. */
-export const inked = (d: string | undefined, width: number, cap: 'round' | 'butt' = 'round'): Region => {
-  if (!d) return []; return inks(`${width}|${cap}|${d}`, () => { const by = width / 2 * U, out: Region = [];
+export const inked = (d: string | undefined, width: number): Region => {
+  if (!d) return []; return inks(`${width}|${d}`, () => { const by = width / 2 * U, out: Region = [];
     for (const l of lines(d)) {
-      const p = l.pts, n = p.length; if (!l.closed && !l.dot && cap === 'butt') { const o = new ClipperOffset(2, FLAT * U), a: Paths64 = []; o.addPath(p, E, EndType.Butt); o.execute(by, a); out.push(...a); continue; }
+      const p = l.pts, n = p.length;
       if (l.dot) { const m = Math.ceil(Math.PI / Math.acos(1 - FLAT * U / by)); out.push(Array.from({ length: m }, (_, i) => ({ x: Math.round(p[0].x + by * Math.cos(2 * Math.PI * i / m)), y: Math.round(p[0].y + by * Math.sin(2 * Math.PI * i / m)) }))); continue; }
       // A closed line is painted on both sides; an open one is followed out and back again.
       const ring = l.closed && n > 2 ? (p[0].x === p[n - 1].x && p[0].y === p[n - 1].y ? p.slice(0, -1) : p) : null;
@@ -165,7 +176,7 @@ function curve(path: Path64, closed: boolean): string {
   }
   return closed ? d + 'Z' : d;
 }
-export const outlineOf = (a: Region): string => simplifyPaths(a, .0006 * U, true).map((p) => curve(p, true)).join('');
+export const outlineOf = (a: Region): string => a.map((p) => curve(plain(p, true), true)).join('');
 
 /** Cuts strokes where they enter an area. Untouched strokes come back exactly as they were drawn. */
 export function trim(d: string | undefined, room: Region, least = 1.4): { from: number; d: string }[] {
@@ -178,7 +189,7 @@ export function trim(d: string | undefined, room: Region, least = 1.4): { from: 
     const rest = clip(ClipType.Difference), same = (a: Path64[number], b: Path64[number]) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < .003 * U;
     // A ring that was cut has its own start in the middle of what is left, so those two ends belong together.
     if (l.closed) for (let i = 0; i < rest.length; i++) for (let j = 0; j < rest.length; j++) if (i !== j && rest[i] && rest[j]) { const a = rest[i], b = rest[j], e = way[0]; if (!same(e, a[0]) && !same(e, a[a.length - 1])) continue; if (!same(e, b[0]) && !same(e, b[b.length - 1])) continue; const A = same(e, a[0]) ? [...a].reverse() : a, B = same(e, b[0]) ? b : [...b].reverse(); rest[i] = [...A, ...B.slice(1)]; rest.splice(j, 1); j = -1; }
-    return simplifyPaths(rest, .0006 * U, false).filter((p) => long(p) >= Math.min(least, long(way) * .6)).map((p) => ({ from, d: curve(p, false) })).filter((r) => r.d);
+    return rest.map((p) => plain(p, false)).filter((p) => long(p) >= Math.min(least, long(way) * .6)).map((p) => ({ from, d: curve(p, false) })).filter((r) => r.d);
   });
 }
 /** Strokes used as a cut. One that stops on the outline runs straight out through it, so the shape parts cleanly and no thin cap stays behind. */

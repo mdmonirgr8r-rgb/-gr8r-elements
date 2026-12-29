@@ -198,7 +198,7 @@ export const D: Record<string, Authored[]> = {
     ['hex-nut', 'fastener hardware bolt thread', { b: ng(6, 9.800, 0), s: c(12, 12, 4) }, 'twist', 'ratchet'],
     ['ladder', 'climb height steps reach', { o: 'M8 2.500v19M16 2.500v19M8 6.500h8M8 11h8M8 15.500h8M8 20h8' }, 'seq:o2-5', 'steps'],
     ['paint-bucket', 'color fill can decorate', { b: 'M4.5 8.5H18.5L17 19.5C16.874 20.427 15.936 21 15 21H8C7.064 21 6.234 20.406 6 19.5C6 19.5 4.5 8.5 4.5 8.5Z', o: 'M4.500 8.500a7 6 0 0 1 14 0', d: 'M11 8.500v4a1.500 1.500 0 0 0 3 0v-4', g: 'M20.800 13c1 1.500 1.500 2.300 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.900.500-1.700 1.500-3.200Z' }, 'swing', 'paint'],
-    ['spirit-level', 'horizontal align bubble measure', { b: r(2.500, 7, 19, 10, 2.500), s: r(8, 9.900, 8, 4.200, 2.100), d: 'M5.300 12v0M18.700 12v0' }, 'slide:f:2.2', 'bubble'],
+    ['spirit-level', 'horizontal align bubble measure', { b: r(2.500, 7, 19, 10, 2.500), s: r(8, 9.900, 8, 4.200, 2.100), d: 'M5.300 12v0M18.700 12v0' }, 'slide:s:1.4', 'bubble'],
     ['pickaxe', 'mining dig stone gold', { b: 'M5 4.200C11 1 19 6 20.700 14 18.200 11.700 15.900 9.600 13.700 8 11.300 6.300 8.200 4.900 5 4.200Z', o: 'M13.700 8 3.500 20.500' }, 'chop', 'stone'],
     ['pliers', 'grip pinch wire hand tool', { b: 'M9 3C7 4.5 5.938 7.938 8 10L10.5 12.5H13.5L16 10C18.062 7.938 17 4.5 15 3L13.5 7.5V9.5H10.5V7.5Z', o: 'M10.500 12.500C8 15 7 18 7 21.500M13.500 12.500C16 15 17 18 17 21.500' }, 'pinch', 'metal'],
     ['safety-goggles', 'eye protection workshop lab', { b: 'M5 8h14a2.500 2.500 0 0 1 2.500 2.500V13a4 4 0 0 1-4 4c-2.500 0-3-2-5.500-2s-3 2-5.500 2a4 4 0 0 1-4-4v-2.500A2.500 2.500 0 0 1 5 8Z', d: 'M6 11.500h2.500M12 8v2', o: 'M2.500 10.500 1.500 8M21.500 10.500l1-2.500' }, 'drop', 'plastic'],

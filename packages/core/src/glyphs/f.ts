@@ -26,7 +26,7 @@ export const F: Record<string, Authored[]> = {
   ],
   Photography: [
     ['camera-lens', 'zoom objective optics glass', { b: r(5, 3, 14, 18, 2.500), d: 'M5 7.500h14M5 16.500h14M9 10.700v2.600M12 10.700v2.600M15 10.700v2.600' }, 'slide:d3-5:2', 'ratchet'],
-    ['polaroid', 'instant photo picture memory', { b: r(4, 3, 16, 18, 1.700), d: 'M4 15.500h16M7 12.700l3-3.500 2.500 2.500 1.500-1.500 3 2.800', f: c(14.700, 7, 1) }, 'eject:s', 'shutter'],
+    ['polaroid', 'instant photo picture memory', { b: r(4, 3, 16, 18, 1.700), d: 'M4 15.500h16M7 12.700l3-3.500 2.500 2.500 1.500-1.500 3 2.800', f: c(14.700, 7, 1) }, 'draw:d', 'shutter'],
     ['film-roll', 'analog 35mm negative cartridge', { b: r(3, 6, 9, 14, 1.800), s: 'M12 9h9.500v8H12Z', o: 'M5.500 6V3.500h4V6', d: 'M14.500 11v0M17 11v0M19.500 11v0M14.500 15v0M17 15v0M19.500 15v0M3 10h9' }, 'slide:s:1.5', 'projector'],
     ['camera-flash', 'speedlight strobe light', { b: r(6, 3, 12, 8.500, 1.800), s: r(8.500, 11.500, 7, 7, 1.200), d: 'M9 7.200h6M11 15h2', o: 'M12 18.500v2.800M9.800 21.300h4.400' }, 'flash:d0', 'shutter'],
     ['memory-card', 'sd storage photo data', { b: 'M8 2.500h9.500A1.500 1.500 0 0 1 19 4v16a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 20V6Z', d: 'M10 5.500v3M13 5.500v3M16 5.500v3M8.500 16h7' }, 'sink', 'click-in'],

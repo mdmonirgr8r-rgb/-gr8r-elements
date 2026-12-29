@@ -3,7 +3,7 @@ import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
 import { bounds, distance, flatten, halves, inside, splitSubs, tidy, type Bounds } from './path';
 import { GAP, half, layered, light as slim, opened, room, solids, weight, within, type Fitted } from './parts';
-import { grow, outlineOf, region } from './solid';
+import { grow, inked, join as joined, minus, outlineOf, region } from './solid';
 import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
 
 export const STYLES = ['glass', 'layered', 'color', 'pixel', 'halftone', 'duotone', 'line', 'outline', 'outline-duo', 'fill', 'fill-duo', 'soft', '3d'] as const;
@@ -33,6 +33,7 @@ export interface RenderOptions {
   layers?: Record<string, LayerEdit>; order?: string[];
   motion?: Motion | null; trigger?: Motion['trigger']; time?: number;
   uid?: string; title?: string; xmlns?: boolean;
+  /** Prefix for gradients, clips and filters. Worked out from the look, so the same icon in two styles never shares one. */ ref?: string;
 }
 export interface Layer { name: string; part: Exclude<Part, 'all'>; markup: string }
 const f = (v: number) => String(Math.round(v * 1000) / 1000);
@@ -82,7 +83,7 @@ const boxed = (q: Shape, status: boolean): Shape => { let t = boxes.get(q); if (
 /** Build the named layers of an icon in one style, plus the defs they rely on. */
 export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'base'>, given: RenderOptions = {}): { layers: Layer[]; defs: string; c1: string; c2: string; from: Map<string, string> } {
   const o = given.layers ? { ...given, layers: Object.fromEntries(Object.entries(given.layers).map(([k, v]) => [roleOf(glyph.id, k), v])) } : given;
-  const style = o.style ?? 'line', q = 'from' in glyph.shape ? glyph.shape : pair(clean(glyph.shape)), uid = o.uid ?? 'lm', info = STYLE_INFO[style];
+  const style = o.style ?? 'line', q = 'from' in glyph.shape ? glyph.shape : pair(clean(glyph.shape)), uid = o.ref ?? o.uid ?? 'lm', info = STYLE_INFO[style];
   if (q.k && style !== 'pixel') {
     // What stands in front is drawn once, and the drawing behind it is opened up around that contour. The cut is part of the paths, so there is no mask to lose.
     const w = o.stroke ?? info.stroke, k = STATUS_WEIGHT[style] ?? 1, fine = (k: number) => slim(q, w * (q.g ? Math.min(k, .95) : k)), solid = style === 'fill' || style === 'fill-duo', flat = info.group === 'Line' || style === 'duotone' || style === 'halftone';
@@ -111,7 +112,6 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     defs += `<linearGradient id="${uid}-${id}" gradientUnits="userSpaceOnUse" x1="${f(12 - dx)}" y1="${f(12 - dy)}" x2="${f(12 + dx)}" y2="${f(12 + dy)}"><stop stop-color="${a}"${oa < 1 ? ` stop-opacity="${oa}"` : ''}/><stop offset="1" stop-color="${b}"${ob < 1 ? ` stop-opacity="${ob}"` : ''}/></linearGradient>`;
     return `url(#${uid}-${id})`;
   };
-  const mask = (id: string, black: string) => { defs += `<mask id="${uid}-${id}" maskUnits="userSpaceOnUse" ${FULL}><rect ${FULL} fill="#fff"/>${black}</mask>`; return ` mask="url(#${uid}-${id})"`; };
   const clip = (id: string, d: string, rest = '') => { defs += `<clipPath id="${uid}-${id}"><path d="${d}" clip-rule="evenodd"/>${rest}</clipPath>`; return ` clip-path="url(#${uid}-${id})"`; };
   const blur = (id: string, sd: number) => { defs += `<filter id="${uid}-${id}" filterUnits="userSpaceOnUse" ${FULL}><feGaussianBlur stdDeviation="${sd}"/></filter>`; return ` filter="url(#${uid}-${id})"`; };
   const G = (inner: string, attrs: string) => (attrs ? `<g${attrs}>${inner}</g>` : inner);
@@ -175,9 +175,10 @@ export function buildLayers(glyph: Pick<Glyph, 'id' | 'category' | 'shape' | 'ba
     add('Ink-Pixels', 'detail', P(gridPath(cells, n, [1, 4]), ink('Ink-Pixels', main), crisp));
   } else if (style === 'halftone') {
     const two = safeColor(o.color2, c1), dots = halftone(q, 2.5 - (o.density ?? .5) * 1.7, o.contrast ?? .5);
-    const gap = q.b && (q.d || q.f) ? mask('screen-gap', (q.d ? S(q.d, '#000', sw * 2.6) : '') + (q.f ? F(q.f, '#000', 1.2) : '')) : '';
-    add('Main-Dots', 'body', dots.b && G(P(dots.b, ink('Main-Dots', main), clip('dots', q.b!)), gap));
-    add('Secondary-Dots', 'secondary', dots.s && G(P(dots.s, ink('Secondary-Dots', two), clip('dots-2', q.s!)), gap));
+    // The screen stops short of every detail. The space is cut out of the area the dots may fill.
+    const near = q.b && (q.d || q.f) ? joined(inked(q.d, sw * 2.6), grow(region(q.f), .6)) : [], open = (d: string) => (near.length ? outlineOf(minus(region(d), near)) : d);
+    add('Main-Dots', 'body', dots.b && P(dots.b, ink('Main-Dots', main), clip('dots', open(q.b!))));
+    add('Secondary-Dots', 'secondary', dots.s && P(dots.s, ink('Secondary-Dots', two), clip('dots-2', open(q.s!))));
     add('Contour', 'body', q.b && S(lb!, ink('Contour', main), sw * .8), q.s && S(ls!, ink('Contour', main), sw * .8));
     add('Details', 'detail', (q.d || q.f) && G((q.d ? S(q.d, ink('Details', main), sw * 1.2) : '') + (q.f ? P(q.f, ink('Details', main)) : ''), ''), q.o && S(q.o, ink('Accent', main), q.b ? sw * 1.2 : sw * 1.6));
     if (!q.b) {
@@ -308,9 +309,11 @@ function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<
   return layers.map((l) => (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: ((map) => l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; /* A ring and its holes stay one path. */ const runs: [string, string][] = []; l2.forEach((x, i) => { const n = names[i]!, last = runs[runs.length - 1]; if (last && last[0] === n) last[1] += x; else runs.push([n, x]); }); return runs.map(([n, x]) => { const p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }))(/data-status/.test(l.markup) ? own : map) }));
 }
 const dashed = (mk: string, v: number) => mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - v)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(v)}" stroke-opacity="${f(v)}"`);
+/** A short name for everything that changes how an icon is painted. */
+const lookOf = (o: RenderOptions): string => { let h = 5381; for (const c of JSON.stringify([o.style, o.color, o.color2, o.stroke, o.cap, o.join, o.shadow, o.blur, o.tone, o.density, o.contrast, o.pixels, o.gradient, o.layers, o.order])) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 /** Render a complete SVG document string. */
 export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shape' | 'base'>, o: RenderOptions = {}): string {
-  const uid = (o.uid ?? `lm-${glyph.id}`).replace(/[^\w-]/g, ''), built = buildLayers(glyph, { ...o, uid });
+  const uid = (o.uid ?? `lm-${glyph.id}`).replace(/[^\w-]/g, ''), ref = `${uid}-${lookOf(o)}`, built = buildLayers(glyph, { ...o, uid, ref });
   let { layers, defs } = built;
   if (o.order?.length) { const rank = o.order.map((n) => roleOf(glyph.id, n)); layers = [...layers].sort((a, b) => { const i = rank.indexOf(roleOf(glyph.id, a.name)), j = rank.indexOf(roleOf(glyph.id, b.name)); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }); }
   const edit = (n: string) => o.layers?.[n] ?? o.layers?.[roleOf(glyph.id, n)];
@@ -329,8 +332,8 @@ export function renderIcon(glyph: Pick<Glyph, 'id' | 'name' | 'category' | 'shap
   if (!css && !pose) body = body.replace(/ (pathLength="1"|data-ink="")/g, '');
   else if (!live.some((k) => k.prop === 'draw')) body = body.replace(/ (pathLength="1"|data-ink="")/g, '');
   if (mo) body = `<g class="${uid}-all"${pose ? poseAttrs(pose.all, originOf(live, 'all', mo)) : ''}>${body}</g>`;
-  if (o.shadow) { defs += `<filter id="${uid}-ds" filterUnits="userSpaceOnUse" ${FULL}><feDropShadow dx="0" dy="${f(o.shadow * .5)}" stdDeviation="${f(o.shadow * .5)}" flood-color="#0b0b24" flood-opacity=".32"/></filter>`; body = `<g filter="url(#${uid}-ds)">${body}</g>`; }
-  if (o.blur && (o.style ?? 'line') !== 'glass') { defs += `<filter id="${uid}-bl" filterUnits="userSpaceOnUse" ${FULL}><feGaussianBlur stdDeviation="${f(o.blur)}"/></filter>`; body = `<g filter="url(#${uid}-bl)">${body}</g>`; }
+  if (o.shadow) { defs += `<filter id="${ref}-ds" filterUnits="userSpaceOnUse" ${FULL}><feDropShadow dx="0" dy="${f(o.shadow * .5)}" stdDeviation="${f(o.shadow * .5)}" flood-color="#0b0b24" flood-opacity=".32"/></filter>`; body = `<g filter="url(#${ref}-ds)">${body}</g>`; }
+  if (o.blur && (o.style ?? 'line') !== 'glass') { defs += `<filter id="${ref}-bl" filterUnits="userSpaceOnUse" ${FULL}><feGaussianBlur stdDeviation="${f(o.blur)}"/></filter>`; body = `<g filter="url(#${ref}-bl)">${body}</g>`; }
   if (o.rotate) body = `<g transform="rotate(${f(o.rotate)} 12 12)">${body}</g>`;
   const pad = o.padding ?? 0, vb = `${f(-pad)} ${f(-pad)} ${f(24 + pad * 2)} ${f(24 + pad * 2)}`;
   const bg = safeColor(o.background, '');

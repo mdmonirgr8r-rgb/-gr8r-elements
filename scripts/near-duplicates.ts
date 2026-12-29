@@ -1,6 +1,6 @@
 /** Compares every drawing with every other. Prints pairs that would look the same at 24 px.
  * With --fix it drops the later drawing of each pair and writes glyphs/clash.ts. Originals are never dropped. Run: npm run near-duplicates */
-const LIMIT = 6;
+const LIMIT = 6; /* pixels out of 576 */
 import { fork } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { Resvg } from '@resvg/resvg-js';
@@ -20,5 +20,8 @@ if (shard < 0) {
   all.forEach((g, i) => { const p = new Resvg(renderIcon(g, { style: 'line', color: '#000000', size: N, stroke: 1.5 }), { font: { loadSystemFonts: false } }).render().pixels; for (let y = 0; y < N; y++) { let w = 0; for (let x = 0; x < N; x++) if (p[(y * N + x) * 4 + 3] > 110) w |= 1 << x; bits[i * C + y] = w; } });
   const pop = (v: number) => { v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; }, out: [number, string, string][] = [];
   for (let i = shard; i < n; i += SHARDS) for (let j = 0; j < i; j++) { let t = 0; const a = i * C, b = j * C; for (let y = 0; y < C && t < LIMIT; y++) t += pop(bits[a + y] ^ bits[b + y]); if (t < LIMIT) out.push([t, all[j].id, all[i].id]); }
-  process.send!(out, () => process.exit(0));
+  // Counting whole pixels finds the candidates. A symbol a few pixels wide is mostly soft edges, so the pair is then compared in shades of grey, the way a screen shows it.
+  const grey = new Map<string, Uint8Array>(), of = new Map(all.map((g) => [g.id, g])), look = (id: string) => { let v = grey.get(id); if (!v) { const p = new Resvg(renderIcon(of.get(id)!, { style: 'line', color: '#000000', size: N, stroke: 1.5 }), { font: { loadSystemFonts: false } }).render().pixels; v = Uint8Array.from({ length: N * N }, (_, i) => p[i * 4 + 3]); grey.set(id, v); } return v; };
+  const same = out.filter(([, a, b]) => { const p = look(a), q = look(b); return p.reduce((s, v, i) => s + Math.abs(v - q[i]) / 255, 0) < LIMIT; });
+  process.send!(same, () => process.exit(0));
 }

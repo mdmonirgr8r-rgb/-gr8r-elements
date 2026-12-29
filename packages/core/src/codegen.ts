@@ -25,7 +25,7 @@ export function optimize(svg: string): string {
 const idFor = (svg: string, i: number) => { let h = 5381; for (let k = 0; k < svg.length; k++) h = ((h * 33) ^ svg.charCodeAt(k)) >>> 0; return `l${h.toString(36)}${i.toString(36)}`; };
 const jsxAttrs = (s: string) => s.replace(/ (stroke-width|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-dashoffset|fill-rule|clip-rule|clip-path|stop-color|stop-opacity|flood-color|flood-opacity|shape-rendering|fill-opacity|stroke-opacity)=/g, (_, a) => ` ${a.replace(/-(\w)/g, (_m: string, c: string) => c.toUpperCase())}=`).replace(/ class=/g, ' className=').replace(/<style>([\s\S]*?)<\/style>/g, (_m, css) => `<style>{${JSON.stringify(css)}}</style>`);
 export function generate(g: Glyph, fmt: Format, o: RenderOptions): string {
-  const animated = !!FORMAT_INFO[fmt].animated, name = pascal(g.id), size = o.size ?? 24, uid = o.uid ?? `gr8r-${g.id}`;
+  const animated = !!FORMAT_INFO[fmt].animated, name = pascal(g.id), size = o.size ?? 24, uid = o.uid ?? ['gr8r', g.id, o.style ?? 'line', animated && o.motion?.id.replace(`${g.id}-`, '')].filter(Boolean).join('-');
   const svg = renderIcon(g, { ...o, uid, motion: animated ? o.motion : null, time: undefined });
   const min = optimize(svg), open = /^<svg[^>]*>/.exec(svg)![0], inner = svg.slice(open.length, -6), vb = /viewBox="([^"]+)"/.exec(open)![1];
   const jsxBody = (ts: boolean) => {

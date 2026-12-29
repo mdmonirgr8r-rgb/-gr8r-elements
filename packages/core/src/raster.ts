@@ -21,7 +21,15 @@ function trace(polys: Poly[], u: number, wide: boolean): [number, number][] {
 /** Cell roles for the pixel style: 0 empty, 1 ink, 2 body, 3 secondary, 4 ink on secondary part. Outlines are one pixel, free strokes two, so both read at the same weight. */
 export function pixelGrid(shape: Shape, size: number): Uint8Array {
   const p = polys(shape), out = new Uint8Array(size * size), u = 24 / size, Q = [.125, .375, .625, .875];
-  const area = (q?: Poly[]) => { const m = new Uint8Array(size * size); if (q) for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { let n = 0; for (const a of Q) for (const b of Q) if (inside(q, (i + a) * u, (j + b) * u)) n++; m[j * size + i] = n; } return m; };
+  // Sixteen samples to a cell, taken row by row: one look at the edges a row crosses settles every sample on it.
+  const area = (q?: Poly[]) => {
+    const m = new Uint8Array(size * size); if (!q) return m;
+    for (let j = 0; j < size; j++) for (const b of Q) {
+      const y = (j + b) * u, cross: number[] = []; for (const { pts } of q) for (let i = 0, k = pts.length - 1; i < pts.length; k = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[k]; if (yi > y !== yj > y) cross.push(((xj - xi) * (y - yi)) / (yj - yi) + xi); }
+      if (!cross.length) continue; cross.sort((c, d) => c - d); let at = 0; for (let i = 0; i < size; i++) for (const a of Q) { const x = (i + a) * u; while (at < cross.length && cross[at] <= x) at++; if ((cross.length - at) % 2) m[j * size + i]++; }
+    }
+    return m;
+  };
   const fill = (m: Uint8Array, v: number, on = (_: number) => true) => m.forEach((n, i) => { if (n >= 8 && on(i)) out[i] = v; });
   const k = area(p.k), open = (i: number) => k[i] < 8, put = (x: number, y: number, v: number, on: (i: number) => boolean) => { const i = y * size + x; if (x >= 0 && y >= 0 && x < size && y < size && on(i)) out[i] = v; };
   const line = (q: Poly[] | undefined, v: number, wide = false, on: (i: number) => boolean = open) => { if (q) for (const [x, y] of trace(q, u, wide)) { put(x, y, v, on); if (wide) { put(x + 1, y, v, on); put(x, y + 1, v, on); put(x + 1, y + 1, v, on); } } };
