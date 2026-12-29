@@ -1,7 +1,7 @@
 import type { Glyph, Shape } from './types';
 import { autoColors, dark, light, mix, safeColor, HEX } from './color';
 import { gridPath, halftone, pixelGrid, polys } from './raster';
-import { bounds, distance, flatten, halves, inside, splitSubs, tidy, type Bounds } from './path';
+import { bounds, distance, flatten, halves, inside, rings, splitSubs, tidy, type Bounds } from './path';
 import { GAP, half, layered, light as slim, opened, room, solids, weight, within, type Fitted } from './parts';
 import { grow, inked, join as joined, minus, outlineOf, region } from './solid';
 import { motionCss, originOf, poseAt, poseAttrs, resolveTracks, type Motion, type Part, type Pose } from './motion';
@@ -306,7 +306,7 @@ function isolate(layers: Layer[], q: Shape, mo: Motion, uid: string, found: Set<
   const want = new Set(mo.tracks.map((t) => t.part).filter((x) => /^[bsdofg]\d+$/.test(x))); if (!want.size) return layers;
   const map = new Map<string, string>(), own = new Map<string, string>(), status = q.k; if (status) for (const k of ['o', 'g'] as const) if (q[k]) splitSubs(q[k]!).forEach((x, i) => own.set(x, `${k}${i}`)); for (const k of ['g', 'f', 'o', 'd', 's', 'b'] as const) if (q[k] && !(status && (k === 'o' || k === 'g')) && !(glass && q.b && (k === 'b' || k === 's'))) splitSubs(q[k]!).forEach((x, i) => map.set(x, `${k}${i}`)); from.forEach((v, x) => splitSubs(x).forEach((y) => map.set(y, v)));
   // A glass body and its reflections share one silhouette, so they only ever move together.
-  return layers.map((l) => (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: ((map) => l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; /* A ring and its holes stay one path. */ const runs: [string, string][] = []; l2.forEach((x, i) => { const n = names[i]!, last = runs[runs.length - 1]; if (last && last[0] === n) last[1] += x; else runs.push([n, x]); }); return runs.map(([n, x]) => { const p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }))(/data-status/.test(l.markup) ? own : map) }));
+  return layers.map((l) => (!glass && /-Highlight$/.test(l.name) && /clip-path/.test(l.markup) ? l : { ...l, markup: ((map) => l.markup.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d: string, rest: string) => { const l2 = splitSubs(d), names = l2.map((x) => map.get(x)); if (names.some((n) => !n) || !names.some((n) => want.has(n!))) return all; /* A ring and its holes stay one path, whatever part each came from. */ const of = /evenodd/.test(rest) ? rings(l2) : l2.map((_, i) => i), runs: [string, string][] = []; l2.forEach((x, i) => { if (of[i] !== i) return; const n = names[i]!, last = runs[runs.length - 1], whole = x + l2.filter((_, j) => j !== i && of[j] === i).join(''); if (last && last[0] === n) last[1] += whole; else runs.push([n, whole]); }); return runs.map(([n, x]) => { const p = `<path d="${x}"${rest}/>`; if (!want.has(n)) return p; found.add(n); return `<g class="${uid}-${n}">${p}</g>`; }).join(''); }))(/data-status/.test(l.markup) ? own : map) }));
 }
 const dashed = (mk: string, v: number) => mk.replace(/ pathLength="1"/g, ` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f(1 - v)}"`).replace(/ data-ink=""/g, ` fill-opacity="${f(v)}" stroke-opacity="${f(v)}"`);
 /** A short name for everything that changes how an icon is painted. */

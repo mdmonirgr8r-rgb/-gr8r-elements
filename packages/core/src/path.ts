@@ -140,6 +140,13 @@ export function ease(d: string): string {
   return any ? tidy(out) : d;
 }
 export const splitSubs = (d: string) => { const abs = d.split(/(?=M)/).filter(Boolean); return abs; };
+/** For each outline of a filled drawing, the outline it belongs to: a hole goes with the ring around it, everything else stands alone. */
+export function rings(l: string[]): number[] {
+  if (l.length < 2) return l.map((_, i) => i);
+  const p = l.map((x) => flatten(x)), area = l.map((x) => { const [a, b, c, d] = bounds(x); return (c - a) * (d - b); });
+  const around = l.map((_, i) => l.map((_, j) => j).filter((j) => { if (j === i || area[j] <= area[i]) return false; const pts = p[i].flatMap((x) => x.pts); return pts.filter(([x, y]) => inside(p[j], x, y)).length > pts.length / 2; }).sort((a, b) => area[a] - area[b]));
+  return l.map((_, i) => (around[i].length % 2 ? around[i][0] : i));
+}
 /** Strip redundant zeros so authored data ships compact. */
 export const tidy = (d: string) => d.replace(/(\.\d*?)0+(?=\D|$)/g, '$1').replace(/\.(?=\D|$)/g, '').replace(/(^|[^\d.])0+(?=\.\d)/g, '$1');
 

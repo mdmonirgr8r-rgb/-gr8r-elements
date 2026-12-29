@@ -69,3 +69,7 @@ test('ids: the same icon in two looks can share a page', () => {
   const g = GLYPH_MAP.get('cloud-sun')!, refs = (s: string) => [...s.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]); const looks = [{ style: 'glass' }, { style: 'soft' }, { style: 'layered' }, { style: 'layered', color: '#ff0000' }, { style: '3d' }, { style: 'halftone' }] as const, all = looks.map((o) => new Set(refs(renderIcon(g, o))));
   all.forEach((x, i) => { assert.ok(x.size, looks[i].style); all.slice(i + 1).forEach((y) => { for (const id of x) assert.ok(!y.has(id), `${id} is shared`); }); });
 });
+test('motion: a symbol keeps its openings while it moves', () => {
+  const px = (s: string) => new Resvg(s, { background: '#fff' }).render().pixels, l = GLYPHS.filter((g, i) => (g.kind === 'pair' && g.shape.f && i % 19 === 0) || ['circle-battery', 'circle-bus', 'smartphone-atom', 'tv-calculator', 'user-gear'].includes(g.id));
+  for (const g of l) for (const style of ['line', 'glass'] as const) { const o = { style, size: 40, uid: 'u', color: '#d02020' }, a = px(renderIcon(g, o)), b = px(renderIcon(g, { ...o, motion: motionOf(g), time: 1 })); let n = 0; for (let j = 0; j < a.length; j += 4) if (Math.abs(a[j] - b[j]) + Math.abs(a[j + 1] - b[j + 1]) + Math.abs(a[j + 2] - b[j + 2]) > 70) n++; assert.ok(n < 40, `${g.id} ${style}: ${n} px differ once it has moved`); }
+});
