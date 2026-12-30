@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { appUrl, HttpError, json, route } from '@/lib/server/http';
 import { requireUser } from '@/lib/server/auth';
-import { q } from '@/lib/server/db';
+import { col } from '@/lib/server/db';
 type C = { params: Promise<{ action: string }> };
 const env = (k: string) => process.env[k];
 async function stripe<T>(path: string, form: Record<string, string>): Promise<T> {
@@ -30,13 +30,14 @@ async function webhook(req: Request) {
   const ok = t && Math.abs(Date.now() / 1000 - +t) < 300 && sig.some(([k, v]) => { if (k !== 'v1' || !v) return false; const b = Buffer.from(v, 'hex'); return b.length === want.length && timingSafeEqual(b, want); });
   if (!ok) throw new HttpError(400, 'Invalid signature.', 'signature');
   const ev = JSON.parse(raw), o = ev.data.object;
-  if ((await q('select 1 from stripe_events where id = $1', [ev.id])).length) return json({ received: true });
-  if (ev.type === 'checkout.session.completed' && o.client_reference_id && o.payment_status !== 'unpaid') await q(`update users set plan='pro', stripe_customer=$2 where id=$1`, [o.client_reference_id, o.customer]);
-  if (ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') {
+  const users = await col('users'), seen = await col('stripe_events'), text = (v: unknown): v is string => typeof v === 'string' && !!v; if (!text(ev.id)) throw new HttpError(400, 'An event needs an id.', 'invalid'); if (await seen.findOne({ _id: ev.id })) return json({ received: true });
+  if (ev.type === 'checkout.session.completed' && text(o.client_reference_id) && o.payment_status !== 'unpaid') await users.updateOne({ _id: o.client_reference_id }, { $set: { plan: 'pro', stripe_customer: text(o.customer) ? o.customer : null } });
+  /* Without the check an event with no customer would match everybody who never paid. */
+  if ((ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') && text(o.customer)) {
     const live = ev.type.endsWith('updated') && ['active', 'trialing', 'past_due'].includes(o.status), end = o.current_period_end ?? o.items?.data?.[0]?.current_period_end;
-    await q(`update users set plan=$2, plan_until=$3 where stripe_customer=$1`, [o.customer, live ? 'pro' : 'free', end ? new Date(end * 1000) : null]);
+    await users.updateMany({ stripe_customer: o.customer }, { $set: { plan: live ? 'pro' : 'free', plan_until: end ? new Date(end * 1000) : null } });
   }
   // Recorded last, so a failed update is retried by Stripe.
-  await q('insert into stripe_events (id) values ($1) on conflict do nothing', [ev.id]);
+  await seen.updateOne({ _id: ev.id }, { $setOnInsert: { created_at: new Date() } }, { upsert: true });
   return json({ received: true });
 }

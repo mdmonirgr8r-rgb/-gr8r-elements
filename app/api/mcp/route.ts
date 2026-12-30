@@ -2,11 +2,11 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { createServer } from '@/packages/mcp-server/src/tools';
 import { keyUser } from '@/lib/server/auth';
 import { json, limit, route } from '@/lib/server/http';
-import { dbIcons } from '@/lib/server/db';
-/** Stateless Streamable HTTP endpoint. Each request is authenticated and answered from the database. */
+import { GLYPHS } from '@gr8rstudio/core';
+/** Stateless Streamable HTTP endpoint. Each request is authenticated and answered from the library. */
 export const POST = route(async (req) => {
   const u = await keyUser(req); limit(`mcp:${u.id}`, 120, 60e3);
-  const server = createServer({ list: dbIcons }), transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  const server = createServer({ list: async () => GLYPHS }), transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   return transport.handleRequest(req);
 }, { crossOrigin: true });

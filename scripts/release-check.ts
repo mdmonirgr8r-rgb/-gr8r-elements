@@ -8,7 +8,7 @@ import { ACCENT, GLYPHS, SOUND_STATES } from '../packages/core/src/index';
 const e = process.env, live = e.VERCEL_ENV === 'production', FILE = 'docs/sound-approvals.json', stop = (why: string) => { console.error(`Release stopped. ${why}`); process.exit(1); };
 if (GLYPHS.length < 10_000) stop(`Only ${GLYPHS.length} icons in the library.`);
 /* Without a database the server refuses accounts and saving, and says so on the page. The library itself needs none. A key without a database, or the other way round, is a half finished setup. */
-if (!e.DATABASE_URL) console.warn(`WARNING: DATABASE_URL is not set${live ? ' for Production' : ''}. Accounts and saving are off on this deployment. Icons, search, copy, download, motion and sound work.`);
+if (!e.MONGODB_URI) console.warn(`WARNING: MONGODB_URI is not set${live ? ' for Production' : ''}. Accounts and saving are off on this deployment. Icons, search, copy, download, motion and sound work.`);
 else if (live && !e.CREDENTIALS_KEY) stop('Production has a database but no CREDENTIALS_KEY.');
 const used = [...new Set([...GLYPHS.map((g) => g.sound), ...Object.values(ACCENT), 'tap', ...Object.values(SOUND_STATES).flatMap((s) => [s.on, s.off])])].sort();
 const said: Record<string, { verdict?: string | null }> = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {}, by = (v: string) => used.filter((id) => said[id]?.verdict === v), no = by('rejected'), yes = by('approved').length;

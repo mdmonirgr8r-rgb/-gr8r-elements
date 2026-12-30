@@ -1,4 +1,4 @@
 import { json, route } from '@/lib/server/http';
-import { q } from '@/lib/server/db';
+import { col } from '@/lib/server/db';
 /** How often each template was really used. Only totals leave the server. */
-export const GET = route(async () => json({ used: Object.fromEntries((await q<{ id: string; n: number }>('select template_id as id, count(*)::int as n from email_designs where template_id is not null group by 1')).map((r) => [r.id, r.n])) }));
+export const GET = route(async () => json({ used: Object.fromEntries((await (await col('email_designs')).aggregate<{ _id: string; n: number }>([{ $match: { template_id: { $gt: '' } } }, { $group: { _id: '$template_id', n: { $sum: 1 } } }]).toArray()).map((r) => [r._id, r.n])) }));

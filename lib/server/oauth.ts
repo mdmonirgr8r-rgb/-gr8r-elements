@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { blocked, entitle, keyUser, limits, sha, userCols, type User } from './auth';
-import { q } from './db';
+import { blocked, keyUser, limits, sha, toUser, type User } from './auth';
+import { col } from './db';
 import { HttpError } from './http';
 /** A small OAuth 2.1 server for one resource: the Email Studio MCP endpoint. Public clients, PKCE only, tokens stored as hashes. */
 export const RESOURCE = '/api/mcp/email', newToken = (p: string) => `${p}_${randomBytes(32).toString('base64url')}`;
@@ -11,6 +11,6 @@ export const sameRedirect = (reg: string[], v: string) => reg.some((r) => { if (
 export async function mcpUser(req: Request, origin: string): Promise<User> {
   const t = /^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization') ?? '')?.[1] ?? '', no = (m: string) => new HttpError(401, m, 'unauthorized', { 'WWW-Authenticate': `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource${RESOURCE}"${t ? ', error="invalid_token"' : ''}` });
   if (t.startsWith('lum_')) { try { return await keyUser(req); } catch (e) { if (e instanceof HttpError && e.status === 401) throw no(e.message); throw e; } } if (!t) throw no('Sign in, or send an API key as "Authorization: Bearer lum_…".');
-  const [r] = await q<User>(`select ${userCols('u')} from oauth_tokens t join users u on u.id = t.user_id where t.token_hash = $1 and t.kind = 'access' and t.expires_at > now() and t.resource = $2`, [sha(t), `${origin}${RESOURCE}`]); if (!r || blocked(r)) throw no('That token is not valid any more.'); const u = entitle(r); if (!limits(u).api) throw new HttpError(403, 'MCP access is part of Pro.', 'upgrade'); return u;
+  const own = await (await col('oauth_tokens')).findOne({ _id: sha(t), kind: 'access', expires_at: { $gt: new Date() }, resource: `${origin}${RESOURCE}` }), r = own && (await (await col('users')).findOne({ _id: own.user_id })); if (!r || blocked(r)) throw no('That token is not valid any more.'); const u = toUser(r); if (!limits(u).api) throw new HttpError(403, 'MCP access is part of Pro.', 'upgrade'); return u;
 }
-export async function issue(client: string, user: string, resource: string) { const access = newToken('gro'), refresh = newToken('grr'); await q(`insert into oauth_tokens (token_hash, kind, client_id, user_id, resource, expires_at) values ($1,'access',$3,$4,$5, now() + interval '1 hour'), ($2,'refresh',$3,$4,$5, now() + interval '60 days')`, [sha(access), sha(refresh), client, user, resource]); await q('delete from oauth_tokens where expires_at < now()'); return { access_token: access, token_type: 'Bearer', expires_in: 3600, refresh_token: refresh, scope: 'email' }; }
+export async function issue(client: string, user: string, resource: string) { const access = newToken('gro'), refresh = newToken('grr'); const row = { client_id: client, user_id: user, resource, created_at: new Date() }; await (await col('oauth_tokens')).insertMany([{ _id: sha(access), kind: 'access', ...row, expires_at: new Date(Date.now() + 3600e3) }, { _id: sha(refresh), kind: 'refresh', ...row, expires_at: new Date(Date.now() + 60 * 864e5) }]); return { access_token: access, token_type: 'Bearer', expires_in: 3600, refresh_token: refresh, scope: 'email' }; }

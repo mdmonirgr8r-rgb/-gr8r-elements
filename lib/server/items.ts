@@ -16,3 +16,5 @@ const EXISTS: Record<(typeof KINDS)[number], (id: string) => boolean> = {
   avatar: (id) => AVATAR_MAP.has(id) || /^\d+(-\d+)+$/.test(id), gradient: (id) => GRADIENT_MAP.has(id), component: has([...SNIPPETS, ...AGENTIC]), palette: has(PALETTES), template: has(TEMPLATES),
 };
 export const item = z.object({ kind: z.enum(KINDS), id: z.string().max(120) }).refine((i) => EXISTS[i.kind](i.id), { error: 'That asset is not in the library' });
+/** Each asset once, at its first place. */
+export const unique = <T extends { kind: string; id: string }>(l: T[]) => [...new Map(l.map((i) => [`${i.kind}:${i.id}`, { kind: i.kind, id: i.id }])).values()];

@@ -1,19 +1,21 @@
 import { z } from 'zod';
 import { body, HttpError, json, route } from '@/lib/server/http';
 import { needPro, requireUser } from '@/lib/server/auth';
-import { q } from '@/lib/server/db';
+import { col, newId, plain, tx, type Tables } from '@/lib/server/db';
 import { EMAIL_LIMITS } from '@/lib/plans';
 import { brandSchema } from '@/lib/email/brand';
-const COLS = 'id, name, data, active, updated_at as "updatedAt"';
-export const GET = route(async () => { const u = await requireUser(); return json({ brands: await q(`select ${COLS} from email_brands where user_id = $1 order by active desc, updated_at desc`, [u.id]) }); });
+const out = (r: Tables['email_brands']) => ({ id: r._id, name: r.name, data: r.data, active: r.active, updatedAt: r.updated_at });
+export const GET = route(async () => { const u = await requireUser(); return json({ brands: (await (await col('email_brands')).find({ user_id: u.id }).sort({ active: -1, updated_at: -1 }).toArray()).map(out) }); });
 export const POST = route(async (req) => {
-  const u = await requireUser(), b = await body(req, z.object({ data: brandSchema })), max = EMAIL_LIMITS[u.plan].kits, [{ n }] = await q<{ n: number }>('select count(*)::int as n from email_brands where user_id = $1', [u.id]);
+  const u = await requireUser(), b = await body(req, z.object({ data: brandSchema })), max = EMAIL_LIMITS[u.plan].kits, brands = await col('email_brands'), n = await brands.countDocuments({ user_id: u.id });
   if (n >= max) throw u.plan === 'free' ? needPro('More than one brand kit') : new HttpError(409, `You have ${max} brand kits. Delete one first.`, 'limit');
-  const [r] = await q(`insert into email_brands (user_id, name, data, active) values ($1,$2,$3::jsonb,$4) returning ${COLS}`, [u.id, b.data.name, JSON.stringify(b.data), n === 0]); return json({ brand: r }, { status: 201 });
+  const now = new Date(), r = { _id: newId(), user_id: u.id, name: b.data.name, data: plain(b.data), active: n === 0, created_at: now, updated_at: now }; await brands.insertOne(r); return json({ brand: out(r) }, { status: 201 });
 });
 export const PATCH = route(async (req) => {
-  const u = await requireUser(), b = await body(req, z.object({ id: z.uuid(), data: brandSchema.optional(), active: z.literal(true).optional() })), [own] = await q('select id from email_brands where id = $1 and user_id = $2', [b.id, u.id]); if (!own) throw new HttpError(404, 'That brand kit does not exist.', 'missing');
-  if (b.active) await q('update email_brands set active = (id = $1) where user_id = $2', [b.id, u.id]); if (b.data) await q('update email_brands set name = $3, data = $4::jsonb, updated_at = now() where id = $1 and user_id = $2', [b.id, u.id, b.data.name, JSON.stringify(b.data)]);
-  const [r] = await q(`select ${COLS} from email_brands where id = $1`, [b.id]); return json({ brand: r });
+  const u = await requireUser(), b = await body(req, z.object({ id: z.uuid(), data: brandSchema.optional(), active: z.literal(true).optional() })), brands = await col('email_brands');
+  const r = await tx(async (session) => {
+    if (b.active) await brands.updateMany({ user_id: u.id, _id: { $ne: b.id }, active: true }, { $set: { active: false } }, { session }); const set = { ...(b.active ? { active: true } : {}), ...(b.data ? { name: b.data.name, data: plain(b.data), updated_at: new Date() } : {}) }, own = { _id: b.id, user_id: u.id };
+    const x = Object.keys(set).length ? await brands.findOneAndUpdate(own, { $set: set }, { session, returnDocument: 'after' }) : await brands.findOne(own, { session }); if (!x) throw new HttpError(404, 'That brand kit does not exist.', 'missing'); return x;
+  }); return json({ brand: out(r) });
 });
-export const DELETE = route(async (req) => { const u = await requireUser(), b = await body(req, z.object({ id: z.uuid() })), [r] = await q<{ active: boolean }>('delete from email_brands where id = $1 and user_id = $2 returning active', [b.id, u.id]); if (r?.active) await q('update email_brands set active = true where id = (select id from email_brands where user_id = $1 order by updated_at desc limit 1)', [u.id]); return json({ ok: true }); });
+export const DELETE = route(async (req) => { const u = await requireUser(), b = await body(req, z.object({ id: z.uuid() })), brands = await col('email_brands'), cols = await col('email_collections'); await tx(async (session) => { const r = await brands.findOneAndDelete({ _id: b.id, user_id: u.id }, { session }); if (!r) return; await cols.updateMany({ user_id: u.id, brand_id: b.id }, { $set: { brand_id: null } }, { session }); if (r.active) await brands.findOneAndUpdate({ user_id: u.id }, { $set: { active: true } }, { session, sort: { updated_at: -1 } }); }); return json({ ok: true }); });

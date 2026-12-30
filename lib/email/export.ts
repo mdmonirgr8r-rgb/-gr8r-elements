@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import { zipSync, strToU8 } from 'fflate';
-import { q } from '@/lib/server/db';
-import { getFile, type Stored } from '@/lib/server/files';
+import { col } from '@/lib/server/db';
+import { getFile } from '@/lib/server/files';
 import { HttpError } from '@/lib/server/http';
 import { needPro } from '@/lib/server/auth';
 import { EMAIL_LIMITS, type Plan } from '@/lib/plans';
@@ -23,7 +23,7 @@ export function allow(d: EmailDoc, plan: Plan, format?: ExportFormat) { d = visi
   if (!l.advanced && allBlocks(d).some((b) => PRO_BLOCKS.includes(b.type))) throw needPro('An email with a Countdown or Custom HTML block');
 }
 /** Uploaded images leave with their address on the file storage, when it has one. Everything else uses the public address of this site. */
-async function cdn(d: EmailDoc): Promise<EmailDoc> { const t = JSON.stringify(d), ids = [...new Set([...t.matchAll(/\/api\/email\/assets\/([\da-f-]{36})/gi)].map((m) => m[1]))]; if (!ids.length) return d; const l = await q<{ id: string; url: string }>('select id, url from email_assets where id = any($1::uuid[]) and url is not null', [ids]); return l.length ? JSON.parse(l.reduce((s, a) => s.replaceAll(`"/api/email/assets/${a.id}"`, JSON.stringify(a.url)), t)) : d; }
+async function cdn(d: EmailDoc): Promise<EmailDoc> { const t = JSON.stringify(d), ids = [...new Set([...t.matchAll(/\/api\/email\/assets\/([\da-f-]{36})/gi)].map((m) => m[1]))]; if (!ids.length) return d; const l = await (await col('email_assets')).find({ _id: { $in: ids }, url: { $ne: null } }, { projection: { url: 1 } }).toArray(); return l.length ? JSON.parse(l.reduce((s, a) => s.replaceAll(`"/api/email/assets/${a._id}"`, JSON.stringify(a.url)), t)) : d; }
 export const imageOrigin = (origin: string) => (origin && process.env.ASSET_BASE_URL ? process.env.ASSET_BASE_URL.replace(/\/$/, '') : origin);
 /** Nobody outside can open a preview deployment or this computer, so images there would stay empty for readers. */
 export const imageHost = (origin: string): 'ok' | 'local' | 'preview' => { const o = imageOrigin(origin); return /^https?:\/\/(localhost|127\.|\[::1\])/.test(o) ? 'local' : process.env.VERCEL_ENV === 'preview' && !process.env.ASSET_BASE_URL ? 'preview' : 'ok'; };
@@ -47,7 +47,7 @@ function settle(s: string, d: EmailDoc, platform: Platform, missing: string[], u
 export async function htmlSample(d: EmailDoc, origin: string, dark = false) { const r = await renderEmail(d, { origin, dark }); return { ...r, html: fillSamples(r.html), subject: fillSamples(d.subject) }; }
 const PUB = join(process.cwd(), 'public');
 export async function imageBytes(src: string): Promise<{ data: Uint8Array; ext: string } | null> {
-  const a = /^\/api\/email\/assets\/([\w-]{36})/.exec(src); if (a) { const [r] = await q<Stored & { mime: string }>('select bytes, mime, store, key, url from email_assets where id = $1', [a[1]]), data = r && (await getFile(r)); return data ? { data, ext: r.mime.split('/')[1].replace('jpeg', 'jpg') } : null; }
+  const a = /^\/api\/email\/assets\/([\w-]{36})/.exec(src); if (a) { const r = await (await col('email_assets')).findOne({ _id: a[1] }), data = r && (await getFile({ ...r, bytes: r.bytes && r.bytes.value() })); return r && data ? { data, ext: r.mime.split('/')[1].replace('jpeg', 'jpg') } : null; }
   if (!src.startsWith('/email/')) return null; const f = normalize(join(PUB, src.split('?')[0])); if (!f.startsWith(join(PUB, 'email'))) return null; try { return { data: new Uint8Array(await readFile(f)), ext: f.split('.').pop()! }; } catch { return null; }
 }
 export async function exportEmail(d: EmailDoc, o: { name: string; format: ExportFormat; platform?: Platform; origin: string; section?: string; /** Address of the unsubscribe page for plain HTML, or `keep`. */ unsub?: string }): Promise<OutFile> { if (o.format !== 'json') d = visible(d);
