@@ -7,6 +7,7 @@ import { AGENTIC } from '@/lib/content/agentic';
 import { CURATED, EDITOR, RELEASE, STAFF } from '@/lib/content/curated';
 import { findGradients } from '@/lib/gradients';
 import { GLASS } from '@/lib/content/glass-icons';
+import { PACK } from '@/lib/content/pack-icons';
 import { MODELS } from '@/lib/content/models';
 import { PALETTES } from '@/lib/content/palettes';
 import { TEMPLATES } from '@/lib/content/templates';
@@ -29,7 +30,7 @@ export function Discover() {
 function Results({ q, type, style, cat }: { q: string; type: T; style: StyleId | ''; cat: string }) {
   const icons = type === 'Icons' || type === 'Everything' ? searchGlyphs(GLYPHS, q, { category: cat || undefined }) : [], only = !!style || !!cat, rest: Ref[] = [], want = (t: T) => type === t || (type === 'Everything' && !only);
   if (want('Gradients')) rest.push(...findGradients(q).slice(0, type === 'Gradients' ? 102 : 8).map((g) => ({ kind: 'gradient' as const, id: g.id })));
-  if (want('3D Assets')) rest.push(...GLASS.filter((g) => has(q, g.name, g.group, g.emblem, '3d glass icon')).slice(0, type === '3D Assets' ? 50 : 8).map((g) => ({ kind: '3d' as const, id: g.id })), ...MODELS.filter((m) => has(q, m.name, m.kind, m.material, '3d')).map((m) => ({ kind: '3d' as const, id: m.id })));
+  if (want('3D Assets')) rest.push(...PACK.filter((p) => has(q, p.name, p.group, '3d icon model')).slice(0, type === '3D Assets' ? 50 : 8).map((p) => ({ kind: '3d' as const, id: p.id })), ...GLASS.filter((g) => has(q, g.name, g.group, g.emblem, '3d glass icon')).slice(0, type === '3D Assets' ? 50 : 8).map((g) => ({ kind: '3d' as const, id: g.id })), ...MODELS.filter((m) => has(q, m.name, m.kind, m.material, '3d')).map((m) => ({ kind: '3d' as const, id: m.id })));
   if (want('Avatars')) rest.push(...findAvatars(has(q, 'avatar person people profile user character') ? '' : q).slice(0, type === 'Avatars' ? 160 : 4).map((a) => ({ kind: 'avatar' as const, id: a.id })));
   if (want('Components')) rest.push(...AGENTIC.filter((s) => has(q, s.name, s.group, s.note, 'component agentic')).map((s) => ({ kind: 'component' as const, id: s.id })));
   if (want('Palettes')) rest.push(...PALETTES.filter((p) => has(q, p.name, p.use, 'palette color')).map((p) => ({ kind: 'palette' as const, id: p.id })));

@@ -40,6 +40,7 @@
     "build:framer": "tsx scripts/build-framer.ts",
     "build:3d": "tsx scripts/build-3d-previews.ts",
     "build:glass": "tsx scripts/build-glass-icons.ts",
+    "build:pack": "tsx scripts/build-pack-icons.ts",
     "build:packages": "npm run build:icons && npm run build:mcp && npm run build:figma && npm run build:framer",
     "test": "tsx --test tests/*.test.ts",
     "test:persistence": "tsx tests/long/persistence-10min.ts",

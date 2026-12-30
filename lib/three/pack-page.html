@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio icon pack</title>
+<meta name="claude:search" content="A pack of 50 original 3D icons built as real models in Three.js: wallet, camera, burger, rickshaw and more, in one style of satin plastic, clay, rubber, metal and glass. Choose an object, turn it in the preview, then save a transparent PNG, a WEBP or a GLB model. Also: 3D icon set, icon viewer, model exporter.">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:#f4f4f4;color:#2b2d33;font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 392px;min-height:100vh}
+#stage{position:sticky;top:0;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:28px 0 28px 32px}
+h1{margin:0;font-size:clamp(30px,3.4vw,46px);line-height:1.05;letter-spacing:-.03em;font-weight:700}
+#box{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;border-radius:20px}
+canvas:active{cursor:grabbing}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#files{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px/1 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;color:inherit;cursor:pointer}
+#files button{min-height:44px;padding:0 18px;border:0;border-radius:12px;color:#fff}
+#files button{background:#1b3fa8}
+#files button:hover{background:#16338a}
+#files button:disabled{background:#d9dbe0;color:#5a5e68;cursor:default}
+#files #back{background:none;color:#2b2d33;box-shadow:inset 0 0 0 1.5px #a9adb5}
+#files #back:hover{box-shadow:inset 0 0 0 1.5px #2b2d33}
+#say{min-height:24px;margin:10px 0 0;font-size:14px;color:#5a5e68}
+nav{padding:28px 24px 40px}
+h2{margin:0 0 8px;font-size:15px;font-weight:600}
+ul{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+li button{display:block;width:100%;padding:4px 2px 8px;border:0;border-radius:14px;background:none;font-size:13px;font-weight:500;line-height:1.25}
+li img{display:block;width:100%;aspect-ratio:1;margin-bottom:2px}
+li button:hover{background:#e9eaed}
+li button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px #1b3fa8}
+button:focus-visible{outline:3px solid #1b3fa8;outline-offset:2px}canvas:focus-visible{outline:2px solid #1b3fa8;outline-offset:-2px}
+@media(max-width:860px){main{display:block}#stage{position:static;height:auto;display:block;padding:20px 16px 0}#box{height:min(100vw,56vh);margin:8px 0}nav{padding:28px 16px 40px}#files button{flex:1 1 40%;padding:0 10px}}
+</style>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="Preview">
+<h1 id="name">Studio icon pack</h1>
+<div id="box"><canvas id="view" tabindex="0" aria-label="3D preview. Drag or use the arrow keys to turn the object."></canvas><img id="still" alt="" hidden></div>
+<div><div id="files"><button type="button" data-file="png" data-size="2048">PNG 2048</button><button type="button" data-file="png" data-size="4096">PNG 4096</button><button type="button" data-file="webp" data-size="2048">WEBP 2048</button><button type="button" data-file="glb">GLB</button><button type="button" id="back">Reset view</button></div><p id="say" role="status">Loading the preview</p></div>
+</section>
+<nav id="list" aria-label="Objects"></nav>
+</main>
+<script>
+/*THREE*/
+</script>
+<script type="module">
+/*CORE*/
+/*ICONS*/
+/* ---------- the page ---------- */
+const GROUPS = /*GROUPS*/;
+/** Key, name, group and a small still picture for the list. */
+const LIST = /*LIST*/;
+const $ = (id) => document.getElementById(id), say = (t) => { $('say').textContent = t; }, rest = () => new Promise((r) => setTimeout(r, 30));
+const tiles = new Map();
+GROUPS.forEach((title, n) => { const h = document.createElement('h2'), ul = document.createElement('ul'); h.textContent = title; $('list').append(h, ul); for (const [key, name, group, src] of LIST) { if (group !== n) continue; const li = document.createElement('li'), t = document.createElement('button'), i = document.createElement('img'); t.type = 'button'; i.src = src; i.alt = ''; t.append(i, name); t.setAttribute('aria-pressed', 'false'); t.onclick = () => open(key); li.append(t); ul.append(li); tiles.set(key, { t, name, src }); } });
+
+/** Inside Claude a page hands its files to the viewer through this; anywhere else a plain link does it. */
+const host = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
+async function save(blob, filename) {
+  const d = host && await Promise.race([host, new Promise((r) => setTimeout(r, 4000, null))]);
+  if (d) { if (!filename.endsWith('.glb')) { await d.save({ filename, data: blob }); return filename; } const pack = filename.replace('.glb', '-glb.zip'); await d.save({ filename: pack, data: await zip(filename, blob) }); return pack; }
+  const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = filename; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); return filename;
+}
+/** Claude does not hand over GLB files, so there the model travels inside a plain ZIP. */
+async function zip(name, blob) {
+  const table = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), data = new Uint8Array(await blob.arrayBuffer()), n = new TextEncoder().encode(name); let crc = -1; for (const x of data) crc = table[(crc ^ x) & 255] ^ (crc >>> 8); crc = ~crc >>> 0;
+  const head = (sig, long) => { const v = new DataView(new ArrayBuffer(long ? 46 : 30)), o = long ? 2 : 0; v.setUint32(0, sig, true); if (long) v.setUint16(4, 20, true); v.setUint16(4 + o, 20, true); v.setUint16(12 + o, 0x21, true); v.setUint32(14 + o, crc, true); v.setUint32(18 + o, data.length, true); v.setUint32(22 + o, data.length, true); v.setUint16(26 + o, n.length, true); return v; };
+  const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, 1, true); end.setUint16(10, 1, true); end.setUint32(12, 46 + n.length, true); end.setUint32(16, 30 + n.length + data.length, true); return new Blob([head(0x04034b50, false), n, data, head(0x02014b50, true), n, end], { type: 'application/zip' });
+}
+
+let stage = null, now = '', busy = false; const files = [...document.querySelectorAll('[data-file]')], hold = (v) => { busy = v; for (const f of files) f.disabled = v || !stage; };
+async function open(key) {
+  if (busy || key === now) return; now = key; const { name, src } = tiles.get(key); $('name').textContent = name; for (const [k, { t }] of tiles) t.setAttribute('aria-pressed', String(k === key)); if (location.hash.slice(1) !== key) history.replaceState(null, '', `#${key}`);
+  $('view').setAttribute('aria-label', `${name}, 3D preview. Drag or use the arrow keys to turn it.`); if (innerWidth < 861) $('stage').scrollIntoView({ block: 'start' });
+  if (!stage) { $('still').src = src; $('still').alt = name; $('still').hidden = false; return; }
+  hold(true); say(`Building ${name}`); await rest(); try { stage.set(MODELS[key], name); say('Drag to turn. Files always use the fixed camera of the pack.'); } catch (e) { console.error(e); say('This object could not be built here.'); } hold(false);
+}
+for (const f of files) f.onclick = async () => {
+  if (busy || !stage) return; const key = now, { name } = tiles.get(key), kind = f.dataset.file, px = Number(f.dataset.size); hold(true); say(`Making the ${kind.toUpperCase()} file`); await rest();
+  try { const file = await save(kind === 'glb' ? await stage.glb() : await stage.image(px, `image/${kind}`), kind === 'glb' ? `${key}.glb` : `${key}-${px}.${kind}`); say(`${name} saved as ${file}`); } catch (e) { if (e?.code === 'declined') say('Not saved.'); else { console.error(e); say(e instanceof Error && /^This/.test(e.message) ? e.message : 'The file could not be saved here. Open this page in a browser and try again.'); } } hold(false);
+};
+$('back').onclick = () => stage?.reset();
+$('view').onkeydown = (e) => { const q = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (q && stage) { e.preventDefault(); stage.turn(...q); } };
+addEventListener('hashchange', () => { if (tiles.has(location.hash.slice(1))) open(location.hash.slice(1)); });
+try { stage = openStage($('view'), $('box')); } catch (e) { console.error(e); say('This browser has turned WebGL off, so only small stills can be shown.'); $('back').disabled = true; hold(false); }
+await open(tiles.has(location.hash.slice(1)) ? location.hash.slice(1) : LIST[0][0]); document.documentElement.dataset.ready = 'yes';
+</script>
+</body>
+</html>
