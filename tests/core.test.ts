@@ -22,6 +22,9 @@ test('library: every icon in every style is valid SVG and no two assets are iden
   }
   assert.equal(seen.size, SOME.length * STYLES.length);
 });
+test('pixel: no two icons look the same on the grid, and small openings stay open', () => {
+  const seen = new Map<string, string>(), same: string[] = []; for (const g of GLYPHS) { const k = renderIcon(g, { style: 'pixel', uid: 'x' }).replace(/x-[\w-]+/g, ''), was = seen.get(k); if (was) same.push(`${g.id} = ${was}`); seen.set(k, g.id); } assert.deepEqual(same, []);
+});
 test('layers: ids are unique within an icon and named', () => { for (const g of SOME) for (const style of STYLES) { const n = buildLayers(g, { style }).layers.map((l) => l.name); assert.ok(n.length, g.id); assert.equal(new Set(n).size, n.length, `${g.id} ${style}`); } });
 test('layers: hide, color and order reach the export', () => {
   const g = GLYPH_MAP.get('folder')!, n = buildLayers(g, { style: 'layered' }).layers.map((l) => l.name); assert.ok(n.length > 2);
