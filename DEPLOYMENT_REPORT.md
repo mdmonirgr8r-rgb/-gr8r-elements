@@ -1,40 +1,43 @@
 # Deployment report
 
-Status on 22 December 2026: **not deployed. There is no live address.**
+Status on 30 December 2026: **the preview is live and tested. Production is not released.**
 
-## What stops it
-
-1. **Sound approval.** The brief allows deployment only after a person has approved the sounds. 0 of 321 are approved.
-2. **No Vercel project.** The project is not connected to Vercel yet. Use a new project so no other product is overwritten.
-
-## What the live site also needs
-
-- **A database.** Without `DATABASE_URL`, accounts, favorites and collections are lost whenever the host restarts. Browsing, sound, motion, copy and export work without it.
-- **A plan that allows commercial use.** The Vercel account is on the Hobby plan. Check its terms before selling Pro from the site.
-
-## Checklist
-
-| Step | Result |
+| | |
 | --- | --- |
-| Working tree clean, work committed | Yes, branch `main` |
-| Secrets in the repository | None found. Only `.env.example` is tracked |
-| Linting | No linter is set up in this project |
-| TypeScript | Passes |
-| Automated tests | 74 of 74 pass |
-| Production build | Passes |
-| Icons, sounds and motion in the build | Yes |
-| Repository and branch | `gr8r-elements`, branch `main`, private |
-| Deployed and checked live | No |
+| Preview | https://gr8r-elements1-git-preview-gr8r2.vercel.app |
+| Commit on the preview | `21a2770`, branch `preview` |
+| Vercel project | `-gr8r-elements1`, no custom firewall rule, open to everyone with the address |
+| Production | No deployment yet |
 
-## Set up and waiting
+## Tested on the preview, in a browser
 
-- `.github/workflows/ci.yml` runs type checks, tests, the build and the icon validators on each push. It publishes nothing.
-- `vercel.json` turns off automatic deployments. The Vercel build also runs `npm run release:check`, so a manual deployment fails too while any sound is waiting.
+`npx tsx scripts/check-live.ts https://gr8r-elements1-git-preview-gr8r2.vercel.app` gave 34 of 34:
+
+- 10,451 icons listed. A base icon, a symbol icon and a badge icon show 13 different styles, move on hover in each of them and end on the still picture.
+- Motion on keyboard focus and on tap. Reduced motion is respected.
+- Silent until a press. A press plays the object and then its status. Sound off is remembered.
+- All 656 files of the 328 icon and interface sounds are served whole.
+- Search, search with a typo, an empty result, copy, and download as SVG, PNG and WEBP.
+- Phone and tablet: nothing runs off the side.
+- Eight main pages answer. No console error and no missing file.
+
+An earlier run was interrupted because Vercel challenged the test machine for asking too much too fast. The check now keeps a visitor's pace.
+
+## What stops production
+
+`npm run release:check` runs before every Vercel build. It lets a preview through and stops production until:
+
+1. **A person has approved the sounds.** 0 of 321 are approved. Results go into `docs/sound-approvals.json`.
+2. **Production has `DATABASE_URL` and `CREDENTIALS_KEY`.** Without a database the app refuses accounts and saving, and says so. Browsing, sound, motion, copy and download work without it.
+
+## Also open
+
+- The Vercel account is on the Hobby plan. Check its terms before selling Pro from the site.
+- `packages/icons/LICENSE.md` is a placeholder. The owner decides the licence of the icons and sounds.
 
 ## Steps to go live
 
-1. Finish the sound review. Save the results as `docs/sound-approvals.json` and run `npm run release:check`. It must pass.
-2. Import `gr8r-elements` in Vercel as a new project. Do not reuse `gr8r-studio` or `gr8rstudio`.
-3. Set `DATABASE_URL` and `APP_URL`, then run `npm run ingest` once.
-4. Remove the `git` block from `vercel.json` and push to `main`.
-5. Check on the live address: icon count 10,451, categories, sound files, the Motion switch, copy, export, console errors and failed requests.
+1. Finish the sound review and run `npm run validate:sounds`, then `npm run release:check`.
+2. Create a database for Production and set `DATABASE_URL`, `CREDENTIALS_KEY` and `APP_URL` there. Run `npm run ingest` once.
+3. Deploy the branch `main` to production.
+4. Run `scripts/check-live.ts` against the production address.
