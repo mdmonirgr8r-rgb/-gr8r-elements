@@ -15,11 +15,11 @@ Email Studio designs emails, checks them, exports them, and hands campaigns to a
 | Output | `mjml.ts` to `render.ts` to HTML, `text.ts`, `export.ts`, `handoff.ts` (Figma, tokens, Framer), `countdown.ts` |
 | Merge tags | `tags.ts`, one dialect per platform |
 | Checks | `validate.ts` (in the browser), `check.ts` (adds size and sample texts), `claims.ts` (numbers an AI added) |
-| Storage | `lib/server/db.ts` (database and migrations), `files.ts` (images), `lib/client/recovery.ts` (copy in the browser) |
+| Storage | `lib/server/db.ts` (connection, transactions, first start), `tables.ts` (every collection and index), `local-db.ts` (MongoDB on this computer), `files.ts` (images), `lib/client/recovery.ts` (copy in the browser) |
 | Own test emails | `lib/server/mail.ts`, domain check in `domain.ts`, link check in `links.ts` |
 | Templates | `lib/email/templates/a.ts` to `e.ts`, catalog in `meta.ts` |
 | Server | `lib/server/email.ts`, `connections.ts`, `campaigns.ts`, `send/`, `ai/`, `mcp/email.ts`, `mcp-client.ts`, `oauth.ts`, `secrets.ts`, `net.ts` |
-| Tables | The second half of `db/schema.sql`, later changes in `db/migrations` |
+| Collections | `lib/server/tables.ts` |
 
 ## The document
 
@@ -45,7 +45,7 @@ A saved block is added as a linked copy by default. The section then carries `li
 
 A save is a database transaction that writes the email and its version, and it counts only when `rev` matches. The editor says Saved after the server has confirmed that. Until then a copy of the work is in IndexedDB. When a save fails, a banner stays until it works, with Try again and Save as new email. When the page is opened again and the copy is newer than the server, the person chooses between the two.
 
-On a host without `DATABASE_URL` every route that would write answers 503 with the code `storage`. Nothing falls back to the disk of the server, which hosts empty at any time.
+On a host without `MONGODB_URI` every route that would write answers 503 with the code `storage`. Nothing falls back to the disk of the server, which hosts empty at any time.
 
 ## The editor
 
@@ -158,7 +158,7 @@ Only a signed in browser session can reach these routes. API keys, MCP clients a
 | --- | --- | --- |
 | `CREDENTIALS_KEY` | In production | Seals connection keys. Without it connections are off. Keep it safe: if it changes, everyone has to connect again |
 | `APP_URL` | In production | Image addresses in sent emails, OAuth and share links |
-| `DATABASE_URL` | On every host | PostgreSQL. Use two different databases for Preview and Production |
+| `MONGODB_URI` | On every host | MongoDB Atlas, with the name of the database in the address. Use two different databases for Preview and Production |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | One of the two is recommended | Uploaded images in any S3 compatible storage |
 | `BLOB_READ_WRITE_TOKEN` | | Uploaded images in Vercel Blob |
 | `ASSET_BASE_URL` | Optional | Public address of the built in images, when a CDN serves them. Default is `APP_URL` |
@@ -181,25 +181,27 @@ The Framer export writes one section as a code component with property controls.
 
 ## Backup
 
-`pg_dump` holds everything except images in S3 or Blob. Turn on versioning for the bucket.
+`mongodump` holds everything except images in S3 or Blob. Turn on versioning for the bucket. The free Atlas plan makes no backups by itself. Both commands are part of the MongoDB Database Tools.
 
 ```bash
-pg_dump --no-owner --no-privileges "$DATABASE_URL" > gr8r.sql
+mongodump --uri="$MONGODB_URI" --gzip --archive=gr8r.gz
 ```
 
+This restores it under another name, so nothing is overwritten. The user in the address needs access to both databases.
+
 ```bash
-psql -v ON_ERROR_STOP=1 "$EMPTY_DATABASE_URL" < gr8r.sql
+mongorestore --uri="$MONGODB_URI" --gzip --archive=gr8r.gz --nsFrom='gr8r_elements.*' --nsTo='gr8r_restored.*'
 ```
 
 A test restores such a dump and reads every kind of record back.
 
 ## Migrations
 
-Files in `db/migrations` run in order, once, each in a transaction, under a lock. A file that ran is never edited, because its hash is checked. Add a new number instead.
+`lib/server/tables.ts` is the shape of the data. When an index is added there, the next start builds it once. A new field is written with every new record, so code that reads it has to accept that older records lack it. The PostgreSQL tables from before 30 December 2026 are kept in `docs/archive/postgres`. No hosted site ever ran on them.
 
 ## Tests
 
-`tests/email.test.ts` covers documents, templates, rendering, tags, dark mode, exports and security helpers. `tests/e2e/email-api.e2e.ts` runs the API, all providers, all platforms, both MCP directions and OAuth against `tests/fakes.ts`. `tests/email-export.test.ts` checks every template in every format. `tests/e2e/email-ui.e2e.ts`, `email-editor.e2e.ts`, `nine-pages.e2e.ts`, `responsive.e2e.ts` and `qa-report.e2e.ts` drive the pages, the editor and the campaign flow in Chromium and scan them with axe. `persistence.e2e.ts` needs PostgreSQL on the computer and is skipped without it. `npm run test:persistence` takes about 12 minutes: two servers, ten minutes of work, then a new build that has to find everything.
+`tests/email.test.ts` covers documents, templates, rendering, tags, dark mode, exports and security helpers. `tests/e2e/email-api.e2e.ts` runs the API, all providers, all platforms, both MCP directions and OAuth against `tests/fakes.ts`. `tests/email-export.test.ts` checks every template in every format. `tests/e2e/email-ui.e2e.ts`, `email-editor.e2e.ts`, `nine-pages.e2e.ts`, `responsive.e2e.ts` and `qa-report.e2e.ts` drive the pages, the editor and the campaign flow in Chromium and scan them with axe. `persistence.e2e.ts` runs on a real MongoDB in the version of Atlas, which it downloads once. Its backup test needs the MongoDB Database Tools and is skipped without them. `npm run test:persistence` takes about 12 minutes: two servers, ten minutes of work, then a new build that has to find everything.
 
 ## Company marks
 

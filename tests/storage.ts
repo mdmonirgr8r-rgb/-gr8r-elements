@@ -1,18 +1,12 @@
-/** A throwaway PostgreSQL server, the real one, for tests about storage. */
-import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
-import { createServer } from 'node:net';
+/** A throwaway MongoDB, the real server in the version Atlas runs, for tests about storage. */
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const base = '/usr/lib/postgresql', bin = () => { const v = existsSync(base) ? readdirSync(base).sort((a, b) => +b - +a)[0] : ''; return v ? join(base, v, 'bin') : ''; };
-export const hasPg = () => !!bin();
-const port = () => new Promise<number>((ok) => { const s = createServer(); s.listen(0, () => { const p = (s.address() as { port: number }).port; s.close(() => ok(p)); }); });
-export async function postgres() {
-  const dir = mkdtempSync(join(tmpdir(), 'gr8r-pg-')), p = await port(), root = process.getuid?.() === 0; if (root) execFileSync('chown', ['postgres', dir]); else chmodSync(dir, 0o700);
-  const run = (cmd: string, args: string[]) => { const f = join(bin(), cmd); return root ? execFileSync('su', ['postgres', '-s', '/bin/sh', '-c', [f, ...args].map((x) => `'${x}'`).join(' ')], { cwd: '/', stdio: 'pipe' }) : execFileSync(f, args, { stdio: 'pipe' }); };
-  run('initdb', ['-D', join(dir, 'data'), '-U', 'postgres', '-A', 'trust', '--no-sync']); run('pg_ctl', ['-D', join(dir, 'data'), '-w', '-l', join(dir, 'log'), '-o', `-p ${p} -k ${dir} -c listen_addresses=127.0.0.1`, 'start']);
-  const url = (db: string) => `postgres://postgres@127.0.0.1:${p}/${db}`, sql = async (db: string, text: string, params: unknown[] = []) => { const { Client } = (await import('pg')).default, c = new Client({ connectionString: url(db) }); await c.connect(); try { return (await c.query(text, params)).rows; } finally { await c.end(); } };
-  return { url, sql, create: async (db: string) => { await sql('postgres', `create database ${db}`); return url(db); }, stopDb: () => run('pg_ctl', ['-D', join(dir, 'data'), '-m', 'immediate', 'stop']), startDb: () => run('pg_ctl', ['-D', join(dir, 'data'), '-w', '-l', join(dir, 'log'), '-o', `-p ${p} -k ${dir} -c listen_addresses=127.0.0.1`, 'start']), stop: () => { try { run('pg_ctl', ['-D', join(dir, 'data'), '-m', 'immediate', 'stop']); } catch { /* already down */ } rmSync(dir, { recursive: true, force: true }); } };
+import { MongoClient } from 'mongodb';
+import { localMongo } from '@/lib/server/local-db';
+export async function mongo() {
+  const dir = mkdtempSync(join(tmpdir(), 'gr8r-db-')), s = await localMongo(dir), client = await new MongoClient(s.uri).connect(), url = (name: string) => s.uri.replace('/gr8r?', `/${name}?`);
+  return { url, db: (name: string) => client.db(name), stop: async () => { await client.close(); await s.stop(); rmSync(dir, { recursive: true, force: true }); } };
 }
 /** An object storage with the S3 protocol. It checks every signature itself, from the published rules and not from our code. */
 export async function objects() {

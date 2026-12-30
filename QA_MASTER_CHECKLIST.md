@@ -3,12 +3,12 @@
 `[x]` means that a test for it ran and passed on the final build. `[ ]` means open, with the reason.
 
 ## 1. Data
-- [x] PostgreSQL, transactional saves, migrations, ownership
+- [x] MongoDB, transactional saves, indexes at the first start, ownership
 - [x] Uploaded images in S3 compatible storage
 - [x] Separate databases for Preview and Production are enforced
 - [x] Recovery copy in the browser, lasting error banner, Try again, Save as new email, Restore
 - [x] Ten minute and redeployment test
-- [x] Backup and restore with `pg_dump`
+- [x] Backup and restore with `mongodump`
 - [ ] The same on the hosted site. It needs a database first
 
 ## 2. Report issues

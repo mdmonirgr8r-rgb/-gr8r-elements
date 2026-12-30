@@ -1,48 +1,70 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { after, before, test } from 'node:test';
 import { blankDoc } from '@/lib/email/schema';
-import { hasPg, objects, postgres } from '../pg';
-import { client, newUser, playwright, root, serve } from './helpers';
-import { form, KEY, makeAll, ok, png, readAll } from './persistence-kit';
+import { LIMITS } from '@/lib/plans';
+import { mongo, objects } from '../storage';
+import { client, newUser, playwright, serve, stripeEvent } from './helpers';
+import { form, KEY, makeAll, ok, readAll } from './persistence-kit';
 type P = any; // eslint-disable-line @typescript-eslint/no-explicit-any
-const skip = hasPg() ? false : 'PostgreSQL is not installed here'; let pg: Awaited<ReturnType<typeof postgres>>, s3: Awaited<ReturnType<typeof objects>>;
-before(async () => { if (skip) return; pg = await postgres(); s3 = await objects(); }); after(async () => { pg?.stop(); await s3?.stop(); });
-test('everything survives: two instances see the same data at once, and a new deployment finds it all', { skip }, async () => {
-  const env = { DATABASE_URL: await pg.create('live'), CREDENTIALS_KEY: KEY, ...s3.env }, [a, b] = await Promise.all([serve(env), serve(env)]); let m: Awaited<ReturnType<typeof makeAll>>; try { m = await makeAll(a.base); await readAll(b.base, m); assert.equal(s3.files.size, 1); assert.equal((await pg.sql('live', 'select bytes, store from email_assets'))[0].bytes, null); const h = await (await fetch(`${b.base}/api/health`)).json(); assert.deepEqual([h.ok, h.storage, h.files], [true, 'postgres', 's3']); } finally { await a.stop(); await b.stop(); }
+let db: Awaited<ReturnType<typeof mongo>>, s3: Awaited<ReturnType<typeof objects>>;
+before(async () => { db = await mongo(); s3 = await objects(); }); after(async () => { await db?.stop(); await s3?.stop(); });
+test('everything survives: two instances see the same data at once, and a new deployment finds it all', async () => {
+  const env = { MONGODB_URI: db.url('live'), CREDENTIALS_KEY: KEY, ...s3.env }, [a, b] = await Promise.all([serve(env), serve(env)]); let m: Awaited<ReturnType<typeof makeAll>>; try { m = await makeAll(a.base); await readAll(b.base, m); assert.equal(s3.files.size, 1); assert.equal((await db.db('live').collection('email_assets').findOne())!.bytes, null); const h = await (await fetch(`${b.base}/api/health`)).json(); assert.deepEqual([h.ok, h.storage, h.files], [true, 'mongodb', 's3']); } finally { await a.stop(); await b.stop(); }
   const c = await serve(env); try { await readAll(c.base, m); } finally { await c.stop(); }
 });
-test('many saves at once: every accepted one counts, the others are refused, none is mixed', { skip }, async () => {
-  const env = { DATABASE_URL: await pg.create('race'), CREDENTIALS_KEY: KEY }, [a, b] = await Promise.all([serve(env), serve(env)]); try {
+test('many saves at once: every accepted one counts, the others are refused, none is mixed', async () => {
+  const env = { MONGODB_URI: db.url('race'), CREDENTIALS_KEY: KEY }, [a, b] = await Promise.all([serve(env), serve(env)]); try {
     const u = await newUser(a.base), h = { Cookie: u.cookie() }, d = ok(await u.c('email/designs', 'POST', { template: 'weekly-digest' })).design, r = await Promise.all(Array.from({ length: 12 }, (_, i) => client(i % 2 ? a.base : b.base)(`email/designs/${d.id}`, 'PATCH', { doc: { ...d.doc, subject: `S${i}` }, rev: 1, label: `L${i}` }, h))), won = r.map((x, i) => (x.status === 200 ? i : -1)).filter((i) => i >= 0);
     assert.equal(won.length, 1); assert.ok(r.filter((x) => x.status !== 200).every((x) => x.status === 409)); const now = ok(await u.c(`email/designs/${d.id}`)).design; assert.equal(now.doc.subject, `S${won[0]}`); assert.equal(now.rev, 2); assert.deepEqual(ok(await u.c(`email/designs/${d.id}/versions`)).versions.map((v: { label: string }) => v.label), [`L${won[0]}`]);
   } finally { await a.stop(); await b.stop(); }
 });
-test('a save that the database cannot take is an error, and nothing half written stays', { skip }, async () => {
-  const s = await serve({ DATABASE_URL: await pg.create('fault'), CREDENTIALS_KEY: KEY, ...s3.env }); try {
-    const u = await newUser(s.base), d = ok(await u.c('email/designs', 'POST', { template: 'weekly-digest' })).design; await pg.sql('fault', 'alter table email_versions add constraint no_label check (label <> $$boom$$)'); const bad = await u.c(`email/designs/${d.id}`, 'PATCH', { doc: { ...d.doc, subject: 'Half' }, rev: 1, label: 'boom' }); assert.equal(bad.status, 500); const now = ok(await u.c(`email/designs/${d.id}`)).design; assert.equal(now.rev, 1); assert.equal(now.doc.subject, d.doc.subject);
+test('a save that the database cannot take is an error, and nothing half written stays', async () => {
+  const s = await serve({ MONGODB_URI: db.url('fault'), CREDENTIALS_KEY: KEY, ...s3.env }); try {
+    const u = await newUser(s.base), d = ok(await u.c('email/designs', 'POST', { template: 'weekly-digest' })).design; await db.db('fault').command({ collMod: 'email_versions', validator: { label: { $ne: 'boom' } } }); const bad = await u.c(`email/designs/${d.id}`, 'PATCH', { doc: { ...d.doc, subject: 'Half' }, rev: 1, label: 'boom' }); assert.equal(bad.status, 500); const now = ok(await u.c(`email/designs/${d.id}`)).design; assert.equal(now.rev, 1); assert.equal(now.doc.subject, d.doc.subject);
     s3.state.down = true; const n = s3.files.size, up = await u.c('email/assets', 'POST', form('b.png')); s3.state.down = false; assert.equal(up.status, 502); assert.equal(up.data.code, 'storage'); assert.equal(ok(await u.c('email/assets')).assets.length, 0); assert.equal(s3.files.size, n);
     const a = ok(await u.c('email/assets', 'POST', form('c.png'))).asset; ok(await u.c(`email/designs/${d.id}`, 'PATCH', { doc: { ...d.doc, sections: [{ ...d.doc.sections[0], img: a.src }] }, rev: 1 })); const used = await u.c('email/assets', 'DELETE', { id: a.id }); assert.equal(used.status, 409); assert.equal(used.data.code, 'used'); ok(await u.c('email/assets', 'DELETE', { id: a.id, force: true })); assert.equal(s3.files.size, n);
   } finally { await s.stop(); }
 });
-test('trash, collections and linked blocks keep their promises', { skip }, async () => {
-  const s = await serve({ DATABASE_URL: await pg.create('parts'), CREDENTIALS_KEY: KEY }); try {
+test('trash, collections and linked blocks keep their promises', async () => {
+  const s = await serve({ MONGODB_URI: db.url('parts'), CREDENTIALS_KEY: KEY }); try {
     const u = await newUser(s.base), o = await newUser(s.base), d = ok(await u.c('email/designs', 'POST', { template: 'weekly-digest' })).design, list = async (q = '') => ok(await u.c(`email/designs${q}`)).designs.map((x: { id: string }) => x.id); ok(await u.c(`email/designs/${d.id}`, 'DELETE')); assert.deepEqual(await list(), []); assert.deepEqual(await list('?trash'), [d.id]); assert.equal((await u.c(`email/designs/${d.id}`)).status, 404); assert.equal((await o.c(`email/designs/${d.id}/restore`, 'POST', {})).status, 404); ok(await u.c(`email/designs/${d.id}/restore`, 'POST', {})); assert.deepEqual(await list(), [d.id]);
     const c = ok(await u.c('email/collections', 'POST', { name: 'One', designs: [d.id] })).collection; assert.equal((await o.c('email/collections', 'PATCH', { id: c.id, name: 'Stolen' })).status, 404); ok(await u.c('email/collections', 'PATCH', { id: c.id, name: 'Two' })); assert.equal(ok(await u.c(`email/designs/${d.id}`)).design.collection, 'Two'); ok(await u.c('email/collections', 'DELETE', { id: c.id })); assert.equal(ok(await u.c(`email/designs/${d.id}`)).design.collection, '');
     const foot = d.doc.sections.at(-1), block = ok(await u.c('email/blocks', 'POST', { name: 'Foot', sections: [foot] })).block, link = { ...foot, id: 'lnk', cols: foot.cols.map((x: P, i: number) => ({ ...x, id: `lc${i}`, blocks: x.blocks.map((b: P, k: number) => ({ ...b, id: `lb${i}${k}` })) })), link: { id: block.id, rev: 1, at: 0 } }, one = ok(await u.c('email/designs', 'POST', { doc: { ...blankDoc(), sections: [link] } })).design, two = ok(await u.c('email/designs', 'POST', { doc: { ...blankDoc(), sections: [link] } })).design;
     assert.equal(ok(await u.c(`email/blocks?used=${block.id}`)).uses.length, 2); const r = ok(await u.c('email/blocks', 'PATCH', { id: block.id, sections: [{ ...foot, bg: '#0a0b0c' }] })); assert.equal(r.changed, 2); for (const x of [one, two]) { const n = ok(await u.c(`email/designs/${x.id}`)).design; assert.equal(n.doc.sections[0].bg, '#0a0b0c'); assert.equal(n.doc.sections[0].link.rev, 2); assert.equal(n.rev, 2); assert.equal(ok(await u.c(`email/designs/${x.id}/versions`)).versions[0].label, 'Before a linked block changed'); } assert.equal((await o.c('email/blocks', 'PATCH', { id: block.id, name: 'x' })).status, 404); ok(await u.c('email/blocks', 'DELETE', { id: block.id })); assert.equal(ok(await u.c(`email/designs/${one.id}`)).design.doc.sections[0].link, undefined);
   } finally { await s.stop(); }
 });
-test('migration: a database from before this release keeps all its rows', { skip }, async () => {
-  const url = await pg.create('old'), sql = execFileSync('git', ['show', '08e79b7:db/schema.sql'], { cwd: root, encoding: 'utf8' }); await pg.sql('old', sql); const [u] = await pg.sql('old', `insert into users (email,name,pass) values ('old@example.com','Old','x:y') returning id`), doc = JSON.stringify(blankDoc()); await pg.sql('old', `insert into email_designs (user_id,name,collection,doc) values ($1,'Old mail','Spring',$2)`, [u.id, doc]); await pg.sql('old', `insert into email_assets (user_id,name,mime,w,h,size,bytes) values ($1,'p','image/png',1,1,1,$2)`, [u.id, png]);
-  const s = await serve({ DATABASE_URL: url, CREDENTIALS_KEY: KEY }); try { const n = async (q: string) => (await pg.sql('old', q)); assert.equal((await n('select name from email_designs where deleted_at is null'))[0].name, 'Old mail'); assert.equal((await n('select name from email_collections'))[0].name, 'Spring'); const [a] = await n('select id, store from email_assets'); assert.equal(a.store, 'db'); assert.deepEqual(Buffer.from(await (await fetch(`${s.base}/api/email/assets/${a.id}`)).arrayBuffer()), png); assert.equal((await n('select count(*)::int as n from schema_migrations'))[0].n, 1); } finally { await s.stop(); }
+test('an account that is deleted takes everything along, and leaves other people alone', async () => {
+  const s = await serve({ MONGODB_URI: db.url('gone'), CREDENTIALS_KEY: KEY }); try {
+    const m = await makeAll(s.base), other = await makeAll(s.base), c = client(s.base), d = db.db('gone'), me = (await c('auth/me', 'GET', undefined, { Cookie: m.cookie })).data.user.id as string; ok(await c('email/ai/chat', 'POST', { design: m.ids.email, messages: [{ role: 'user', text: 'Hi' }] }, { Cookie: m.cookie })); ok(await c('favorites', 'POST', { add: [{ kind: 'icon', id: 'folder' }] }, { Cookie: m.cookie })); ok(await c('events', 'POST', { type: 'copy', items: [{ kind: 'icon', id: 'folder' }] }, { Cookie: m.cookie }));
+    await d.collection('users').updateOne({ email: { $exists: true }, _id: me as never }, { $set: { plan: 'free' } }); ok(await c('auth/delete', 'POST', { password: 'correct horse' }, { Cookie: m.cookie }));
+    for (const { name } of await d.listCollections().toArray()) { const l = await d.collection(name).find().toArray(); assert.ok(!JSON.stringify(l).includes(me), `${name} still knows the person`); assert.ok(!l.some((r) => r.design_id === m.ids.email), `${name} still has parts of a deleted email`); } assert.equal(await d.collection('events').countDocuments({ item_id: 'folder' }), 1);
+    await readAll(s.base, other);
+  } finally { await s.stop(); }
 });
-test('no database on a hosted server: it refuses to save instead of losing work later, and preview and production stay apart', { skip }, async () => {
+test('values that could be read as commands stay text, and an empty value never matches everybody', async () => {
+  const s = await serve({ MONGODB_URI: db.url('odd'), CREDENTIALS_KEY: KEY }); try {
+    const u = await newUser(s.base), o = await newUser(s.base), data = { $ref: 'users', $id: 1, 'a.b': { $gt: '' }, list: [null, 1.5, 'ü'] }; ok(await u.c('presets', 'POST', { name: 'Odd', data })); assert.deepEqual(ok(await u.c('state')).presets[0].data, data);
+    assert.equal((await client(s.base)('auth/login', 'POST', { email: { $gt: '' }, password: { $gt: '' } })).status, 400); assert.equal((await fetch(`${s.base}/share/undefined`)).status, 404); assert.equal((await fetch(`${s.base}/e/null`)).status, 404);
+    await stripeEvent(s.base, 'checkout.session.completed', { client_reference_id: u.id, customer: 'cus_1', payment_status: 'paid' }); await stripeEvent(s.base, 'customer.subscription.updated', { status: 'active' }); assert.equal(ok(await o.c('auth/me')).user.plan, 'free'); assert.equal(ok(await u.c('auth/me')).user.plan, 'pro');
+  } finally { await s.stop(); }
+});
+test('limits hold when everything is asked at once', async () => {
+  const s = await serve({ MONGODB_URI: db.url('limits'), CREDENTIALS_KEY: KEY }); try { const u = await newUser(s.base), r = await Promise.all(Array.from({ length: 12 }, (_, i) => u.c('collections', 'POST', { name: `C${i}` }))), made = r.filter((x) => x.status === 201).length; assert.ok(r.every((x) => x.status === 201 || x.status === 402), r.map((x) => x.status).join()); assert.equal(ok(await u.c('state')).collections.length, made); assert.equal(made, LIMITS.free.collections); } finally { await s.stop(); }
+});
+test('on this computer: without any setting the work is kept in a folder and is there after a restart', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gr8r-local-')), env = { GR8R_DATA: dir }; try { const a = await serve(env); let cookie = ''; try { const u = await newUser(a.base); cookie = u.cookie(); ok(await u.c('favorites', 'POST', { add: [{ kind: 'icon', id: 'folder' }] })); assert.equal((await (await fetch(`${a.base}/api/health`)).json()).storage, 'local'); } finally { await a.stop(); } const b = await serve(env); try { assert.deepEqual(ok(await client(b.base)('state', 'GET', undefined, { Cookie: cookie })).favorites, [{ kind: 'icon', id: 'folder' }]); } finally { await b.stop(); } } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 }); }
+});
+test('no database on a hosted server: it refuses to save instead of losing work later, and preview and production stay apart', async () => {
   const s = await serve({ VERCEL: '1', VERCEL_ENV: 'preview' }); try { const c = client(s.base), r = await c('auth/register', 'POST', { email: 'x@example.com', password: 'correct horse', name: 'X' }); assert.equal(r.status, 503); assert.equal(r.data.code, 'storage'); assert.equal((await fetch(`${s.base}/api/health`)).status, 503); assert.equal((await c('state')).data.storage, false); assert.equal((await fetch(`${s.base}/marketing/templates`)).status, 200); assert.match(s.log(), /STARTED WITHOUT STORAGE/); } finally { await s.stop(); }
-  const url = await pg.create('stage'), a = await serve({ DATABASE_URL: url, VERCEL: '1', VERCEL_ENV: 'preview', CREDENTIALS_KEY: KEY }); await newUser(a.base).then((u) => assert.equal(u.r.status, 201)); await a.stop(); const b = await serve({ DATABASE_URL: url, VERCEL: '1', VERCEL_ENV: 'production', CREDENTIALS_KEY: KEY }, '/api/state').catch((e) => e as Error); if (b instanceof Error) assert.fail(b.message); try { const r = await client(b.base)('auth/register', 'POST', { email: 'p@example.com', password: 'correct horse', name: 'P' }); assert.equal(r.status, 503); assert.match(r.data.error, /belongs to the preview site/); } finally { await b.stop(); }
+  const url = db.url('stage'), a = await serve({ MONGODB_URI: url, VERCEL: '1', VERCEL_ENV: 'preview', CREDENTIALS_KEY: KEY }); await newUser(a.base).then((u) => assert.equal(u.r.status, 201)); await a.stop(); const b = await serve({ MONGODB_URI: url, VERCEL: '1', VERCEL_ENV: 'production', CREDENTIALS_KEY: KEY }, '/api/state').catch((e) => e as Error); if (b instanceof Error) assert.fail(b.message); try { const r = await client(b.base)('auth/register', 'POST', { email: 'p@example.com', password: 'correct horse', name: 'P' }); assert.equal(r.status, 503); assert.match(r.data.error, /belongs to the preview site/); } finally { await b.stop(); }
 });
-test('in the editor: a failed save keeps the work, says so once, and every way out works', { skip }, async () => {
-  const s = await serve({ DATABASE_URL: await pg.create('ui'), CREDENTIALS_KEY: KEY }), browser = await playwright().chromium.launch(); try {
+test('in the editor: a failed save keeps the work, says so once, and every way out works', async () => {
+  const s = await serve({ MONGODB_URI: db.url('ui'), CREDENTIALS_KEY: KEY }), browser = await playwright().chromium.launch(); try {
     const ctx = await browser.newContext({ viewport: { width: 1385, height: 900 } }), p = await ctx.newPage(), go = (u: string) => p.goto(s.base + u, { waitUntil: 'networkidle' }), api = async (path: string, method = 'GET', data?: unknown) => { const r = await ctx.request.fetch(`${s.base}/api/${path}`, { method, data, headers: { origin: s.base } }); return { status: r.status(), data: await r.json().catch(() => null) }; }; p.setDefaultTimeout(9000); p.on('dialog', (d: P) => d.accept()); await api('auth/register', 'POST', { email: 'ui@example.com', password: 'correct horse', name: 'Ui' });
     const status = (v: string) => p.locator(`[data-status="${v}"]`).waitFor(), subject = p.getByLabel('Subject', { exact: true }), count = async () => (await api('email/designs')).data.designs.length;
     /* 16: looking around makes no record, the first change does */
@@ -63,7 +85,7 @@ test('in the editor: a failed save keeps the work, says so once, and every way o
     await p.route('**/versions', (r: P) => r.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"That email does not exist.","code":"missing"}' })); await p.getByRole('button', { name: 'More actions', exact: true }).click(); await p.getByRole('button', { name: 'Version history' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Try again' }).waitFor(); await p.unroute('**/versions'); await p.getByRole('dialog').getByRole('button', { name: 'Try again' }).click(); await p.getByRole('dialog').getByRole('button', { name: 'Restore' }).first().waitFor();
   } finally { await browser.close(); await s.stop(); }
 });
-test('backup: a pg_dump restored into an empty database holds everything', { skip }, async () => {
-  const live = await pg.create('keep'), copy = await pg.create('back'), env = { CREDENTIALS_KEY: KEY, ...s3.env }, a = await serve({ ...env, DATABASE_URL: live }); let m: Awaited<ReturnType<typeof makeAll>>; try { m = await makeAll(a.base); } finally { await a.stop(); }
-  const dump = execFileSync('pg_dump', ['--no-owner', '--no-privileges', live], { maxBuffer: 1 << 28 }); execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-q', copy], { input: dump, stdio: ['pipe', 'ignore', 'pipe'] }); const b = await serve({ ...env, DATABASE_URL: copy }); try { await readAll(b.base, m); } finally { await b.stop(); }
+test('backup: a mongodump restored into an empty database holds everything', { skip: spawnSync('mongodump', ['--version']).status === 0 ? false : 'The MongoDB Database Tools are not installed here' }, async () => {
+  const env = { CREDENTIALS_KEY: KEY, ...s3.env }, a = await serve({ ...env, MONGODB_URI: db.url('keep') }), file = join(mkdtempSync(join(tmpdir(), 'gr8r-dump-')), 'gr8r.gz'); let m: Awaited<ReturnType<typeof makeAll>>; try { m = await makeAll(a.base); } finally { await a.stop(); }
+  const run = promisify(execFile); /* not the waiting kind: this process also reads the log of the database, which stops when nobody does */ await run('mongodump', [`--uri=${db.url('keep')}`, '--gzip', `--archive=${file}`]); await run('mongorestore', [`--uri=${db.url('')}`, '--gzip', `--archive=${file}`, '--nsFrom=keep.*', '--nsTo=back.*']); const b = await serve({ ...env, MONGODB_URI: db.url('back') }); try { await readAll(b.base, m); } finally { await b.stop(); }
 });

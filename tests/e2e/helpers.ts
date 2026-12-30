@@ -10,7 +10,7 @@ export const root = resolve(import.meta.dirname, '../..'), SECRET = 'whsec_local
 const port = () => new Promise<number>((ok) => { const s = createServer(); s.listen(0, () => { const p = (s.address() as { port: number }).port; s.close(() => ok(p)); }); });
 export async function serve(extra: Record<string, string> = {}, alive = '/api/health', dir = root) {
   const p = await port(), data = mkdtempSync(join(tmpdir(), 'gr8r-')), base = `http://localhost:${p}`;
-  const child = spawn(process.execPath, [join(dir, 'node_modules/next/dist/bin/next'), 'start', '-p', String(p)], { cwd: dir, env: { ...process.env, GR8R_QA: '1', GR8R_DATA: data, DATABASE_URL: '', VERCEL: '', VERCEL_ENV: '', APP_URL: base, STRIPE_WEBHOOK_SECRET: SECRET, STRIPE_SECRET_KEY: '', STRIPE_PRICE_ID: '', ...extra }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, [join(dir, 'node_modules/next/dist/bin/next'), 'start', '-p', String(p)], { cwd: dir, env: { ...process.env, GR8R_QA: '1', GR8R_DATA: data, MONGODB_URI: '', VERCEL: '', VERCEL_ENV: '', APP_URL: base, STRIPE_WEBHOOK_SECRET: SECRET, STRIPE_SECRET_KEY: '', STRIPE_PRICE_ID: '', ...extra }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; child.stdout.on('data', (d) => { log += d; }); child.stderr.on('data', (d) => { log += d; });
   for (let i = 0; ; i++) { if (i > 150 || child.exitCode !== null) throw new Error(`Server did not start.\n${log}`); try { if ((await fetch(`${base}${alive}`)).status < 600) break; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 200)); }
   return { base, log: () => log, stop: async () => { child.kill(); await new Promise((r) => child.once('exit', r)); rmSync(data, { recursive: true, force: true }); } };

@@ -11,7 +11,7 @@ import { TEMPLATE_META } from '@/lib/email/templates/meta';
 import { fakes } from '../fakes';
 import { newUser, sendable, serve, stripeEvent } from './helpers';
 let f: Awaited<ReturnType<typeof fakes>>, s: Awaited<ReturnType<typeof serve>>; const J = 'application/json';
-before(async () => { f = await fakes(); s = await serve({ ...f.env, ...(process.env.E2E_DATABASE_URL ? { DATABASE_URL: process.env.E2E_DATABASE_URL, CREDENTIALS_KEY: Buffer.alloc(32, 9).toString('base64') } : {}) }); }); after(async () => { await s?.stop(); await f?.stop(); });
+before(async () => { f = await fakes(); s = await serve({ ...f.env, ...(process.env.E2E_MONGODB_URI ? { MONGODB_URI: process.env.E2E_MONGODB_URI, CREDENTIALS_KEY: Buffer.alloc(32, 9).toString('base64') } : {}) }); }); after(async () => { await s?.stop(); await f?.stop(); });
 type U = Awaited<ReturnType<typeof newUser>>; const pro = async () => { const u = await newUser(s.base); await stripeEvent(s.base, 'checkout.session.completed', { client_reference_id: u.id, customer: `cus_${u.id}`, payment_status: 'paid' }); return u; };
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const conn = async (u: U, b: object) => { const r = await u.c('email/connections', 'POST', b); assert.equal(r.status, 201, JSON.stringify(r.data)); return r.data.connection; };

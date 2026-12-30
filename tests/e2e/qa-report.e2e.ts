@@ -1,4 +1,4 @@
-/** The 28 issues of the QA report, by number. Issues 1, 2, 3, 16 and 21 are in persistence.e2e.ts, on a real PostgreSQL. Issue 9 is in responsive.e2e.ts. */
+/** The 28 issues of the QA report, by number. Issues 1, 2, 3, 16 and 21 are in persistence.e2e.ts, on a real MongoDB. Issue 9 is in responsive.e2e.ts. */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, test } from 'node:test';

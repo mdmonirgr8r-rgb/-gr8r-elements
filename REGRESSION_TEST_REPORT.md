@@ -7,7 +7,7 @@ Everything here ran on the final production build, on one computer. Nothing is l
 | Suite | What it covers | Passed | Failed |
 | --- | --- | --- | --- |
 | Unit | Document, templates, rendering, tags, dark mode, sanitizer, exports, domain check, AI numbers, icons | 60 | 0 |
-| `persistence` | Real PostgreSQL, two instances, faults, migration, recovery, backup | 8 | 0 |
+| `persistence` | Real MongoDB 8.0.40, two instances, faults, deleted accounts, limits, restart, recovery, backup (30 December 2026) | 11 | 0 |
 | `qa-report` | The report issues, by number | 22 | 0 |
 | `responsive` | Every page at four widths | 5 | 0 |
 | `nine-pages` | What a person does on each page, all 50 templates in the editor, ownership | 17 | 0 |

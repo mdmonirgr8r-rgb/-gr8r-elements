@@ -6,7 +6,8 @@
 
 | Step | Who | Where |
 | --- | --- | --- |
-| Create a PostgreSQL database and set its address as `DATABASE_URL` for **Preview** only | Owner | Vercel, Storage, Neon |
+| Two database users in the Atlas project Gr8r Elements, one for each database, and network access for Vercel | Owner confirms | MongoDB Atlas |
+| The address with the database `gr8r_elements_preview` as `MONGODB_URI` for **Preview** only | | Vercel |
 | `CREDENTIALS_KEY` for Preview | Done | |
 | Open `/api/health`. It has to report the database as ready | Owner | |
 
@@ -17,7 +18,7 @@ Without a database the new version refuses to create accounts and to save. The o
 | Step | Why it blocks |
 | --- | --- |
 | Approve the 321 interface sounds | The owner releases first and listens afterwards. `npm run release:check` warns, and stops the build once a sound is rejected. 0 of 321 are approved |
-| A second database for **Production** | The app refuses a database that belongs to Preview |
+| `MONGODB_URI` with the database `gr8r_elements` for **Production** | Accounts and saving are off without it. The app refuses a database that belongs to Preview |
 | A new `CREDENTIALS_KEY` for Production, kept safe | Without it the build stops. If it is lost, everyone has to connect their platforms again |
 | Storage for images: S3 or Vercel Blob | Recommended. Images in a database make it large and slow to back up |
 | `APP_URL` with the final address | Images in sent emails point to it |
@@ -36,7 +37,7 @@ Every variable is described in `.env.example` and in `docs/email-studio.md`, Set
 
 ## Migrations
 
-`db/migrations/0001_durable_email_studio.sql` adds columns and tables and deletes nothing. It runs by itself at the first start. Make a backup first when a database already has data. The commands are in `docs/email-studio.md`, Backup.
+The app creates missing collections and indexes by itself at the first start and deletes nothing. The commands for a backup are in `docs/email-studio.md`, Backup. The free Atlas plan makes none by itself.
 
 ## Security
 
