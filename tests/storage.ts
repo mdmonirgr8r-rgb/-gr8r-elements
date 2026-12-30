@@ -6,7 +6,7 @@ import { MongoClient } from 'mongodb';
 import { localMongo } from '@/lib/server/local-db';
 export async function mongo() {
   const dir = mkdtempSync(join(tmpdir(), 'gr8r-db-')), s = await localMongo(dir), client = await new MongoClient(s.uri).connect(), url = (name: string) => s.uri.replace('/gr8r?', `/${name}?`);
-  return { url, db: (name: string) => client.db(name), stop: async () => { await client.close(); await s.stop(); rmSync(dir, { recursive: true, force: true }); } };
+  return { url, db: (name: string) => client.db(name), stop: async () => { await client.close(); await s.stop(); rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 }); } };
 }
 /** An object storage with the S3 protocol. It checks every signature itself, from the published rules and not from our code. */
 export async function objects() {

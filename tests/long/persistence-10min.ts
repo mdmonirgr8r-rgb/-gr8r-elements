@@ -13,6 +13,6 @@ const db = await mongo(), s3 = await objects(), env = { MONGODB_URI: db.url('ten
 try {
   dirs.push(deploy('one')); say('deployment 1 is built'); let a = await serve(env, '/api/health', dirs[0]), b = await serve(env, '/api/health', dirs[0]); const m = await makeAll(a.base); await readAll(b.base, m); say('created one of everything on instance A, read it on instance B');
   for (let i = 1; i <= MIN; i++) { await new Promise((r) => setTimeout(r, 60e3)); await readAll(i % 2 ? a.base : b.base, m); say(`minute ${i}: everything is there`); }
-  await a.stop(); await b.stop(); rmSync(dirs[0], { recursive: true, force: true }); say('both instances are gone, with their disks'); dirs.push(deploy('two')); say('deployment 2 is built from scratch'); a = await serve(env, '/api/health', dirs[1]); await readAll(a.base, m); await a.stop(); say(`PASS: emails, templates, images, campaigns, brand kits, saved blocks, comments, versions and collections survived ${MIN} minutes and a new deployment`);
-} finally { await db.stop(); await s3.stop(); dirs.forEach((d) => rmSync(d, { recursive: true, force: true })); }
+  await a.stop(); await b.stop(); rmSync(dirs[0], { recursive: true, force: true, maxRetries: 20, retryDelay: 200 }); say('both instances are gone, with their disks'); dirs.push(deploy('two')); say('deployment 2 is built from scratch'); a = await serve(env, '/api/health', dirs[1]); await readAll(a.base, m); await a.stop(); say(`PASS: emails, templates, images, campaigns, brand kits, saved blocks, comments, versions and collections survived ${MIN} minutes and a new deployment`);
+} finally { await db.stop(); await s3.stop(); dirs.forEach((d) => rmSync(d, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 })); }
 process.exit(0);

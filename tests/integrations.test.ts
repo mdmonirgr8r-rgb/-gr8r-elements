@@ -12,7 +12,7 @@ import { SNIPPETS, toReact } from '../lib/content/components';
 import { SNIPS } from '../lib/content/snippets';
 import { label, replaceWith } from '../plugins/figma/src/nodes';
 const root = resolve(import.meta.dirname, '..'), run = (s: string) => execFileSync(process.execPath, [join(root, 'node_modules/tsx/dist/cli.mjs'), `scripts/${s}.ts`], { cwd: root }), pkg = (f: string) => import(pathToFileURL(join(root, 'packages/icons/dist', f)).href);
-let tmp = ''; before(() => { for (const s of ['build-icons', 'build-framer', 'build-figma']) run(s); tmp = mkdtempSync(join(root, '.tmp-test-')); }); after(() => rmSync(tmp, { recursive: true, force: true }));
+let tmp = ''; before(() => { for (const s of ['build-icons', 'build-framer', 'build-figma']) run(s); tmp = mkdtempSync(join(root, '.tmp-test-')); }); after(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 }));
 test('@gr8rstudio/icons: every icon renders on the server', async () => { const m = await pkg('index.js'), icons = Object.entries(m).filter(([k]) => !['createIcon', 'STYLES', 'MOTIONS'].includes(k)); assert.equal(icons.length, GLYPHS.length); for (const [n, C] of icons) assert.match(renderToString(h(C as never, { size: 24 })), /^<svg[^>]*width="24"[^>]*aria-hidden="true"/, n); });
 test('@gr8rstudio/icons: props, labels, styles and isolated ids', async () => {
   const { Folder, Bell } = await pkg('index.js'); assert.match(renderToString(h(Folder, { title: 'A <b> & c' })), /role="img".*aria-label="A &lt;b&gt; &amp; c".*<title>A &#60;b&#62; &#38; c<\/title>/s);

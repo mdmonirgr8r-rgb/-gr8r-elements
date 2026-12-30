@@ -1,8 +1,9 @@
 /**
  * Opens a deployed site the way a visitor does and says what works. Run: npx tsx scripts/check-live.ts https://… [folder for screenshots]
- * Every style, motion on hover, focus and tap, sound on a press, search, copy, download, tablet and phone, every sound file, console errors and missing files.
+ * A new account that saves and is deleted again, every style, motion on hover, focus and tap, sound on a press, search, copy, download, tablet and phone, every sound file, console errors and missing files.
  * The host may challenge a machine that asks for too much too fast. Those answers are counted apart. The check then waits as told, starts that part again, and never tries to get round it.
  */
+import { randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { GLYPHS, STYLES, STYLE_INFO, validateSvg } from '../packages/core/src/index';
 import { playwright } from '../tests/e2e/helpers';
@@ -28,6 +29,14 @@ const go = async (p: any, path: string) => { const r = await p.goto(base + path,
 const drawn = (p: any) => p.waitForFunction(() => { const l = [...document.querySelectorAll('[role=listitem]')]; return l.length > 0 && l.every((e) => e.querySelector('svg[id^="g-"]')); }, null, { timeout: 45_000 });
 const whole = new Set<string>(), rests = (p: any) => p.waitForFunction(() => !document.querySelector('[role=listitem] svg style'));
 const box = (p: any) => p.getByLabel('Search icons by name, shape or meaning'), find = async (p: any, words: string, id: string) => { await box(p).fill(words); await p.locator(`[data-icon="${id}"]`).waitFor(); await drawn(p); };
+await part(async () => {
+  const p = await open(), password = randomBytes(18).toString('base64url'), saved = (path: string) => p.waitForResponse((r: any) => r.url().endsWith(path) && r.ok()); let made = false;
+  try {
+    await go(p, '/signin'); await p.getByRole('button', { name: 'Create an account' }).click(); await p.locator('#a-name').fill('Live Check'); await p.locator('#a-email').fill(`check-${randomBytes(6).toString('hex')}@example.com`); await p.locator('#a-pass').fill(password); await Promise.all([saved('/api/auth/register'), p.locator('form button.btn-dark').first().click()]); made = true; await p.waitForURL(`${base}/`); ok('sign up on the page', true); await rest(gap / 4);
+    await go(p, '/icons?q=folder'); await p.locator('[data-icon=folder]').click(); const d = p.getByRole('complementary', { name: 'Icon details' }); await Promise.all([saved('/api/favorites'), d.getByRole('button', { name: 'Save Folder', exact: true }).click()]); await d.getByRole('button', { name: 'Add to collection' }).click(); await p.locator('#new-col').fill('Launch'); await Promise.all([saved('/api/collections'), p.keyboard.press('Enter')]); await rest(gap / 4);
+    await go(p, '/saved'); await p.getByText('Folder', { exact: true }).first().waitFor(); if (shots) await p.screenshot({ path: `${shots}/account.png` }); await go(p, '/collections'); await p.getByText('Launch').first().waitFor(); ok('a saved icon and a collection are there after loading the page again', true);
+  } finally { if (made) ok('the account is deleted again', await p.evaluate(async (w: string) => (await fetch('/api/auth/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: w }) })).ok, password)); await p.context().close(); }
+});
 await part(async () => {
   const p = await open(), t = Date.now(); ok('icon page answers', (await go(p, '/icons')) === 200); await drawn(p); console.log(`     icons on screen after ${((Date.now() - t) / 1000).toFixed(1)} s`);
   const said = await p.locator('p[role=status]').innerText(); ok('count of icons', said.startsWith(GLYPHS.length.toLocaleString('en')), said.split(',').slice(0, 2).join(','));
