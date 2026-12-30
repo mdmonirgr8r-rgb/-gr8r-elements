@@ -6,7 +6,7 @@ Status on 30 December 2026: **production is live with its database. Accounts and
 | --- | --- |
 | Production | https://gr8r-elements1-gr8r2.vercel.app |
 | Preview | https://gr8r-elements1-git-preview-gr8r2.vercel.app |
-| Commit in production | `8f88faa`, branch `main` |
+| Commit in production | `353013a`, branch `main` |
 | Vercel project | `-gr8r-elements1`, no custom firewall rule, open to everyone with the address |
 | Database | MongoDB Atlas, project Gr8r Elements, free cluster `gr8r-elements`, AWS us-east-1, next to the Vercel functions |
 
@@ -22,7 +22,7 @@ Status on 30 December 2026: **production is live with its database. Accounts and
 
 ## The interface, tested in a browser
 
-`npx tsx scripts/check-live.ts https://the-address` gave 34 of 34 on production for commit `538a08a`: 13 styles, motion on hover, focus and tap, reduced motion, sound only on a press, all 656 sound files, search, copy, SVG, PNG and WEBP downloads, phone and tablet, eight main pages, no console error and no missing file. No component changed between that commit and the one with the database.
+`npx tsx scripts/check-live.ts https://the-address` gave 37 of 37 on preview and on production: sign up, a saved icon and a collection after loading the page again, 13 styles, motion on hover, focus and tap, reduced motion, sound only on a press, all 656 sound files, search, copy, SVG, PNG and WEBP downloads, phone and tablet, eight main pages, no console error and no missing file.
 
 The owner released before listening to the sounds. 0 of 321 are approved. `SOUNDS.md` says which to hear first. A sound that is rejected in `docs/sound-approvals.json` stops the next build.
 
