@@ -38,7 +38,7 @@ On a real MongoDB 8.0.40 on the test computer, the version that Atlas runs, and 
 | No database, or the database of the other stage: refused with a reason | Passed |
 | Editor: banner, Try again, Save as new email, restore after closing the browser | Passed |
 | `mongodump` restored into an empty database, every kind of record read back | Passed |
-| Ten minutes of work on two instances, both removed with their disks, a new build from scratch | Passed on 23 December 2026 on PostgreSQL: 10 of 10 minutes, then the new build found everything. Not repeated on MongoDB yet |
+| Ten minutes of work on two instances, both removed with their disks, a new build from scratch | Passed on 30 December 2026 on MongoDB: 10 of 10 minutes, then the new build found everything |
 
 The ten minute test covers emails, templates, images, campaigns, brand kits, saved blocks, comments, versions and collections. Run it again with `npm run test:persistence`.
 
